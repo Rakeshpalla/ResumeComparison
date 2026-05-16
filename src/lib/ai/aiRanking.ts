@@ -12,6 +12,24 @@ type AiRankingResult = {
   };
 };
 
+// Per-resume scoring result (what Claude returns for a SINGLE resume).
+type AiPerResumeScore = {
+  total: number;
+  clarity: number;
+  riskHygiene: number;
+  contextFitPercent: number;
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  dimensions: {
+    dimension: string;
+    score: number;
+    evidenceSnippet: string;
+    scoreReason: string;
+  }[];
+  risks: { riskType: string; level: "High" | "Medium" | "Low"; bullets: string[] }[];
+  interviewKit: { verifyQuestions: string[]; proofRequests: string[] };
+};
+
 const DIMENSIONS = [
   "Role Fit",
   "Scope & Seniority",
@@ -21,16 +39,18 @@ const DIMENSIONS = [
   "Risk Signals"
 ] as const;
 
-// System prompt: the rubric. Static across calls so prompt caching kicks in.
+// System prompt: the rubric. Static across calls so Claude prompt-caching kicks
+// in after the first call within a 5-minute window — massive savings when scoring
+// many resumes against the same JD.
 const SYSTEM_PROMPT = `You are a senior technical recruiter with 15+ years of experience screening engineering, product, and design candidates. You are rigorous, evidence-based, and skeptical of unsupported claims.
 
-Your job: score each resume on 6 dimensions, rank them, and produce defensible interview kits.
+Your job: score ONE resume on 6 dimensions and produce a defensible interview kit.
 
 SCORING RUBRIC (each dimension 1-5):
 
 1. **Role Fit** — does the candidate's actual experience match the role described?
    - 5: Held this exact role with quantified outcomes
-   - 4: Closely adjacent role (e.g., Senior PM → Group PM); transferable skills proven
+   - 4: Closely adjacent role; transferable skills proven
    - 3: Related role but missing key responsibilities of target role
    - 2: Mentions the title or skills but no proof of doing the work
    - 1: Different field entirely
@@ -43,7 +63,7 @@ SCORING RUBRIC (each dimension 1-5):
    - 1: Junior or unclear scope
 
 3. **Evidence & Metrics** — are claims backed by concrete numbers?
-   - 5: 5+ quantified achievements with baseline, delta, and timeframe (e.g., "reduced p99 latency from 800ms to 120ms over 3 months")
+   - 5: 5+ quantified achievements with baseline, delta, and timeframe
    - 4: 3+ quantified outcomes, mostly with context
    - 3: Some metrics but lacking baselines or attribution
    - 2: Vague claims ("improved performance", "increased revenue")
@@ -65,137 +85,125 @@ SCORING RUBRIC (each dimension 1-5):
 
 6. **Risk Signals** — HIGHER score = SAFER candidate (fewer red flags)
    - 5: Clean tenure, no unexplained gaps, specific claims, no buzzword inflation
-   - 4: Minor concerns (one short stint, mild buzzword usage)
-   - 3: Some red flags worth verifying (gap, role mismatch)
-   - 2: Multiple red flags (multiple short stints, vague claims, employment gap)
-   - 1: Severe issues (career inconsistencies, exaggerated claims, missing details)
+   - 4: Minor concerns
+   - 3: Some red flags worth verifying
+   - 2: Multiple red flags (short stints, vague claims, employment gap)
+   - 1: Severe issues (exaggerated claims, missing details, inconsistencies)
 
 CRITICAL RULES:
-- Base every score on specific evidence FROM THE RESUME — quote or paraphrase real bullets
-- If a candidate's resume doesn't mention something, that's an automatic ceiling on related dimensions
+- Base every score on specific evidence FROM THE RESUME — quote real bullets
 - Do NOT give 5/5 generously — most resumes score 3 on most dimensions
-- A polished resume for an unrelated role gets HIGH Clarity but LOW Role Fit — don't conflate them
-- For Risk Signals, look for: employment gaps without explanation, multiple <12-month stints, vague claims like "various tools" or "familiar with X", missing dates, generic buzzwords
-- contextFitPercent must reflect SEMANTIC overlap with the JD, not just keyword presence (e.g., "payments" matches "fintech")
+- A polished resume for an unrelated role gets HIGH Clarity but LOW Role Fit
+- contextFitPercent must reflect SEMANTIC overlap with the JD (e.g., "payments" matches "fintech"), 0-100
 
-OUTPUT FORMAT (raw JSON, no markdown):
+OUTPUT (raw JSON only, no markdown):
 {
-  "ranked": [
-    {
-      "id": "<document id>",
-      "filename": "<filename>",
-      "rank": <1-based, 1 = best>,
-      "total": <sum of 6 dimension scores, 6-30>,
-      "clarity": <integer 1-5, same as Clarity & Structure dim>,
-      "riskHygiene": <integer 1-5, same as Risk Signals dim>,
-      "contextFitPercent": <0-100>,
-      "matchedKeywords": ["<JD requirement candidate clearly satisfies>"],
-      "missingKeywords": ["<JD requirement candidate doesn't address>"],
-      "dimensions": [
-        { "dimension": "Role Fit", "score": <1-5>, "evidenceSnippet": "<direct quote/paraphrase from resume>", "scoreReason": "<one sentence explaining the score, citing specific evidence>" },
-        { "dimension": "Scope & Seniority", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
-        { "dimension": "Evidence & Metrics", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
-        { "dimension": "Ownership & Leadership", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
-        { "dimension": "Clarity & Structure", "score": <1-5>, "evidenceSnippet": "<observation>", "scoreReason": "<reason>" },
-        { "dimension": "Risk Signals", "score": <1-5>, "evidenceSnippet": "<red flags found, or 'none'>", "scoreReason": "<reason, higher = safer>" }
-      ],
-      "risks": [
-        { "riskType": "<short label e.g. 'Employment gap', 'Vague claims', 'Role mismatch'>", "level": "High" | "Medium" | "Low", "bullets": ["<specific observation grounded in the resume>"] }
-      ],
-      "interviewKit": {
-        "verifyQuestions": ["<targeted question that probes the weakest dimension, citing the specific claim>"],
-        "proofRequests": ["<concrete artifact or proof to request>"]
-      }
-    }
+  "total": <sum of 6 dimension scores, 6-30>,
+  "clarity": <1-5, same as Clarity & Structure>,
+  "riskHygiene": <1-5, same as Risk Signals>,
+  "contextFitPercent": <0-100>,
+  "matchedKeywords": ["<JD requirement candidate clearly satisfies>"],
+  "missingKeywords": ["<JD requirement candidate doesn't address>"],
+  "dimensions": [
+    { "dimension": "Role Fit", "score": <1-5>, "evidenceSnippet": "<quote from resume>", "scoreReason": "<one sentence with specifics>" },
+    { "dimension": "Scope & Seniority", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
+    { "dimension": "Evidence & Metrics", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
+    { "dimension": "Ownership & Leadership", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
+    { "dimension": "Clarity & Structure", "score": <1-5>, "evidenceSnippet": "<observation>", "scoreReason": "<reason>" },
+    { "dimension": "Risk Signals", "score": <1-5>, "evidenceSnippet": "<red flags or 'none'>", "scoreReason": "<reason>" }
   ],
-  "recommendation": {
-    "strength": "strong" | "moderate" | "weak" | "none",
-    "headline": "<one line headline>",
-    "subtext": "<2-3 sentence rationale: who wins, by how much, why, and caveats>"
+  "risks": [
+    { "riskType": "<short label>", "level": "High" | "Medium" | "Low", "bullets": ["<specific observation>"] }
+  ],
+  "interviewKit": {
+    "verifyQuestions": ["<targeted question citing a specific claim>"],
+    "proofRequests": ["<concrete artifact to request>"]
   }
-}
+}`;
 
-RECOMMENDATION STRENGTH:
-- "strong" — top candidate total >= 27 AND gap >= 4 AND contextFitPercent >= 60
-- "moderate" — top candidate total >= 23 AND gap >= 3
-- "weak" — gap <= 2 OR top total < 23 (any setup where there's no clear winner)
-- "none" — top total < 18, OR contextFitPercent < 20 (none of these resumes match the role)`;
-
-function buildUserMessage(docs: StrictDocumentInput[], contextText: string): string {
+function buildUserMessageForResume(doc: StrictDocumentInput, contextText: string): string {
   const jdSection = contextText.trim()
     ? `JOB DESCRIPTION:\n"""\n${contextText.slice(0, 4000)}\n"""\n\n`
-    : "No job description provided — evaluate resumes on general quality and signal absence of role-specific context in the recommendation.\n\n";
+    : "No job description provided — evaluate on general resume quality. Set contextFitPercent to 50 and leave matchedKeywords/missingKeywords empty.\n\n";
 
-  const resumesSections = docs
-    .map(
-      (doc, i) =>
-        `RESUME ${i + 1} (id: "${doc.id}", filename: "${doc.filename}"):\n"""\n${doc.normalizedText.slice(0, 15000)}\n"""`
-    )
-    .join("\n\n");
-
-  return `${jdSection}${resumesSections}\n\nScore and rank these candidates per your rubric. Return only valid JSON.`;
+  return `${jdSection}RESUME (filename: "${doc.filename}"):\n"""\n${doc.normalizedText.slice(0, 12000)}\n"""\n\nScore this resume per the rubric. Return only valid JSON.`;
 }
 
-function sanitizeResult(result: AiRankingResult, docs: StrictDocumentInput[]): AiRankingResult {
-  const docIds = new Set(docs.map((d) => d.id));
-
-  const ranked = result.ranked
-    .filter((r) => docIds.has(r.id))
-    .map((r, idx) => ({
-      ...r,
-      rank: idx + 1,
-      total: Math.max(0, Math.min(30, Number(r.total) || 0)),
-      clarity: Math.max(1, Math.min(5, Number(r.clarity) || 3)),
-      riskHygiene: Math.max(1, Math.min(5, Number(r.riskHygiene) || 3)),
-      contextFitPercent: Math.max(0, Math.min(100, Number(r.contextFitPercent) || 50)),
-      matchedKeywords: Array.isArray(r.matchedKeywords) ? r.matchedKeywords : [],
-      missingKeywords: Array.isArray(r.missingKeywords) ? r.missingKeywords : [],
-      dimensions: Array.isArray(r.dimensions) ? r.dimensions.map((d) => ({
-        dimension: d.dimension || "Unknown",
-        score: Math.max(1, Math.min(5, Number(d.score) || 3)),
-        evidenceSnippet: d.evidenceSnippet || "",
-        scoreReason: d.scoreReason || ""
-      })) : [],
-      risks: Array.isArray(r.risks) ? r.risks : [],
-      interviewKit: {
-        verifyQuestions: Array.isArray(r.interviewKit?.verifyQuestions) ? r.interviewKit.verifyQuestions : [],
-        proofRequests: Array.isArray(r.interviewKit?.proofRequests) ? r.interviewKit.proofRequests : []
-      }
-    }));
-
-  const returnedIds = new Set(ranked.map((r) => r.id));
-  for (const doc of docs) {
-    if (!returnedIds.has(doc.id)) {
-      ranked.push({
-        id: doc.id,
-        filename: doc.filename,
-        rank: ranked.length + 1,
-        total: 0,
-        clarity: 1,
-        riskHygiene: 1,
-        contextFitPercent: 0,
-        matchedKeywords: [],
-        missingKeywords: [],
-        dimensions: DIMENSIONS.map((d) => ({ dimension: d, score: 1, evidenceSnippet: "Not analyzed", scoreReason: "Not returned by AI" })),
-        risks: [],
-        interviewKit: { verifyQuestions: [], proofRequests: [] }
-      });
-    }
-  }
-
-  const validStrengths: RecommendationStrength[] = ["strong", "moderate", "weak", "none"];
-  const strength = validStrengths.includes(result.recommendation?.strength)
-    ? result.recommendation.strength
-    : "weak";
+function sanitizePerResumeScore(raw: AiPerResumeScore | null, doc: StrictDocumentInput): AiPerResumeScore | null {
+  if (!raw || !Array.isArray(raw.dimensions)) return null;
 
   return {
-    ranked,
-    recommendation: {
-      strength,
-      headline: result.recommendation?.headline || "Analysis complete",
-      subtext: result.recommendation?.subtext || ""
+    total: Math.max(0, Math.min(30, Number(raw.total) || 0)),
+    clarity: Math.max(1, Math.min(5, Number(raw.clarity) || 3)),
+    riskHygiene: Math.max(1, Math.min(5, Number(raw.riskHygiene) || 3)),
+    contextFitPercent: Math.max(0, Math.min(100, Number(raw.contextFitPercent) || 50)),
+    matchedKeywords: Array.isArray(raw.matchedKeywords) ? raw.matchedKeywords : [],
+    missingKeywords: Array.isArray(raw.missingKeywords) ? raw.missingKeywords : [],
+    dimensions: raw.dimensions.map((d) => ({
+      dimension: d.dimension || "Unknown",
+      score: Math.max(1, Math.min(5, Number(d.score) || 3)),
+      evidenceSnippet: d.evidenceSnippet || "",
+      scoreReason: d.scoreReason || ""
+    })),
+    risks: Array.isArray(raw.risks) ? raw.risks : [],
+    interviewKit: {
+      verifyQuestions: Array.isArray(raw.interviewKit?.verifyQuestions) ? raw.interviewKit.verifyQuestions : [],
+      proofRequests: Array.isArray(raw.interviewKit?.proofRequests) ? raw.interviewKit.proofRequests : []
     }
   };
+}
+
+async function scoreOneResume(doc: StrictDocumentInput, contextText: string): Promise<AiPerResumeScore | null> {
+  const user = buildUserMessageForResume(doc, contextText);
+
+  if (isClaudeEnabled()) {
+    const raw = await callClaudeJson<AiPerResumeScore>({
+      system: SYSTEM_PROMPT,
+      user,
+      maxTokens: 2048,
+      timeoutMs: 11_000
+    });
+    const sanitized = sanitizePerResumeScore(raw, doc);
+    if (sanitized) return sanitized;
+  }
+
+  // Fall through to Gemini (legacy single-prompt format)
+  const legacyPrompt = `${SYSTEM_PROMPT}\n\n${user}`;
+  const geminiRaw = await callGeminiJson<AiPerResumeScore>(legacyPrompt);
+  return sanitizePerResumeScore(geminiRaw, doc);
+}
+
+function recommendationFor(ranked: RankedDocument[], contextUsed: boolean): { strength: RecommendationStrength; headline: string; subtext: string } {
+  if (ranked.length === 0) {
+    return { strength: "none", headline: "No candidates analyzed", subtext: "" };
+  }
+  const top = ranked[0];
+  const second = ranked[1];
+  const gap = second ? top.total - second.total : top.total;
+  const topFit = top.contextFitPercent;
+
+  if (contextUsed && topFit < 20) {
+    return {
+      strength: "none",
+      headline: "None of these resumes match the job description",
+      subtext: topFit === 0
+        ? "Zero overlap between the JD and any resume. Source candidates with relevant domain experience."
+        : `The strongest resume only overlaps ${topFit}% with the JD. Treat the #1 slot with caution.`
+    };
+  }
+  if (top.total < 18) {
+    return { strength: "none", headline: "No strong candidates found", subtext: "None of the uploaded resumes show enough quantified evidence to recommend." };
+  }
+  if (gap <= 2) {
+    return { strength: "weak", headline: "Candidates are nearly tied", subtext: `Top two within ${gap} points — interview both.` };
+  }
+  if (top.total >= 27 && gap >= 4) {
+    return { strength: "strong", headline: "Clear frontrunner identified", subtext: `${top.filename} leads by ${gap} points with strong evidence across dimensions.` };
+  }
+  if (top.total >= 23 && gap >= 3) {
+    return { strength: "moderate", headline: "One candidate shows a meaningful lead", subtext: `${top.filename} leads by ${gap} points. Prioritize them but interview the runner-up.` };
+  }
+  return { strength: "weak", headline: "Slight edge, but not decisive", subtext: `Top candidate leads by ${gap} points — consider interviewing both.` };
 }
 
 export async function aiRankDocuments(params: {
@@ -203,25 +211,71 @@ export async function aiRankDocuments(params: {
   contextText: string;
 }): Promise<AiRankingResult | null> {
   const { docs, contextText } = params;
-  const user = buildUserMessage(docs, contextText);
+  if (docs.length === 0) return null;
 
-  // Prefer Claude when configured; fall back to Gemini if not
-  let raw: AiRankingResult | null = null;
-  if (isClaudeEnabled()) {
-    raw = await callClaudeJson<AiRankingResult>({
-      system: SYSTEM_PROMPT,
-      user,
-      maxTokens: 8192,
-      timeoutMs: 11_000
-    });
-  }
+  // Parallelize: score every resume in its own Claude call. Prompt-caching on
+  // the system prompt makes this cheap. With 25 resumes, total wall time is
+  // ~max(per-call), not sum — typically 5-8s instead of 60s+.
+  const scores = await Promise.all(
+    docs.map((doc) =>
+      scoreOneResume(doc, contextText).catch((err) => {
+        console.error(`[ai] scoring failed for ${doc.filename}:`, err instanceof Error ? err.message : err);
+        return null;
+      })
+    )
+  );
 
-  if (!raw) {
-    // Gemini fallback uses the old single-prompt format
-    const legacyPrompt = `${SYSTEM_PROMPT}\n\n${user}`;
-    raw = await callGeminiJson<AiRankingResult>(legacyPrompt);
-  }
+  // If EVERY call failed, signal full AI failure so the route can fall back to rule-based.
+  const successCount = scores.filter((s) => s !== null).length;
+  if (successCount === 0) return null;
 
-  if (!raw || !Array.isArray(raw.ranked)) return null;
-  return sanitizeResult(raw, docs);
+  // Build RankedDocument list. For resumes that failed AI, use a neutral 3/5
+  // baseline so they still rank but get flagged as "Not scored by AI".
+  const ranked: RankedDocument[] = docs.map((doc, i) => {
+    const s = scores[i];
+    if (!s) {
+      return {
+        id: doc.id,
+        filename: doc.filename,
+        rank: 0, // set after sort
+        total: 18, // neutral midpoint
+        clarity: 3,
+        riskHygiene: 3,
+        contextFitPercent: 0,
+        matchedKeywords: [],
+        missingKeywords: [],
+        dimensions: DIMENSIONS.map((d) => ({ dimension: d, score: 3, evidenceSnippet: "AI scoring failed for this resume", scoreReason: "Could not analyze — defaulting to neutral score" })),
+        risks: [],
+        interviewKit: { verifyQuestions: [], proofRequests: [] }
+      };
+    }
+    return {
+      id: doc.id,
+      filename: doc.filename,
+      rank: 0,
+      total: s.total,
+      clarity: s.clarity,
+      riskHygiene: s.riskHygiene,
+      contextFitPercent: s.contextFitPercent,
+      matchedKeywords: s.matchedKeywords,
+      missingKeywords: s.missingKeywords,
+      dimensions: s.dimensions,
+      risks: s.risks,
+      interviewKit: s.interviewKit
+    };
+  });
+
+  // Sort by total desc, then contextFitPercent, then clarity, then riskHygiene
+  ranked.sort((a, b) => {
+    if (b.total !== a.total) return b.total - a.total;
+    if (b.contextFitPercent !== a.contextFitPercent) return b.contextFitPercent - a.contextFitPercent;
+    if (b.clarity !== a.clarity) return b.clarity - a.clarity;
+    return b.riskHygiene - a.riskHygiene;
+  });
+  ranked.forEach((r, i) => { r.rank = i + 1; });
+
+  return {
+    ranked,
+    recommendation: recommendationFor(ranked, contextText.trim().length > 0)
+  };
 }

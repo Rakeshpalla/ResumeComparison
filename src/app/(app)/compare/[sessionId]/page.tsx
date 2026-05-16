@@ -757,61 +757,110 @@ function SkeletonBox({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-slate-200 ${className}`} />;
 }
 
-function ResultsSkeleton({ count = 3 }: { count?: number }) {
-  const cols = Math.min(count, 5);
+function AIAnalysisLoader({ count = 3 }: { count?: number }) {
+  const stages = [
+    { icon: "📄", label: "Reading resumes", detail: `Parsing ${count} candidate${count === 1 ? "" : "s"}…` },
+    { icon: "🔍", label: "Extracting evidence", detail: "Finding quantified achievements, ownership signals, and scope claims" },
+    { icon: "🎯", label: "Matching against role", detail: "Semantic comparison with job requirements — beyond keywords" },
+    { icon: "⚖️", label: "Scoring dimensions", detail: "Role Fit · Scope · Evidence · Ownership · Clarity · Risk" },
+    { icon: "🏆", label: "Ranking candidates", detail: "Identifying frontrunners and differentiators" },
+    { icon: "💬", label: "Generating interview kit", detail: "Targeted questions for each candidate's weakest areas" }
+  ];
+
+  const [stage, setStage] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    // Advance stages every ~1.5s, then loop on the last one until results arrive
+    const stageTimer = setInterval(() => {
+      setStage((s) => (s < stages.length - 1 ? s + 1 : s));
+    }, 1500);
+    const elapsedTimer = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => { clearInterval(stageTimer); clearInterval(elapsedTimer); };
+  }, []);
+
+  const current = stages[stage];
+  const isFinishing = stage === stages.length - 1 && elapsed > 8;
+
   return (
-    <div className="flex flex-col gap-5" role="status" aria-label="Loading results">
-      {/* Recommendation banner placeholder */}
-      <div className="animate-pulse rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-start gap-4">
-          <SkeletonBox className="h-8 w-8 shrink-0 rounded-lg" />
-          <div className="flex-1 space-y-2">
-            <SkeletonBox className="h-5 w-2/5" />
-            <SkeletonBox className="h-4 w-4/5" />
-            <SkeletonBox className="h-4 w-3/5" />
+    <div
+      className="relative overflow-hidden rounded-2xl border border-indigo-200/60 bg-gradient-to-br from-white via-indigo-50/40 to-purple-50/30 p-8 shadow-soft"
+      role="status"
+      aria-label="Analyzing candidates with AI"
+    >
+      {/* Animated background glow */}
+      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-indigo-300/20 blur-[80px] animate-pulse" aria-hidden />
+      <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-purple-300/20 blur-[80px] animate-pulse" aria-hidden style={{ animationDelay: "0.7s" }} />
+
+      <div className="relative">
+        {/* Header */}
+        <div className="mb-6 flex items-center gap-3">
+          <div className="relative">
+            <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/40">
+              <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+              </svg>
+            </div>
+            <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-indigo-400 to-purple-500 opacity-40 blur animate-pulse" aria-hidden />
+          </div>
+          <div>
+            <div className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">AI Analysis in progress</div>
+            <div className="text-lg font-bold text-slate-900">
+              {isFinishing ? "Almost there…" : "Analyzing your candidates"}
+            </div>
+          </div>
+        </div>
+
+        {/* Current stage — large, animated */}
+        <div className="mb-6 rounded-xl border border-indigo-100 bg-white/70 p-5 backdrop-blur-sm">
+          <motion.div
+            key={stage}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-start gap-4"
+          >
+            <div className="text-3xl" aria-hidden>{current.icon}</div>
+            <div className="flex-1">
+              <div className="text-base font-bold text-slate-900">{current.label}</div>
+              <div className="mt-1 text-sm text-slate-600">{current.detail}</div>
+            </div>
+            <div className="flex h-6 w-6 items-center justify-center">
+              <div className="h-2.5 w-2.5 animate-ping rounded-full bg-indigo-500" />
+              <div className="absolute h-2.5 w-2.5 rounded-full bg-indigo-500" />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Stage progress dots */}
+        <div className="mb-4 flex items-center justify-between gap-1">
+          {stages.map((s, i) => (
+            <div
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${
+                i < stage ? "bg-emerald-400" : i === stage ? "bg-indigo-500" : "bg-slate-200"
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Footer line */}
+        <div className="flex items-center justify-between text-xs">
+          <div className="text-slate-500">
+            Step {Math.min(stage + 1, stages.length)} of {stages.length} · {elapsed}s elapsed
+          </div>
+          <div className="font-semibold text-indigo-600">
+            {isFinishing ? "Finalizing results…" : `~${Math.max(2, 12 - elapsed)}s remaining`}
           </div>
         </div>
       </div>
-
-      {/* Candidate card placeholders */}
-      <div className={`grid gap-4 ${cols >= 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"}`}>
-        {Array.from({ length: cols }).map((_, i) => (
-          <div key={i} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            {/* Rank badge + name */}
-            <div className="mb-4 flex items-center gap-3">
-              <SkeletonBox className="h-10 w-10 rounded-full" />
-              <div className="flex-1 space-y-2">
-                <SkeletonBox className="h-4 w-3/4" />
-                <SkeletonBox className="h-3 w-1/2" />
-              </div>
-            </div>
-            {/* Verdict badge */}
-            <SkeletonBox className="mb-4 h-7 w-28 rounded-full" />
-            {/* JD Fit ring placeholder */}
-            <div className="mb-4 flex justify-center">
-              <SkeletonBox className="h-20 w-20 rounded-full" />
-            </div>
-            {/* Dimension bars */}
-            <div className="space-y-2">
-              {[1, 2, 3, 4].map((j) => (
-                <div key={j} className="flex items-center gap-3">
-                  <SkeletonBox className="h-3 w-24 shrink-0" />
-                  <SkeletonBox className="h-2 flex-1 rounded-full" />
-                </div>
-              ))}
-            </div>
-            {/* Action buttons */}
-            <div className="mt-5 space-y-2">
-              <SkeletonBox className="h-9 w-full rounded-xl" />
-              <SkeletonBox className="h-9 w-full rounded-xl" />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <span className="sr-only">Ranking candidates, please wait…</span>
     </div>
   );
+}
+
+// Kept as an alias so existing callsites compile; new visual is the AI loader.
+function ResultsSkeleton({ count = 3 }: { count?: number }) {
+  return <AIAnalysisLoader count={count} />;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────

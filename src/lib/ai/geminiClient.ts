@@ -17,8 +17,12 @@ export function getGeminiClient(): GoogleGenerativeAI | null {
   return _client;
 }
 
+/**
+ * True if ANY AI provider is configured. Claude is preferred; Gemini is fallback.
+ * Callers should still gracefully fall back to rule-based scoring if AI returns null.
+ */
 export function isAiEnabled(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY);
+  return Boolean(process.env.ANTHROPIC_API_KEY) || Boolean(process.env.GEMINI_API_KEY);
 }
 
 function isRateLimit(err: unknown): boolean {

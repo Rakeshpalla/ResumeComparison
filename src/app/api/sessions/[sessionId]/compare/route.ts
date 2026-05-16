@@ -64,13 +64,17 @@ export async function GET(
   let decision = baseDecision;
 
   if (isAiEnabled()) {
-    const aiResult = await aiEnhanceVerdict(documents, rows, baseVerdict, baseDecision);
-    // aiEnhanceVerdict returns baseVerdict when AI fails — detect this by checking
-    // if the recommendation detail changed (AI writes richer detail)
-    if (aiResult.verdict.recommendation.detail !== baseVerdict.recommendation.detail) {
-      verdict = aiResult.verdict;
-      decision = aiResult.decision;
-      aiRan = true;
+    try {
+      const aiResult = await aiEnhanceVerdict(documents, rows, baseVerdict, baseDecision);
+      // aiEnhanceVerdict returns baseVerdict when AI fails — detect this by checking
+      // if the recommendation detail changed (AI writes richer detail)
+      if (aiResult.verdict.recommendation.detail !== baseVerdict.recommendation.detail) {
+        verdict = aiResult.verdict;
+        decision = aiResult.decision;
+        aiRan = true;
+      }
+    } catch (err) {
+      console.error("[compare] AI enhance threw, using rule-based verdict:", err instanceof Error ? err.message : err);
     }
   }
 

@@ -102,24 +102,24 @@ async function handler(params: {
   // Hardcoded to HIRING lens for MVP
   const lens: "HIRING" = "HIRING";
 
-  // Try AI-powered ranking first; fall back to rule-based if unavailable or failed
-  let result = isAiEnabled()
-    ? await aiRankDocuments({ docs: inputs, contextText: contextText ?? "" })
-    : null;
-
-  const usedAi = result !== null;
-
-  if (!result) {
-    const ruleResult = rankDocuments({
-      lens,
-      docs: inputs,
-      contextText: contextText ?? ""
-    });
-    result = {
-      ranked: ruleResult.ranked,
-      recommendation: ruleResult.recommendation
-    };
+  // Try AI-powered ranking first; fall back to rule-based on any failure.
+  // Belt-and-suspenders: aiRankDocuments swallows internal errors and returns null,
+  // but we also wrap in try/catch here so nothing unexpected breaks the response.
+  let aiResult: Awaited<ReturnType<typeof aiRankDocuments>> = null;
+  if (isAiEnabled()) {
+    try {
+      aiResult = await aiRankDocuments({ docs: inputs, contextText: contextText ?? "" });
+    } catch (err) {
+      console.error("[rank] AI ranking threw, falling back to rule-based:", err instanceof Error ? err.message : err);
+      aiResult = null;
+    }
   }
+
+  const usedAi = aiResult !== null;
+  const result = aiResult ?? (() => {
+    const ruleResult = rankDocuments({ lens, docs: inputs, contextText: contextText ?? "" });
+    return { ranked: ruleResult.ranked, recommendation: ruleResult.recommendation };
+  })();
 
   return NextResponse.json({
     status: session.status,

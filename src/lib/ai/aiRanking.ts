@@ -212,7 +212,7 @@ export async function aiRankDocuments(params: {
       system: SYSTEM_PROMPT,
       user,
       maxTokens: 8192,
-      timeoutMs: 45_000
+      timeoutMs: 11_000
     });
   }
 

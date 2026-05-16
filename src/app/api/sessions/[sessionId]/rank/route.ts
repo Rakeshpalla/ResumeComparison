@@ -102,13 +102,20 @@ async function handler(params: {
   // Hardcoded to HIRING lens for MVP
   const lens: "HIRING" = "HIRING";
 
-  // Try AI-powered ranking first; fall back to rule-based on any failure.
-  // Belt-and-suspenders: aiRankDocuments swallows internal errors and returns null,
-  // but we also wrap in try/catch here so nothing unexpected breaks the response.
+  // Always compute the rule-based result first — it's instant and is our floor.
+  // Then race AI against an 18-second budget; if AI wins, use it. Otherwise the
+  // user gets rule-based results immediately (fast) and AI runs in background
+  // (cached by client-side polling but not implemented here yet).
+  const ruleResult = rankDocuments({ lens, docs: inputs, contextText: contextText ?? "" });
+  const ruleFallback = { ranked: ruleResult.ranked, recommendation: ruleResult.recommendation };
+
+  const AI_BUDGET_MS = 12_000;
   let aiResult: Awaited<ReturnType<typeof aiRankDocuments>> = null;
   if (isAiEnabled()) {
     try {
-      aiResult = await aiRankDocuments({ docs: inputs, contextText: contextText ?? "" });
+      const aiPromise = aiRankDocuments({ docs: inputs, contextText: contextText ?? "" });
+      const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), AI_BUDGET_MS));
+      aiResult = await Promise.race([aiPromise, deadline]);
     } catch (err) {
       console.error("[rank] AI ranking threw, falling back to rule-based:", err instanceof Error ? err.message : err);
       aiResult = null;
@@ -116,10 +123,7 @@ async function handler(params: {
   }
 
   const usedAi = aiResult !== null;
-  const result = aiResult ?? (() => {
-    const ruleResult = rankDocuments({ lens, docs: inputs, contextText: contextText ?? "" });
-    return { ranked: ruleResult.ranked, recommendation: ruleResult.recommendation };
-  })();
+  const result = aiResult ?? ruleFallback;
 
   return NextResponse.json({
     status: session.status,

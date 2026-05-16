@@ -65,10 +65,11 @@ export async function GET(
 
   if (isAiEnabled()) {
     try {
-      const aiResult = await aiEnhanceVerdict(documents, rows, baseVerdict, baseDecision);
-      // aiEnhanceVerdict returns baseVerdict when AI fails — detect this by checking
-      // if the recommendation detail changed (AI writes richer detail)
-      if (aiResult.verdict.recommendation.detail !== baseVerdict.recommendation.detail) {
+      // Race AI against a 16s budget so the dashboard never blocks longer than that.
+      const aiPromise = aiEnhanceVerdict(documents, rows, baseVerdict, baseDecision);
+      const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000));
+      const aiResult = await Promise.race([aiPromise, deadline]);
+      if (aiResult && aiResult.verdict.recommendation.detail !== baseVerdict.recommendation.detail) {
         verdict = aiResult.verdict;
         decision = aiResult.decision;
         aiRan = true;

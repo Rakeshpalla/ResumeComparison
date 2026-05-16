@@ -1,4 +1,5 @@
 import { callGeminiJson } from "./geminiClient";
+import { callClaudeJson, isClaudeEnabled } from "./claudeClient";
 import type { Verdict, VerdictMetric, ComparisonRow } from "../verdict";
 import type { DecisionSummary } from "../decisionEngine";
 
@@ -121,7 +122,19 @@ export async function aiEnhanceVerdict(
   baseVerdict: Verdict,
   baseDecision: DecisionSummary
 ): Promise<{ verdict: Verdict; decision: DecisionSummary }> {
-  const raw = await callGeminiJson<AiVerdictResult>(buildPrompt(documents, rows));
+  const prompt = buildPrompt(documents, rows);
+  let raw: AiVerdictResult | null = null;
+  if (isClaudeEnabled()) {
+    raw = await callClaudeJson<AiVerdictResult>({
+      system: "You are an expert procurement analyst and technical evaluator. Produce rigorous, evidence-grounded comparisons in valid JSON.",
+      user: prompt,
+      maxTokens: 4096,
+      timeoutMs: 30_000
+    });
+  }
+  if (!raw) {
+    raw = await callGeminiJson<AiVerdictResult>(prompt);
+  }
 
   // If AI fails for any reason, return the base rule-based result unchanged
   if (!raw || !raw.metrics || !raw.recommendation) {

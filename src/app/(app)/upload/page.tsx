@@ -194,7 +194,9 @@ export default function UploadPage() {
         msg.includes("connection");
       setError(
         isNetwork
-          ? "Upload failed (connection reset or network error). Ensure Docker is running and MinIO is up (run in project folder: docker compose up -d). Try again or use fewer/smaller files."
+          ? (process.env.NODE_ENV === "production"
+              ? "Upload failed — couldn't reach the server. Check your internet connection and try again. If you're uploading many files at once, try fewer at a time."
+              : "Upload failed (connection reset or network error). Ensure Docker is running and MinIO is up (run: docker compose up -d). Try again or use fewer/smaller files.")
           : msg
       );
       setStatus("error");
@@ -237,17 +239,26 @@ export default function UploadPage() {
     }
   }
 
+  const generatingRef = useRef(false);
   async function runGenerateInsights() {
-    setError(null);
-    if (selectedFiles.length === 0) {
-      setError("Select 2–25 files first.");
-      return;
+    // Guard against double-click race: state updates lag the click,
+    // so a fast second click can fire before `status` flips.
+    if (generatingRef.current) return;
+    generatingRef.current = true;
+    try {
+      setError(null);
+      if (selectedFiles.length === 0) {
+        setError("Select 2–25 files first.");
+        return;
+      }
+      if (!isUploaded || !sessionId) {
+        const ok = await uploadSelectedFiles();
+        if (!ok) return;
+      }
+      await generateInsights();
+    } finally {
+      generatingRef.current = false;
     }
-    if (!isUploaded || !sessionId) {
-      const ok = await uploadSelectedFiles();
-      if (!ok) return;
-    }
-    await generateInsights();
   }
 
   function handleEmailSuccess() {
@@ -448,12 +459,15 @@ export default function UploadPage() {
               <div
                 role="button"
                 tabIndex={0}
+                aria-label="Upload resume files — drag and drop or click to browse. Accepts PDF and DOCX, 2 to 25 files."
+                aria-disabled={status === "uploading" || status === "processing"}
                 className={[
                   "group relative overflow-hidden rounded-3xl border-2 border-dashed p-8 text-center transition-all",
+                  (status === "uploading" || status === "processing") && "pointer-events-none opacity-60",
                   isDragging
                     ? "border-indigo-400 bg-indigo-50/80 shadow-[0_20px_50px_rgba(99,102,241,0.15)]"
                     : "border-slate-200/90 bg-white/50 hover:border-indigo-200 hover:bg-white/80"
-                ].join(" ")}
+                ].filter(Boolean).join(" ")}
                 onDragEnter={(e) => {
                   e.preventDefault();
                   e.stopPropagation();

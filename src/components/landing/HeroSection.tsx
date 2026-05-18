@@ -29,7 +29,7 @@ export default function HeroSection() {
             </div>
 
             <h1 className="mt-6 font-display text-[2.75rem] font-bold leading-[1.1] tracking-tight text-zinc-950 sm:text-5xl lg:text-[3.25rem]">
-              Screen 50 resumes<br />
+              Screen 25 resumes<br />
               <span className="text-indigo-600">in 5 minutes.</span>
             </h1>
 

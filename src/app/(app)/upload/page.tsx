@@ -226,9 +226,9 @@ export default function UploadPage() {
         throw new Error("Analysis failed for one or more resumes. Please try again.");
       }
       setStatus("complete");
-      // Show email gate before revealing results
+      // Email gate temporarily disabled — go straight to results.
       pendingSessionIdRef.current = id;
-      setShowEmailGate(true);
+      window.location.replace(`/compare/${id}`);
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error.");

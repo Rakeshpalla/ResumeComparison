@@ -29,11 +29,14 @@ export function getMaxUploadSizeBytes(): number {
 
 /**
  * Validates buffer against allowed magic numbers and size.
+ * Accepts a file if EITHER its magic bytes match PDF or ZIP (DOCX), regardless
+ * of the declared MIME — browsers sometimes send wrong MIMEs for .docx
+ * (esp. uppercase extensions like .docX, or files re-saved from Pages/LibreOffice).
  * Returns { ok: true } or { ok: false, error: string }.
  */
 export function validateFileBuffer(
   buffer: Buffer,
-  declaredMime: string,
+  _declaredMime: string,
   declaredSize: number
 ): { ok: true } | { ok: false; error: string } {
   const maxFile = getMaxFileSizeBytes();
@@ -46,14 +49,15 @@ export function validateFileBuffer(
   if (buffer.length < 4) {
     return { ok: false, error: "File too small to validate." };
   }
-  const allowed = ALLOWED.find((a) => a.mime === declaredMime);
-  if (!allowed) {
-    return { ok: false, error: "Unsupported file type. Use PDF or DOCX." };
-  }
-  if (!buffer.subarray(0, allowed.minLen).equals(allowed.magic.subarray(0, allowed.minLen))) {
-    return { ok: false, error: "File content does not match declared type (invalid or corrupted)." };
-  }
-  return { ok: true };
+
+  const isPdf = buffer.subarray(0, 4).equals(PDF_MAGIC);
+  const isZip = buffer.subarray(0, 2).equals(ZIP_MAGIC);
+  if (isPdf || isZip) return { ok: true };
+
+  return {
+    ok: false,
+    error: "Unsupported file format. Please upload a valid PDF or DOCX file."
+  };
 }
 
 export { getMaxFileSizeBytes };

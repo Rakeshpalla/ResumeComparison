@@ -16,7 +16,7 @@ export function organizationSchema() {
     alternateName: ["Hire Signal", "Resume Comparison Tool"],
     url: baseUrl,
     logo: `${baseUrl}/icon.png`,
-    description: "Free resume comparison tool. Compare 2-5 resumes (PDF/DOCX) side-by-side in minutes. Used by hiring managers and recruiters to shortlist candidates and reduce bias.",
+    description: "Free resume comparison tool. Compare 2-25 resumes (PDF/DOCX) side-by-side in minutes. Used by hiring managers and recruiters to shortlist candidates and reduce bias.",
     sameAs: [
       process.env.NEXT_PUBLIC_TWITTER_URL,
       process.env.NEXT_PUBLIC_LINKEDIN_URL,
@@ -39,7 +39,7 @@ export function webSiteSchema() {
     name: SITE_NAME,
     url: baseUrl,
     inLanguage: "en-US",
-    description: "Free resume comparison tool. Upload 2-5 resumes, get side-by-side analysis, scoring, and hiring recommendations in minutes. Trusted by hiring managers and recruiters.",
+    description: "Free resume comparison tool. Upload 2-25 resumes, get side-by-side analysis, scoring, and hiring recommendations in minutes. Trusted by hiring managers and recruiters.",
   };
 }
 
@@ -53,14 +53,14 @@ export function softwareApplicationSchema() {
     operatingSystem: "Web",
     browserRequirements: "Requires JavaScript. Modern evergreen browser.",
     url: baseUrl,
-    description: "Compare 2-5 resumes in minutes. Side-by-side analysis, skills gap detection, scoring, and hiring recommendations. Free. Used by hiring managers and recruiters to shortlist candidates and reduce bias.",
+    description: "Compare 2-25 resumes in minutes. Side-by-side analysis, skills gap detection, scoring, and hiring recommendations. Free. Used by hiring managers and recruiters to shortlist candidates and reduce bias.",
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
     },
     featureList: [
-      "Compare 2-5 resumes (PDF/DOCX) at once",
+      "Compare 2-25 resumes (PDF/DOCX) at once",
       "Side-by-side analysis and smart ranking",
       "Skills gap and fit scoring",
       "Hiring recommendations",

@@ -13,7 +13,7 @@ const steps = [
     ),
   },
   {
-    title: "Upload 2–5 resumes",
+    title: "Upload 2–25 resumes",
     description: "PDF or DOCX. Drag and drop or browse. No account required.",
     icon: (
       <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -36,7 +36,7 @@ const benefits = [
   "No signup required",
   "Free to use",
   "PDF & DOCX",
-  "2–5 resumes at once",
+  "2–25 resumes at once",
 ];
 
 export function LandingPage() {
@@ -101,7 +101,7 @@ export function LandingPage() {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 sm:text-xl">
-            Upload 2–5 resumes, add an optional job description, and get a structured comparison with ranking and one-click Excel export. No signup required.
+            Upload 2–25 resumes, add an optional job description, and get a structured comparison with ranking and one-click Excel export. No signup required.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link

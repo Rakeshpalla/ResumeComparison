@@ -7,7 +7,7 @@ const STEPS = [
   { 
     id: 1, 
     title: "Upload resumes", 
-    desc: "Drop 2–5 PDF or DOCX files",
+    desc: "Drop 2–25 PDF or DOCX files",
     icon: Upload,
   },
   { 

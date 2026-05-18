@@ -5,7 +5,7 @@ import { CloudUpload, BarChart3, Columns, FileText, Unlock, ShieldCheck } from "
 
 const features = [
   {
-    title: "Upload 2–5 Resumes",
+    title: "Upload 2–25 Resumes",
     desc: "Drop PDF or DOCX files. No account needed.",
     icon: CloudUpload,
     span: "md:col-span-2",

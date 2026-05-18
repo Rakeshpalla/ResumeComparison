@@ -1148,7 +1148,7 @@ export default function ComparePage() {
             {/* Candidate cards */}
             <div className="lg:col-span-9">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {rankUi.ranked.slice(0, 5).map((c) => {
+                {rankUi.ranked.slice(0, 9).map((c) => {
                   const badge = rankBadge(c.rank);
                   return (
                     <motion.div

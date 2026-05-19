@@ -119,23 +119,27 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl py-6">
+    <div className="relative mx-auto max-w-xl py-6">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+        <div className="absolute -top-36 -right-40 h-[480px] w-[480px] rounded-full bg-[#EFF6FF] blur-[100px]" />
+        <div className="absolute -bottom-32 -left-32 h-[480px] w-[480px] rounded-full bg-[#F3E8FF] blur-[100px]" />
+      </div>
       <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-400 transition-colors hover:text-indigo-300">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700">
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
           Back to app
         </Link>
-        <h1 className="mt-4 font-display text-2xl font-bold text-white">Product feedback</h1>
-        <p className="mt-1 text-zinc-400">Help us improve the Resume Comparison Engine.</p>
+        <h1 className="mt-4 font-display text-2xl font-bold tracking-tight text-slate-900">Product feedback</h1>
+        <p className="mt-1 text-slate-600">Help us improve the Resume Comparison Engine.</p>
       </div>
 
       <ProgressBar step={step} total={TOTAL_STEPS} />
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-6 rounded-2xl border border-white/10 bg-zinc-900/50 p-6 backdrop-blur-sm sm:p-8"
+        className="mt-6 rounded-3xl border border-white/40 bg-white/70 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.05)] backdrop-blur-xl sm:p-8"
       >
         {step === 1 && <StepOne control={control} errors={errors} />}
         {step === 2 && <StepTwo control={control} errors={errors} />}
@@ -144,7 +148,7 @@ export default function FeedbackPage() {
         {step === 5 && <StepFive control={control} errors={errors} />}
 
         {submitError && (
-          <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{submitError}</div>
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-900 shadow-sm">{submitError}</div>
         )}
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -152,7 +156,7 @@ export default function FeedbackPage() {
             <button
               type="button"
               onClick={onBack}
-              className="rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
             >
               Back
             </button>
@@ -162,7 +166,7 @@ export default function FeedbackPage() {
               type="button"
               onClick={onNext}
               disabled={!canGoNext}
-              className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-b from-blue-500 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition hover:opacity-95 disabled:opacity-50"
             >
               Next
             </button>
@@ -170,7 +174,7 @@ export default function FeedbackPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-b from-blue-500 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition hover:opacity-95 disabled:opacity-50"
             >
               {submitting ? (
                 <span className="inline-flex items-center gap-2">

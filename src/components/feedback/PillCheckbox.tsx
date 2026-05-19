@@ -1,8 +1,5 @@
 "use client";
 
-/**
- * Multi-select as pill/tag buttons (not raw checkboxes).
- */
 export function PillCheckbox<T extends string>({
   options,
   value,
@@ -34,10 +31,10 @@ export function PillCheckbox<T extends string>({
             type="button"
             disabled={disabled}
             onClick={() => toggle(option)}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-zinc-900 disabled:opacity-60 ${
+            className={`rounded-full px-4 py-2 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-white disabled:opacity-60 ${
               selected
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
             aria-pressed={selected}
           >

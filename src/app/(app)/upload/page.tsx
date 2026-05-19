@@ -17,6 +17,8 @@ type UploadedDoc = {
 const glassCard =
   "rounded-3xl border border-white/40 bg-white/70 shadow-[0_20px_50px_rgba(0,0,0,0.05)] backdrop-blur-xl";
 
+class UploadServerError extends Error {}
+
 export default function UploadPage() {
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<UploadStatus>("idle");
@@ -26,7 +28,7 @@ export default function UploadPage() {
   const [uploadedDocs, setUploadedDocs] = useState<UploadedDoc[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isUploaded, setIsUploaded] = useState(false);
-  const [currentUploadName, setCurrentUploadName] = useState<string | null>(null);
+  const [uploadingFileNames, setUploadingFileNames] = useState<string[]>([]);
   const [contextText, setContextText] = useState<string>("");
   const [isDragging, setIsDragging] = useState(false);
   const [showJdInput, setShowJdInput] = useState(true);
@@ -72,7 +74,7 @@ export default function UploadPage() {
     sessionIdRef.current = null;
     setUploadedDocs([]);
     setIsUploaded(false);
-    setCurrentUploadName(null);
+    setUploadingFileNames([]);
   }
 
   function validateFiles(fileArray: File[]) {
@@ -102,7 +104,7 @@ export default function UploadPage() {
   async function uploadSelectedFiles() {
     setError(null);
     setUploadedDocs([]);
-    setCurrentUploadName(null);
+    setUploadingFileNames([]);
     if (selectedFiles.length === 0) {
       setError("Select 2–25 files first.");
       return false;
@@ -113,6 +115,7 @@ export default function UploadPage() {
       return false;
     }
 
+    setUploadingFileNames([]);
     setStatus("uploading");
     try {
       let sessionResponse = await fetch("/api/sessions", { method: "POST", credentials: "include" });
@@ -148,6 +151,8 @@ export default function UploadPage() {
         }
       }
 
+      setUploadingFileNames(selectedFiles.map((f) => f.name));
+
       const uploadPromises = selectedFiles.map(async (file) => {
         const formData = new FormData();
         formData.append("file", file);
@@ -167,16 +172,17 @@ export default function UploadPage() {
         }
         if (!uploadResponse.ok) {
           const body = await uploadResponse.json();
-          throw new Error(body.error || `Upload failed for ${file.name}.`);
+          throw new UploadServerError(body.error || `Upload failed for ${file.name}.`);
         }
 
         const data = await uploadResponse.json();
+        setUploadingFileNames((prev) => prev.filter((n) => n !== file.name));
         return { id: data.documentId, filename: file.name };
       });
 
       const results = await Promise.all(uploadPromises);
+      setUploadingFileNames([]);
       setUploadedDocs(results);
-      setCurrentUploadName(null);
       setIsUploaded(true);
       setStatus("idle");
 
@@ -184,16 +190,18 @@ export default function UploadPage() {
 
       return true;
     } catch (err) {
+      setUploadingFileNames([]);
       const msg = err instanceof Error ? err.message : "Unexpected error.";
-      const isNetwork =
-        msg === "Failed to fetch" ||
-        msg.includes("network") ||
-        msg.includes("abort") ||
-        msg.includes("Load failed") ||
-        msg.includes("ECONNRESET") ||
-        msg.includes("connection");
+      const isNetworkLevelError =
+        !(err instanceof UploadServerError) &&
+        (msg === "Failed to fetch" ||
+          msg.includes("network") ||
+          msg.includes("abort") ||
+          msg.includes("Load failed") ||
+          msg.includes("ECONNRESET") ||
+          msg.includes("connection"));
       setError(
-        isNetwork
+        isNetworkLevelError
           ? (process.env.NODE_ENV === "production"
               ? "Upload failed — couldn't reach the server. Check your internet connection and try again. If you're uploading many files at once, try fewer at a time."
               : "Upload failed (connection reset or network error). Ensure Docker is running and MinIO is up (run: docker compose up -d). Try again or use fewer/smaller files.")
@@ -589,7 +597,7 @@ export default function UploadPage() {
                   <div className="space-y-2">
                     {selectedFiles.map((file) => {
                       const isDone = uploadedDocs.some((d) => d.filename === file.name);
-                      const isActive = currentUploadName === file.name && status === "uploading";
+                      const isActive = uploadingFileNames.includes(file.name) && status === "uploading";
                       return (
                         <div
                           key={file.name}
@@ -751,7 +759,7 @@ export default function UploadPage() {
                     />
                   </div>
                   <p className="mt-2 text-center text-xs font-medium text-slate-500">
-                    {currentUploadName ? `Uploading ${currentUploadName}…` : "Uploading…"}
+                    {uploadingFileNames.length > 0 ? `Uploading ${uploadingFileNames.length} file${uploadingFileNames.length > 1 ? "s" : ""}…` : "Uploading…"}
                   </p>
                 </div>
               )}

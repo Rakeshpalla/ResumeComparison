@@ -1,7 +1,7 @@
 import { callClaudeJson, isClaudeEnabled } from "./claudeClient";
-import { callGeminiJson } from "./geminiClient";
+import { callGeminiJsonWithModel } from "./geminiClient";
 import type { StrictDocumentInput } from "../strictDecisionComparison";
-import type { RankedDocument, RecommendationStrength } from "../multiDocRanking";
+import type { RankedDocument, RecommendationStrength, ScoringEngine } from "../multiDocRanking";
 
 type AiRankingResult = {
   ranked: RankedDocument[];
@@ -153,7 +153,19 @@ function sanitizePerResumeScore(raw: AiPerResumeScore | null, doc: StrictDocumen
   };
 }
 
-async function scoreOneResume(doc: StrictDocumentInput, contextText: string): Promise<AiPerResumeScore | null> {
+// Minimum characters of extracted resume text required to attempt AI scoring.
+// Below this threshold the extraction failed (blank/encrypted/image-only file)
+// and sending a blank resume to the LLM produces generic, identical scores.
+const MIN_RESUME_TEXT_CHARS = 100;
+
+async function scoreOneResume(
+  doc: StrictDocumentInput,
+  contextText: string
+): Promise<{ score: AiPerResumeScore; engine: ScoringEngine } | null> {
+  if (doc.normalizedText.trim().length < MIN_RESUME_TEXT_CHARS) {
+    console.warn(`[ai] ${doc.filename}: extracted text too short (${doc.normalizedText.trim().length} chars) — skipping AI scoring`);
+    return null;
+  }
   const user = buildUserMessageForResume(doc, contextText);
 
   if (isClaudeEnabled()) {
@@ -164,13 +176,16 @@ async function scoreOneResume(doc: StrictDocumentInput, contextText: string): Pr
       timeoutMs: 11_000
     });
     const sanitized = sanitizePerResumeScore(raw, doc);
-    if (sanitized) return sanitized;
+    if (sanitized) return { score: sanitized, engine: "claude" };
   }
 
   // Fall through to Gemini (legacy single-prompt format)
   const legacyPrompt = `${SYSTEM_PROMPT}\n\n${user}`;
-  const geminiRaw = await callGeminiJson<AiPerResumeScore>(legacyPrompt);
-  return sanitizePerResumeScore(geminiRaw, doc);
+  const geminiResult = await callGeminiJsonWithModel<AiPerResumeScore>(legacyPrompt);
+  if (!geminiResult) return null;
+  const sanitized = sanitizePerResumeScore(geminiResult.data, doc);
+  if (!sanitized) return null;
+  return { score: sanitized, engine: geminiResult.modelName as ScoringEngine };
 }
 
 function recommendationFor(ranked: RankedDocument[], contextUsed: boolean): { strength: RecommendationStrength; headline: string; subtext: string } {
@@ -216,7 +231,7 @@ export async function aiRankDocuments(params: {
   // Parallelize: score every resume in its own Claude call. Prompt-caching on
   // the system prompt makes this cheap. With 25 resumes, total wall time is
   // ~max(per-call), not sum — typically 5-8s instead of 60s+.
-  const scores = await Promise.all(
+  const results = await Promise.all(
     docs.map((doc) =>
       scoreOneResume(doc, contextText).catch((err) => {
         console.error(`[ai] scoring failed for ${doc.filename}:`, err instanceof Error ? err.message : err);
@@ -226,14 +241,14 @@ export async function aiRankDocuments(params: {
   );
 
   // If EVERY call failed, signal full AI failure so the route can fall back to rule-based.
-  const successCount = scores.filter((s) => s !== null).length;
+  const successCount = results.filter((r) => r !== null).length;
   if (successCount === 0) return null;
 
   // Build RankedDocument list. For resumes that failed AI, use a neutral 3/5
   // baseline so they still rank but get flagged as "Not scored by AI".
   const ranked: RankedDocument[] = docs.map((doc, i) => {
-    const s = scores[i];
-    if (!s) {
+    const result = results[i];
+    if (!result) {
       return {
         id: doc.id,
         filename: doc.filename,
@@ -246,9 +261,11 @@ export async function aiRankDocuments(params: {
         missingKeywords: [],
         dimensions: DIMENSIONS.map((d) => ({ dimension: d, score: 3, evidenceSnippet: "AI scoring failed for this resume", scoreReason: "Could not analyze — defaulting to neutral score" })),
         risks: [],
-        interviewKit: { verifyQuestions: [], proofRequests: [] }
+        interviewKit: { verifyQuestions: [], proofRequests: [] },
+        scoringEngine: "rule_based" as const
       };
     }
+    const s = result.score;
     return {
       id: doc.id,
       filename: doc.filename,
@@ -261,14 +278,15 @@ export async function aiRankDocuments(params: {
       missingKeywords: s.missingKeywords,
       dimensions: s.dimensions,
       risks: s.risks,
-      interviewKit: s.interviewKit
+      interviewKit: s.interviewKit,
+      scoringEngine: result.engine
     };
   });
 
-  // Sort by total desc, then contextFitPercent, then clarity, then riskHygiene
+  // Sort: Context Fit % desc → total dim score desc → quantified metrics desc
   ranked.sort((a, b) => {
-    if (b.total !== a.total) return b.total - a.total;
     if (b.contextFitPercent !== a.contextFitPercent) return b.contextFitPercent - a.contextFitPercent;
+    if (b.total !== a.total) return b.total - a.total;
     if (b.clarity !== a.clarity) return b.clarity - a.clarity;
     return b.riskHygiene - a.riskHygiene;
   });

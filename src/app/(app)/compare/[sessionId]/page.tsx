@@ -65,6 +65,7 @@ type RankedCandidate = {
   dimensions: { dimension: string; score: number; evidenceSnippet: string; scoreReason?: string }[];
   risks: { riskType: string; level: "High" | "Medium" | "Low"; bullets: string[] }[];
   interviewKit: { verifyQuestions: string[]; proofRequests: string[] };
+  scoringEngine?: string;
   enhanced?: {
     tieBreakers?: EnhancedTieBreakers;
     confidenceMetrics?: { dataQualityScore?: number; matchCertainty?: string };
@@ -480,9 +481,13 @@ function DifferentiationCard({
 function CloseMatchInsights({ candidates }: { candidates: RankedCandidate[] }) {
   const topCandidates = candidates.slice(0, 3);
   if (topCandidates.length === 0) return null;
-  const scores = topCandidates.map((c) => c.total);
-  const scoreRange = Math.max(...scores) - Math.min(...scores);
-  if (scoreRange > 5) return null;
+
+  // Gate on contextFitPercent: only show when top-3 are close AND all genuinely qualified.
+  const fitScores = topCandidates.map((c) => c.contextFitPercent);
+  const fitSpread = Math.max(...fitScores) - Math.min(...fitScores);
+  const minFit = Math.min(...fitScores);
+  if (fitSpread > 5 || minFit < 60) return null;
+
   const hasEnhancedData = topCandidates.every((c) => c.enhanced?.tieBreakers != null);
   if (!hasEnhancedData) return null;
 
@@ -506,7 +511,7 @@ function CloseMatchInsights({ candidates }: { candidates: RankedCandidate[] }) {
         <h3 className="m-0 text-lg font-bold text-blue-900">High-Quality Candidate Pool</h3>
       </div>
       <p className="mb-4 text-slate-600">
-        Your top {topCandidates.length} candidates scored within {scoreRange} points of each other.
+        Your top {topCandidates.length} candidates scored within {fitSpread}% JD fit of each other ({fitScores.join("%, ")}%).
         Here&apos;s how they differentiate:
       </p>
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1619,6 +1624,12 @@ export default function ComparePage() {
                                       out of 30{FEATURE_FLAGS.FIX_PERCENTAGE_BUG ? ` (${calculateConsistentPercentage(doc.total, 30)}%)` : ""}
                                     </span>
                                   </>
+                                )}
+                                {doc.scoringEngine && (
+                                  <span className="mt-2 inline-flex items-center gap-1 self-end rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-500 bg-slate-100">
+                                    <span className={`h-1.5 w-1.5 rounded-full ${doc.scoringEngine === "claude" ? "bg-emerald-500" : doc.scoringEngine === "rule_based" ? "bg-amber-500" : "bg-blue-500"}`} />
+                                    {doc.scoringEngine === "rule_based" ? "Rule-scored" : "AI-scored"}
+                                  </span>
                                 )}
                               </div>
                             );

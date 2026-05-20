@@ -1332,7 +1332,7 @@ export default function ComparePage() {
               </svg>
             </div>
             <div>
-              <div className="text-sm font-bold text-slate-900">Job Description</div>
+              <div className="text-sm font-bold text-slate-900">Job Description Provided</div>
               <div className="mt-0.5 text-xs text-slate-600">
                 {jobDescription.trim().length > 0 
                   ? `${jobDescription.trim().length} characters • Click Edit to modify` 
@@ -1394,57 +1394,6 @@ export default function ComparePage() {
         )}
       </div>
 
-      {/* JD Fit Snapshot */}
-      {hiringUi?.jdContext && hiringUi.jdContext.jdProvided ? (
-        <div className="rounded border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="text-sm font-semibold text-slate-900">JD fit snapshot</div>
-          <div className="mt-1 text-xs text-slate-500">Based on keyword alignment from pasted JD (top {hiringUi.jdContext.keywordCount} terms).</div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {hiringUi.jdContext.candidates.slice(0, 2).map((c) => (
-              <div key={c.filename} className="rounded border border-slate-200 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900">{c.candidateName}</div>
-                    <div className="mt-1 text-xs text-slate-500">{c.filename}</div>
-                  </div>
-                  <div className={`text-sm font-semibold ${contextFitColor(c.matchPercent)}`}>{c.matchPercent}% fit</div>
-                </div>
-                <div className="mt-2 h-2 w-full rounded-full bg-slate-100">
-                  <div className={`h-2 rounded-full ${c.matchPercent >= 70 ? "bg-emerald-500" : c.matchPercent >= 40 ? "bg-amber-400" : "bg-red-400"}`} style={{ width: `${Math.min(100, Math.max(0, c.matchPercent))}%` }} />
-                </div>
-                <div className="mt-3 grid gap-3 md:grid-cols-2">
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Matches</div>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-                      {(c.matched.length > 0 ? c.matched : ["No strong matches surfaced."]).map((k) => <li key={k}>{k}</li>)}
-                    </ul>
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-red-600">Gaps</div>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-                      {(c.missing.length > 0 ? c.missing : ["No major gaps detected."]).map((k) => <li key={k}>{k}</li>)}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            <div className="rounded border border-emerald-200 bg-emerald-50 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Why the winner wins</div>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{hiringUi.jdContext.defensibility.whyWinnerWins.map((b) => <li key={b}>{b}</li>)}</ul>
-            </div>
-            <div className="rounded border border-amber-200 bg-amber-50 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-amber-700">What would flip it</div>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{hiringUi.jdContext.defensibility.whatWouldFlip.map((b) => <li key={b}>{b}</li>)}</ul>
-            </div>
-            <div className="rounded border border-blue-200 bg-blue-50 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-blue-700">Verify in interview</div>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">{hiringUi.jdContext.defensibility.verifyInInterview.map((q) => <li key={q}>{q}</li>)}</ul>
-            </div>
-          </div>
-        </div>
-      ) : null}
 
       {exportError && <div className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{exportError}</div>}
       {error && (

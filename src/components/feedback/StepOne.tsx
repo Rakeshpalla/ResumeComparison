@@ -10,17 +10,14 @@ type Props = {
   errors: FieldErrors<FeedbackFormData>;
 };
 
-/**
- * Step 1: Role & Context — role, resumes per role.
- */
 export function StepOne({ control, errors }: Props) {
   return (
     <div className="animate-fade-in space-y-6">
-      <h2 className="text-lg font-semibold text-white">Tell us a little about yourself</h2>
+      <h2 className="font-display text-lg font-bold tracking-tight text-slate-900">Tell us a little about yourself</h2>
 
       <div>
-        <label htmlFor="role" className="mb-2 block text-sm font-medium text-zinc-300">
-          What best describes your role? <span className="text-red-400">*</span>
+        <label htmlFor="role" className="mb-2 block text-sm font-semibold text-slate-700">
+          What best describes your role? <span className="text-rose-500">*</span>
         </label>
         <Controller
           name="role"
@@ -29,7 +26,7 @@ export function StepOne({ control, errors }: Props) {
           render={({ field }) => (
             <select
               id="role"
-              className="w-full rounded-lg border border-white/10 bg-zinc-800 px-4 py-2.5 text-white"
+              className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
               {...field}
             >
               <option value="">Select…</option>
@@ -39,12 +36,12 @@ export function StepOne({ control, errors }: Props) {
             </select>
           )}
         />
-        {errors.role && <p className="mt-1 text-sm text-red-400">{errors.role.message}</p>}
+        {errors.role && <p className="mt-1 text-sm text-rose-500">{errors.role.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="resumes_per_role" className="mb-2 block text-sm font-medium text-zinc-300">
-          How many resumes do you typically review per open role? <span className="text-red-400">*</span>
+        <label htmlFor="resumes_per_role" className="mb-2 block text-sm font-semibold text-slate-700">
+          How many resumes do you typically review per open role? <span className="text-rose-500">*</span>
         </label>
         <Controller
           name="resumes_per_role"
@@ -53,7 +50,7 @@ export function StepOne({ control, errors }: Props) {
           render={({ field }) => (
             <select
               id="resumes_per_role"
-              className="w-full rounded-lg border border-white/10 bg-zinc-800 px-4 py-2.5 text-white"
+              className="w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40"
               {...field}
             >
               <option value="">Select…</option>
@@ -63,7 +60,7 @@ export function StepOne({ control, errors }: Props) {
             </select>
           )}
         />
-        {errors.resumes_per_role && <p className="mt-1 text-sm text-red-400">{errors.resumes_per_role.message}</p>}
+        {errors.resumes_per_role && <p className="mt-1 text-sm text-rose-500">{errors.resumes_per_role.message}</p>}
       </div>
     </div>
   );

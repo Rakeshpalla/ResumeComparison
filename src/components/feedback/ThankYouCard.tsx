@@ -1,8 +1,5 @@
 "use client";
 
-/**
- * Thank You card: personalized tip by rating and social share.
- */
 export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number }) {
   const tipBlock = getTipBlock(usefulnessRating);
   const shareUrl = typeof window !== "undefined" ? window.location.origin + "/feedback" : "";
@@ -11,25 +8,34 @@ export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number })
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-white/10 bg-zinc-800/50 p-5">
-        <h3 className="text-lg font-semibold text-white">Thank you!</h3>
-        <p className="mt-1 text-zinc-400">Your feedback was saved.</p>
+      <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-5 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
+            <svg className="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 className="font-display text-lg font-bold text-emerald-900">Thank you!</h3>
+            <p className="text-sm font-medium text-emerald-800/80">Your feedback was saved.</p>
+          </div>
+        </div>
       </div>
 
-      <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-5">
-        <h4 className="font-semibold text-indigo-300">Your personalized tip</h4>
-        <p className="mt-2 text-indigo-200">{tipBlock}</p>
+      <div className="rounded-2xl border border-indigo-200/60 bg-indigo-50/80 p-5 shadow-sm">
+        <h4 className="font-semibold text-indigo-800">Your personalized tip</h4>
+        <p className="mt-2 text-sm font-medium text-indigo-700">{tipBlock}</p>
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-zinc-800/50 p-5">
-        <p className="mb-3 text-sm font-medium text-zinc-300">
+      <div className="rounded-2xl border border-slate-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-sm">
+        <p className="mb-3 text-sm font-semibold text-slate-700">
           Help other hiring managers discover this →
         </p>
         <a
           href={tweetUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#1DA1F2] px-4 py-2 text-sm font-medium text-white hover:bg-[#1a8cd8]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1DA1F2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1a8cd8]"
         >
           Share on X (Twitter)
         </a>
@@ -38,9 +44,6 @@ export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number })
   );
 }
 
-/**
- * Returns the tip copy based on usefulness rating (Q5).
- */
 function getTipBlock(rating: number): string {
   if (rating >= 4) {
     return "Pro tip: Use the candidate scoring matrix to build a structured interview scorecard — it reduces bias by 40%.";

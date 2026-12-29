@@ -11,8 +11,8 @@ const features = [
     span: "md:col-span-2",
   },
   {
-    title: "Bias-resistant structure",
-    desc: "A consistent rubric so you evaluate candidates fairly.",
+    title: "Same criteria for everyone",
+    desc: "Same scoring criteria for every resume. Review results yourself.",
     icon: ShieldCheck,
     span: "",
   },
@@ -24,7 +24,7 @@ const features = [
   },
   {
     title: "Side-by-Side Comparison",
-    desc: "Structured view so you compare candidates fairly.",
+    desc: "Structured view of every candidate in one place.",
     icon: Columns,
     span: "",
   },
@@ -71,7 +71,7 @@ export default function FeaturesGrid() {
             Built for serious hiring
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-base text-zinc-600">
-            Everything you need to compare candidates quickly and fairly.
+            Everything you need to compare candidates quickly.
           </p>
         </motion.div>
 

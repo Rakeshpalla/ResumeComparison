@@ -13,7 +13,7 @@
 4. Client finalizes document metadata in the backend.
 5. Client requests processing; extraction runs asynchronously.
 6. Normalized attributes stored per session.
-7. UI renders comparison table and supports CSV export.
+7. UI renders comparison table.
 
 ## Security
 - JWT stored in `HttpOnly` cookie.
@@ -21,7 +21,6 @@
 - Input validation via Zod for every API payload.
 - Signed S3 URLs for upload.
 - PDFs are not stored in the database.
-- Customer data is never used for training.
 
 ## Extensibility
 - Swap out `PdfParseExtractor` with another `PdfExtractor`.

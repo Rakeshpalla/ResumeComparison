@@ -32,7 +32,6 @@ const proTier = {
     "Up to 25 resumes per comparison",
     "Save comparison history",
     "Priority processing",
-    "CSV export",
     'Remove "Made with HireSignal" watermark',
   ],
 };

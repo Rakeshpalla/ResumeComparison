@@ -1,12 +1,11 @@
-# Resume Comparison Engine
+# HireSignal
 
-**Consulting-grade resume comparison tool** for making better hiring decisions, faster. Compare 2-5 resumes (PDF/DOCX) with structured, opinionated analysis and export decision-ready Excel reports with executive scorecards, side-by-side evaluations, improvement plans, and risk signals.
+**Structured resume comparison tool** for making better hiring decisions, faster. Compare 2-25 resumes (PDF/DOCX) with structured, opinionated analysis, including side-by-side evaluations and risk signals.
 
 ## Features
 
 - 🎯 **Hiring-Focused Analysis**: Role fit, scope/seniority, evidence/metrics, ownership, clarity, and risk signals
-- 📊 **Excel Export**: 4-sheet consulting-grade reports (Executive Scorecard, Side-by-Side, Improvements, Risks)
-- 📄 **Document Support**: PDF and DOCX resume uploads (up to 5 candidates)
+- 📄 **Document Support**: PDF and DOCX resume uploads (up to 25 candidates)
 - 🔐 **Authentication**: Secure user accounts with JWT session management
 - 🧪 **E2E Testing**: Playwright test suite for critical user flows
 - 🎨 **Modern UI**: Clean, intuitive interface with drag-and-drop file uploads
@@ -64,7 +63,7 @@ src/
     api/                # Next.js API routes
   components/           # React components
   lib/                  # Utilities (auth, validation, db)
-  services/             # Business logic (comparison, ranking, Excel export)
+  services/             # Business logic (comparison, ranking)
 e2e/                    # Playwright E2E tests
 prisma/                 # Database schema and migrations
 docs/                   # Documentation (QA readiness, architecture)
@@ -77,7 +76,6 @@ scripts/                # Utility scripts (port cleanup, cache clearing)
 - **File Storage**: Direct S3 uploads via signed URLs (MinIO for local dev)
 - **State Management**: SessionStorage for user context, prevents cross-session leakage
 - **Decision Engine**: Structured comparison with forced differentiation (1-5 scoring)
-- **Excel Generation**: `xlsx-js-style` for formatted, multi-sheet workbooks
 
 ## Testing
 
@@ -106,7 +104,7 @@ Key variables (see `.env.example` for full list):
 - `DATABASE_URL` - PostgreSQL connection string
 - `JWT_SECRET` - Secret key for session tokens (generate securely for production)
 - `S3_ENDPOINT` - S3-compatible storage endpoint (MinIO for local)
-- `DOCUMENT_TTL_HOURS` - Auto-delete documents after N hours (default: 24)
+- `DOCUMENT_TTL_HOURS` - Expiry date saved with each document, in hours (default: 24). Nothing is deleted automatically yet.
 
 ## Documentation
 

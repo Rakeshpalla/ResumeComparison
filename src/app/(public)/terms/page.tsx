@@ -4,7 +4,7 @@ import { buildMetadata } from "../../../lib/metadata";
 export const metadata = buildMetadata({
   title: "Terms of Service",
   description:
-    "Terms of Service for Resume Comparison Engine: acceptance, service description, your responsibilities, and limitations.",
+    "Terms of Service for HireSignal: acceptance, service description, your responsibilities, and limitations.",
   path: "/terms",
 });
 
@@ -12,19 +12,18 @@ export default function TermsPage() {
   return (
     <article className="prose prose-slate max-w-3xl">
       <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Terms of Service</h1>
-      <p className="text-sm text-slate-500">Last updated: {new Date().toLocaleDateString("en-US")}</p>
+      <p className="text-sm text-slate-500">Last updated: December 29, 2026</p>
 
       <section className="mt-6 space-y-4 text-slate-700">
         <h2 className="text-lg font-semibold text-slate-800">1. Acceptance</h2>
         <p>
-          By using the Resume Comparison Engine (&quot;Service&quot;), you agree to these Terms of Service.
+          By using HireSignal (&quot;Service&quot;), you agree to these Terms of Service.
           If you do not agree, do not use the Service.
         </p>
 
         <h2 className="text-lg font-semibold text-slate-800">2. Description of Service</h2>
         <p>
-          The Service allows you to upload resumes and job descriptions, compare candidates, and
-          export results. We may change or discontinue features with reasonable notice where possible.
+          The Service allows you to upload resumes and job descriptions and compare candidates. We may change or discontinue features with reasonable notice where possible.
         </p>
 
         <h2 className="text-lg font-semibold text-slate-800">3. Your Responsibilities</h2>

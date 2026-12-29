@@ -23,7 +23,7 @@ const steps = [
   },
   {
     title: "Get side-by-side comparison",
-    description: "Structured analysis, ranking, and one-click export to Excel.",
+    description: "Structured analysis and ranking for every candidate.",
     icon: (
       <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -52,7 +52,7 @@ export function LandingPage() {
               </svg>
             </div>
             <span className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
-              Resume Comparison Engine
+              HireSignal
             </span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
@@ -101,7 +101,7 @@ export function LandingPage() {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 sm:text-xl">
-            Upload 2–25 resumes, add an optional job description, and get a structured comparison with ranking and one-click Excel export. No signup required.
+            Upload 2–25 resumes, add an optional job description, and get a structured comparison with ranking. No signup required.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
@@ -142,7 +142,7 @@ export function LandingPage() {
             How it works
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-            Three simple steps from upload to decision-ready comparison.
+            Three simple steps from upload to structured comparison.
           </p>
           <div className="mt-16 grid gap-10 sm:grid-cols-3 sm:gap-8">
             {steps.map((step, i) => (
@@ -183,7 +183,7 @@ export function LandingPage() {
             Ready to shortlist candidates faster?
           </h2>
           <p className="mt-3 text-slate-600">
-            Join hiring managers and recruiters who use Resume Comparison Engine to reduce bias and make consistent decisions.
+            Built for hiring managers and recruiters to compare candidates against the same criteria.
           </p>
           <Link
             href="/upload"
@@ -206,7 +206,7 @@ export function LandingPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <span className="text-sm font-semibold text-slate-700">Resume Comparison Engine</span>
+            <span className="text-sm font-semibold text-slate-700">HireSignal</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
             <Link href="/feedback" className="font-medium text-indigo-600 hover:text-indigo-700 hover:underline">

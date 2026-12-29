@@ -29,7 +29,7 @@ All pages that use `buildMetadata()` in their layout get these tags. SSR-rendere
 | og:image | 1200×630 from `/api/og` or custom `imagePath`. |
 | og:url | Canonical URL for the page. |
 | og:type | `website`. |
-| og:site_name | `Resume Comparison Engine`. |
+| og:site_name | `HireSignal`. |
 | og:locale | `en_US`. |
 
 Defined in `src/lib/metadata.ts` → `buildMetadata()` → `openGraph`.

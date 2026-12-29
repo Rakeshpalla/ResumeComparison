@@ -4,7 +4,7 @@
  */
 import { getBaseUrl } from "./metadata";
 
-const SITE_NAME = "Resume Comparison Engine";
+const SITE_NAME = "HireSignal";
 
 export function organizationSchema() {
   const baseUrl = getBaseUrl();
@@ -16,7 +16,7 @@ export function organizationSchema() {
     alternateName: ["Hire Signal", "Resume Comparison Tool"],
     url: baseUrl,
     logo: `${baseUrl}/icon.png`,
-    description: "Free resume comparison tool. Compare 2-25 resumes (PDF/DOCX) side-by-side in minutes. Used by hiring managers and recruiters to shortlist candidates and reduce bias.",
+    description: "Free resume comparison tool. Compare 2-25 resumes (PDF/DOCX) side-by-side in minutes. Built for hiring managers and recruiters to shortlist candidates.",
     sameAs: [
       process.env.NEXT_PUBLIC_TWITTER_URL,
       process.env.NEXT_PUBLIC_LINKEDIN_URL,
@@ -39,7 +39,7 @@ export function webSiteSchema() {
     name: SITE_NAME,
     url: baseUrl,
     inLanguage: "en-US",
-    description: "Free resume comparison tool. Upload 2-25 resumes, get side-by-side analysis, scoring, and hiring recommendations in minutes. Trusted by hiring managers and recruiters.",
+    description: "Free resume comparison tool. Upload 2-25 resumes, get side-by-side analysis, scoring, and hiring recommendations in minutes. Built for hiring managers and recruiters.",
   };
 }
 
@@ -53,7 +53,7 @@ export function softwareApplicationSchema() {
     operatingSystem: "Web",
     browserRequirements: "Requires JavaScript. Modern evergreen browser.",
     url: baseUrl,
-    description: "Compare 2-25 resumes in minutes. Side-by-side analysis, skills gap detection, scoring, and hiring recommendations. Free. Used by hiring managers and recruiters to shortlist candidates and reduce bias.",
+    description: "Compare 2-25 resumes in minutes. Side-by-side analysis, skills gap detection, scoring, and hiring recommendations. Free. Built for hiring managers and recruiters to shortlist candidates.",
     offers: {
       "@type": "Offer",
       price: "0",
@@ -64,7 +64,7 @@ export function softwareApplicationSchema() {
       "Side-by-side analysis and smart ranking",
       "Skills gap and fit scoring",
       "Hiring recommendations",
-      "Reduce bias in shortlisting",
+      "Same scoring criteria for every resume",
     ],
   };
 }

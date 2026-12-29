@@ -1,4 +1,4 @@
-# Step-by-Step: Bring Resume Comparison Engine to Production
+# Step-by-Step: Bring HireSignal to Production
 
 This guide walks you through **database → storage → Vercel → env vars → migrations → go live**. Use it in order.
 
@@ -29,7 +29,7 @@ This guide walks you through **database → storage → Vercel → env vars → 
 
 ## Step 2: Set up file storage (S3 or Cloudflare R2)
 
-You need a bucket for uploaded resumes and exports. Choose one option.
+You need a bucket for uploaded resumes. Choose one option.
 
 ### Option A: AWS S3
 
@@ -103,7 +103,7 @@ If you still see "Database not available", see **[docs/VERCEL-DATABASE-SETUP.md]
 | Variable | Value | Notes |
 |----------|--------|--------|
 | `NEXT_PUBLIC_APP_URL` | Your live URL | e.g. `https://your-app.vercel.app` or custom domain. Used for SEO, OG images, sitemap. |
-| `DOCUMENT_TTL_HOURS` | `24` | How long to keep uploaded files (hours). |
+| `DOCUMENT_TTL_HOURS` | `24` | Expiry date saved with each file (hours). Nothing is deleted automatically yet. |
 | `MAX_FILE_SIZE_MB` | `10` | Max single file size (MB). |
 | `MAX_UPLOAD_SIZE_MB` | `50` | Max total upload per request (MB). |
 | `ALLOWED_ORIGINS` | (empty or comma-separated origins) | Leave empty for same-origin only; set if you need CORS. |
@@ -165,10 +165,9 @@ Then commit the new migration and push. After that, run `prisma migrate deploy` 
 2. You should be redirected to `/login`.
 3. **Register** a new account (use a real email you can access).
 4. **Log in**, then:
-   - Upload 2–5 resumes (PDF or DOCX).
+   - Upload 2–25 resumes (PDF or DOCX).
    - Add an optional job description.
    - Run comparison and check the results page.
-   - Export to Excel and confirm the file downloads.
 5. If anything fails, check **Vercel** → **Deployments** → **Functions** / **Logs** and fix env vars or storage/DB as needed.
 
 ---
@@ -197,7 +196,7 @@ Then commit the new migration and push. After that, run `prisma migrate deploy` 
 - [ ] **Step 3:** Vercel project created and connected to GitHub.
 - [ ] **Step 4:** All required env vars set in Vercel (`DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET`, AWS/R2, `S3_BUCKET`); optional: `NEXT_PUBLIC_APP_URL`, SEO vars).
 - [ ] **Step 5:** `npx prisma migrate deploy` run once with production DB URLs.
-- [ ] **Step 6:** Register, login, upload, compare, export tested on production URL.
+- [ ] **Step 6:** Register, login, upload, compare tested on production URL.
 - [ ] (Optional) Custom domain added and `NEXT_PUBLIC_APP_URL` updated.
 - [ ] (Optional) Search Console verified and sitemap submitted.
 - [ ] (Optional) Terms and Privacy pages reviewed in `src/app/(public)/terms/page.tsx` and `src/app/(public)/privacy/page.tsx`.
@@ -223,7 +222,7 @@ Then commit the new migration and push. After that, run `prisma migrate deploy` 
 2. **Storage:** Create S3 or R2 bucket and access keys.  
 3. **Vercel:** Import repo, add all env vars, then deploy.  
 4. **Migrations:** Run `npx prisma migrate deploy` once with production `DATABASE_URL`/`DIRECT_DATABASE_URL`.  
-5. **Verify:** Register, login, upload, compare, export on the live URL.  
+5. **Verify:** Register, login, upload, compare on the live URL.  
 6. **Optional:** Custom domain, Search Console, sitemap.
 
 After this, your app is in production and others can start using it.

@@ -44,7 +44,7 @@ export function StepFive({ control, errors }: Props) {
 
       <div>
         <label htmlFor="would_recommend" className="mb-2 block text-sm font-medium text-zinc-300">
-          Would you recommend Resume Comparison Engine to a colleague? <span className="text-red-400">*</span>
+          Would you recommend HireSignal to a colleague? <span className="text-red-400">*</span>
         </label>
         <Controller
           name="would_recommend"

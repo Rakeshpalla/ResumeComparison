@@ -6,7 +6,7 @@
 export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number }) {
   const tipBlock = getTipBlock(usefulnessRating);
   const shareUrl = typeof window !== "undefined" ? window.location.origin + "/feedback" : "";
-  const tweetText = `I just tried the Resume Comparison Engine — compare 2–25 resumes side-by-side with smart ranking. Worth a look for hiring managers.`;
+  const tweetText = `I just tried HireSignal — compare 2–25 resumes side-by-side with smart ranking. Worth a look for hiring managers.`;
   const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}`;
 
   return (
@@ -43,7 +43,7 @@ export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number })
  */
 function getTipBlock(rating: number): string {
   if (rating >= 4) {
-    return "Pro tip: Use the candidate scoring matrix to build a structured interview scorecard — it reduces bias by 40%.";
+    return "Pro tip: Use the scores to plan structured interview questions.";
   }
   if (rating >= 2) {
     return "We're improving the comparison depth. In the meantime, try uploading a job description alongside resumes for sharper results.";

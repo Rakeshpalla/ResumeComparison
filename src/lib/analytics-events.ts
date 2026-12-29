@@ -61,17 +61,6 @@ export function trackComparison(sessionId: string, documentCount: number, hasJob
 }
 
 /**
- * Track export event
- */
-export function trackExport(sessionId: string, format: "xlsx" | "csv") {
-  trackEvent("export_downloaded", {
-    category: "conversion",
-    label: format,
-    session_id: sessionId,
-  });
-}
-
-/**
  * Track feedback submission event
  */
 export function trackFeedback(role: string, wouldRecommend: boolean) {

@@ -342,7 +342,7 @@ export default function UploadPage() {
             Upload Resumes
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-base font-medium text-slate-600">
-            Upload 2–25 resumes and get instant side-by-side comparison with AI-powered insights
+            Upload 2–25 resumes and get a side-by-side comparison with AI-powered insights
           </p>
         </motion.div>
 
@@ -817,8 +817,8 @@ export default function UploadPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             {[
               {
-                title: "Instant analysis",
-                body: "Side-by-side comparison in seconds",
+                title: "Quick analysis",
+                body: "Usually under a minute",
                 icon: (
                   <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -827,7 +827,7 @@ export default function UploadPage() {
               },
               {
                 title: "Structured insights",
-                body: "Decision-ready scores and evidence",
+                body: "Structured scores and evidence",
                 icon: (
                   <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
@@ -840,8 +840,8 @@ export default function UploadPage() {
                 )
               },
               {
-                title: "Secure & private",
-                body: "Encrypted; auto-deleted after 7 days",
+                title: "Your files",
+                body: "Sent over HTTPS. Files are not yet deleted automatically.",
                 icon: (
                   <svg className="h-6 w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path

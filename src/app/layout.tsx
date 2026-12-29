@@ -37,7 +37,7 @@ export const metadata = {
 };
 
 const FAQ_DATA = [
-  { question: "How many resumes can I compare at once?", answer: "You can compare 2 to 25 resumes at once. Upload PDF or DOCX files and get a side-by-side AI-powered ranking with export to Excel." },
+  { question: "How many resumes can I compare at once?", answer: "You can compare 2 to 25 resumes at once. Upload PDF or DOCX files and get a side-by-side AI-powered ranking." },
   { question: "Do I need to create an account?", answer: "No. HireSignal works without signup. Just upload your resumes and optional job description to get started." },
   { question: "Is HireSignal free?", answer: "Yes. The free tier lets you compare up to 25 resumes per session, with no credit card required. A Pro tier with unlimited comparisons is coming soon." },
   { question: "Who is this tool for?", answer: "Solo recruiters, hiring managers, and startup founders who need to shortlist candidates quickly with a structured, consistent comparison." },

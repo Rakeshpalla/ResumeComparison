@@ -12,9 +12,9 @@ type SocialShareProps = {
   theme?: "light" | "dark";
 };
 
-const defaultTitle = "Resume Comparison Engine — Compare 2-25 Resumes in Minutes";
+const defaultTitle = "HireSignal — Compare 2-25 Resumes in Minutes";
 // Viral hook for shares on X, LinkedIn, WhatsApp, etc.
-const defaultText = "I just tried the Resume Comparison Engine — compare 2–25 resumes side-by-side with smart ranking. Worth a look for hiring managers.";
+const defaultText = "I just tried HireSignal — compare 2–25 resumes side-by-side with smart ranking. Worth a look for hiring managers.";
 
 const btnBase = "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition";
 const btnLight = "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-50";

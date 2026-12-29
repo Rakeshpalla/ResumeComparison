@@ -16,7 +16,7 @@ type Props = {
 export function StepTwo({ control, errors }: Props) {
   return (
     <div className="animate-fade-in space-y-6">
-      <h2 className="text-lg font-semibold text-white">Before you used Resume Comparison Engine…</h2>
+      <h2 className="text-lg font-semibold text-white">Before you used HireSignal…</h2>
 
       <div>
         <label htmlFor="previous_method" className="mb-2 block text-sm font-medium text-zinc-300">

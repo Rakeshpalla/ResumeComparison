@@ -24,7 +24,7 @@ export default function DemoPreview() {
             See it in action
           </p>
           <h2 id="demo-heading" className="mt-3 font-display text-3xl font-bold text-zinc-950 sm:text-4xl">
-            This is what your results look like
+            Example results (fictional candidates)
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-base text-zinc-600">
             Structured scores, ranked candidates, and a clear recommendation — no copy-pasting, no spreadsheets.

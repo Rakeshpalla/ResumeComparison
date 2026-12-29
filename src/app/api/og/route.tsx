@@ -2,12 +2,12 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 
-const SITE_NAME = "Resume Comparison Engine";
+const SITE_NAME = "HireSignal";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const title = searchParams.get("title") || SITE_NAME;
-  const subtitle = searchParams.get("subtitle") || "Compare 2–25 resumes · Consulting-grade";
+  const subtitle = searchParams.get("subtitle") || "Compare 2–25 resumes · Structured scoring";
 
   return new ImageResponse(
     (

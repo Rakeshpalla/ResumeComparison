@@ -13,7 +13,6 @@ const hiresignalItems = [
   "Consistent scoring rubric across all candidates",
   "Structured side-by-side comparison",
   "Batch processing (up to 25 resumes at once)",
-  "Exportable results to share with hiring managers",
   "No copy-pasting — just upload and go",
 ];
 

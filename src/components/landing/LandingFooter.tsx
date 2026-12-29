@@ -20,7 +20,7 @@ export default function LandingFooter() {
 
           {/* Tagline */}
           <p className="text-center text-sm text-zinc-500 md:text-left">
-            Built to make hiring faster, fairer, and smarter.
+            Built to make hiring faster and more structured.
           </p>
 
           {/* Links */}

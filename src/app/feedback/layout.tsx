@@ -11,7 +11,7 @@ import { Footer } from "@/components/Footer";
 export const metadata = buildMetadata({
   title: "Feedback",
   description:
-    "Share feedback on Resume Comparison Engine. Help us improve the tool for hiring managers and recruiters.",
+    "Share feedback on HireSignal. Help us improve the tool for hiring managers and recruiters.",
   path: "/feedback",
 });
 
@@ -34,14 +34,14 @@ export default function FeedbackLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="hidden sm:block">
               <div className="font-display text-lg font-bold text-white">
-                Resume Comparison Engine
+                HireSignal
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-300">
                 Make better hiring decisions, faster
               </div>
             </div>
             <div className="sm:hidden">
-              <div className="font-display text-base font-bold text-white">RCE</div>
+              <div className="font-display text-base font-bold text-white">HireSignal</div>
             </div>
           </Link>
         </div>

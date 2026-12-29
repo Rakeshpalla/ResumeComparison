@@ -10,7 +10,7 @@ import { buildMetadata } from "../../lib/metadata";
 export const metadata = buildMetadata({
   title: "Dashboard",
   description:
-    "Upload resumes and compare candidates. Consulting-grade resume comparison tool.",
+    "Upload resumes and compare candidates. Structured resume comparison tool.",
 });
 
 export default function AppLayout({ children }: { children: ReactNode }) {

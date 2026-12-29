@@ -22,7 +22,7 @@ const pillars = [
   {
     icon: LayoutGrid,
     title: "Side-by-side",
-    subtitle: "Structured, fair comparison.",
+    subtitle: "Same scoring criteria for every resume.",
   },
 ];
 

@@ -128,7 +128,7 @@ export default function FeedbackPage() {
           Back to app
         </Link>
         <h1 className="mt-4 font-display text-2xl font-bold text-white">Product feedback</h1>
-        <p className="mt-1 text-zinc-400">Help us improve the Resume Comparison Engine.</p>
+        <p className="mt-1 text-zinc-400">Help us improve HireSignal.</p>
       </div>
 
       <ProgressBar step={step} total={TOTAL_STEPS} />

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { DocumentAnalyzer } from "../../../../components/DocumentAnalyzer";
-import { trackComparison, trackExport } from "../../../../lib/analytics-events";
+import { trackComparison } from "../../../../lib/analytics-events";
 import { motion } from "framer-motion";
 import type React from "react";
 
@@ -743,18 +743,18 @@ function HowWeRankExplanation({ initiallyExpanded = false }: { initiallyExpanded
             </ul>
           </div>
           <div className="mb-4">
-            <strong className="mb-2 block text-slate-800">Tie-Breaking Factors (when scores are within 3 points):</strong>
+            <strong className="mb-2 block text-slate-800">Ranking order:</strong>
             <ol className="ml-5 list-decimal pl-0">
-              <li>Critical skill match percentage (must-have requirements)</li>
-              <li>Years of relevant experience</li>
-              <li>Number of quantified achievements</li>
-              <li>Education level alignment</li>
-              <li>Career progression indicators</li>
+              <li>Job fit percentage (when you add a job description)</li>
+              <li>Total score out of 30</li>
+              <li>Clarity score</li>
+              <li>Risk score</li>
             </ol>
+            <p className="mb-0 mt-2">If AI scoring is unavailable, we use keyword scoring. Close results are then separated by must-have skills, experience, measurable achievements, education and career progression.</p>
           </div>
           <div className="rounded-md bg-sky-100 p-3 text-sky-900">
             <strong className="mb-1 block">💡 Pro Tip:</strong>
-            <p className="mt-0 text-[13px]">The more specific your job description, the more accurate our rankings. Include &quot;must-have&quot; and &quot;nice-to-have&quot; skills for best results.</p>
+            <p className="mt-0 text-[13px]">A detailed job description gives the AI more to compare. Include &quot;must-have&quot; and &quot;nice-to-have&quot; skills for best results.</p>
           </div>
         </div>
       )}
@@ -883,14 +883,11 @@ export default function ComparePage() {
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const lens = "hiring";
-  const [exportError, setExportError] = useState<string | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
   const [hiringUi, setHiringUi] = useState<HiringUiResponse | null>(null);
   const [rankUi, setRankUi] = useState<RankResponse | null>(null);
   const [hiringView, setHiringView] = useState<"dashboard" | "attributes">("dashboard");
   const [jobDescription, setJobDescription] = useState<string>("");
   const [isEditingContext, setIsEditingContext] = useState(false);
-  const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
   const [spotlightCandidateId, setSpotlightCandidateId] = useState<string | null>(null);
   const spotlightClearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const processTriggeredRef = useRef(false);
@@ -904,7 +901,6 @@ export default function ComparePage() {
   }, [sessionId]);
 
   const goToCandidateSection = useCallback((candidateId: string, section: "report" | "interview") => {
-    setSelectedDocIds([candidateId]);
     setSpotlightCandidateId(candidateId);
     if (spotlightClearRef.current) clearTimeout(spotlightClearRef.current);
     spotlightClearRef.current = setTimeout(() => setSpotlightCandidateId(null), 6000);
@@ -1026,7 +1022,6 @@ export default function ComparePage() {
           setRankUi(rankPayload ?? null);
           if (rankPayload?.ranked?.length) {
             const ranked = rankPayload.ranked;
-            setSelectedDocIds((prev) => prev.length === 2 ? prev : ranked.slice(0, 2).map((d) => d.id));
           }
         } else {
           const response = jd.length > 0
@@ -1049,31 +1044,6 @@ export default function ComparePage() {
     })();
     return () => { active = false; };
   }, [sessionId, debouncedJd, data?.status, data?.documents?.length, jdSettleDone, lens]);
-
-  async function handleExportExcel() {
-    setExportError(null); setIsExporting(true);
-    try {
-      const q = [`lens=${lens}`];
-      if (data?.documents && data.documents.length > 2 && selectedDocIds.length === 2) q.push(`docIds=${encodeURIComponent(selectedDocIds.join(","))}`);
-      const url = `/api/sessions/${sessionId}/export-xlsx?${q.join("&")}`;
-      const jd = jobDescription.trim();
-      const response = jd.length > 0
-        ? await fetch(url, { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jdText: jd }) })
-        : await fetch(url, { cache: "no-store" });
-      if (response.status === 401) { window.location.href = process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true" ? "/login" : "/upload"; return; }
-      if (!response.ok) {
-        const j = (await response.json().catch(() => null)) as { error?: string } | null;
-        setExportError(j?.error || `Export failed (HTTP ${response.status}).`); return;
-      }
-      const blob = await response.blob();
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-      a.download = `resume-comparison-${sessionId}.xlsx`; document.body.appendChild(a); a.click(); a.remove();
-      
-      // Track export event
-      trackExport(sessionId, "xlsx");
-    } catch (err) { setExportError(err instanceof Error ? err.message : "Export failed."); }
-    finally { setIsExporting(false); }
-  }
 
   const evidenceSnippet = (value: string) => {
     const cleaned = value.replace(/^\s*-\s*/gm, "").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 2).join(" \u2022 ");
@@ -1113,7 +1083,7 @@ export default function ComparePage() {
         {/* Header */}
         <GlassPanel className="p-6 sm:p-8">
           <div className="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600/80">
-            Resume Comparison Engine
+            HireSignal
           </div>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Resume Comparison Results
@@ -1418,7 +1388,6 @@ export default function ComparePage() {
       </div>
 
 
-      {exportError && <div className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{exportError}</div>}
       {error && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <div><div className="font-semibold">Data issue.</div><div>{error}</div></div>

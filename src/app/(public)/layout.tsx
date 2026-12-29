@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Footer } from "../../components/Footer";
-import { Wordmark } from "../../components/Wordmark";
+import { SiteHeader } from "../../components/SiteHeader";
 import { buildMetadata } from "../../lib/metadata";
 
 export const metadata = buildMetadata({
@@ -12,12 +12,8 @@ export const metadata = buildMetadata({
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-rule">
-        <div className="page py-3">
-          <Wordmark />
-        </div>
-      </header>
-      <main className="page flex-1 py-8 md:py-12">{children}</main>
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
       <Footer />
     </div>
   );

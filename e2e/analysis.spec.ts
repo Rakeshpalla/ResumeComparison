@@ -26,21 +26,21 @@ test("bad files are named with a reason and the good resumes are still compared"
   await page
     .locator('input[type="file"]')
     .setInputFiles([await resume("Alex"), corrupt, await resume("Blair"), notAPdf, await resume("Casey")]);
-  await page.getByRole("button", { name: /generate analysis/i }).click();
+  await page.getByRole("button", { name: /^rank these/i }).click();
 
   await expect(page).toHaveURL(/\/compare\//, { timeout: 60_000 });
   const notice = page.getByRole("alert").filter({ hasText: "not included in these results" });
   await expect(notice).toContainText("2 files", { timeout: 60_000 });
   await expect(notice).toContainText("corrupt.pdf: The file is damaged");
   await expect(notice).toContainText("fake.pdf: Unsupported file format");
-  await expect(page.getByRole("heading", { name: "3 resumes ranked" })).toBeVisible({ timeout: 70_000 });
+  await expect(page.getByText("3 resumes ranked")).toBeVisible({ timeout: 70_000 });
 });
 
 test("one usable resume gives a specific error and no scores", async ({ page }) => {
   await registerAndGoToUpload(page);
   await page.locator('input[type="file"]').setInputFiles([await resume("Alex"), corrupt]);
   const response = page.waitForResponse((r) => r.url().endsWith("/process"));
-  await page.getByRole("button", { name: /generate analysis/i }).click();
+  await page.getByRole("button", { name: /^rank these/i }).click();
 
   expect((await response).status()).toBe(422);
   await expect(page.getByText(/only 1 of 2 could be read.*corrupt\.pdf: The file is damaged/)).toBeVisible();

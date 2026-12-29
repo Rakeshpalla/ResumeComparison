@@ -6,31 +6,18 @@
 export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number }) {
   const tipBlock = getTipBlock(usefulnessRating);
   const shareUrl = typeof window !== "undefined" ? window.location.origin + "/feedback" : "";
-  const tweetText = `I just tried HireSignal — compare 2–25 resumes side-by-side with smart ranking. Worth a look for hiring managers.`;
+  const tweetText = `I just tried HireSignal: rank 2 to 25 resumes and see the reasons behind each score.`;
   const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}`;
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-white/10 bg-zinc-800/50 p-5">
-        <h3 className="text-lg font-semibold text-white">Thank you!</h3>
-        <p className="mt-1 text-zinc-400">Your feedback was saved.</p>
+    <div className="space-y-2.5">
+      <div className="rounded-2xl bg-mint px-5 py-6 md:px-7">
+        <h2 className="subheading">A tip for next time</h2>
+        <p className="mt-2">{tipBlock}</p>
       </div>
-
-      <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-5">
-        <h4 className="font-semibold text-indigo-300">Your personalized tip</h4>
-        <p className="mt-2 text-indigo-200">{tipBlock}</p>
-      </div>
-
-      <div className="rounded-xl border border-white/10 bg-zinc-800/50 p-5">
-        <p className="mb-3 text-sm font-medium text-zinc-300">
-          Help other hiring managers discover this →
-        </p>
-        <a
-          href={tweetUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#1DA1F2] px-4 py-2 text-sm font-medium text-white hover:bg-[#1a8cd8]"
-        >
+      <div className="rounded-2xl bg-white px-5 py-6 md:px-7">
+        <p>Know someone with a pile of resumes?</p>
+        <a href={tweetUrl} target="_blank" rel="noopener noreferrer" className="btn-quiet mt-3">
           Share on X (Twitter)
         </a>
       </div>
@@ -43,10 +30,10 @@ export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number })
  */
 function getTipBlock(rating: number): string {
   if (rating >= 4) {
-    return "Pro tip: Use the scores to plan structured interview questions.";
+    return "Use the scores to plan structured interview questions.";
   }
   if (rating >= 2) {
-    return "We're improving the comparison depth. In the meantime, try uploading a job description alongside resumes for sharper results.";
+    return "Paste a job description with your resumes. Without one there is no job fit score.";
   }
-  return "We're sorry it didn't land. Would you be open to a 5-min call so we can fix this for you? Book a time here: https://calendly.com (placeholder).";
+  return "Sorry it wasn't useful. Paste a job description with your resumes if you didn't this time: without one there is no job fit score.";
 }

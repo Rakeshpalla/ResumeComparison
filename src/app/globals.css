@@ -15,7 +15,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid #15181c;
+  outline: 3px solid #0e3b32;
   outline-offset: 2px;
 }
 
@@ -27,23 +27,38 @@ textarea:disabled {
 
 @layer components {
   .page {
-    width: min(100% - 2.5rem, 1056px);
+    width: min(100% - 2.5rem, 1180px);
     margin-inline: auto;
   }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded bg-ink px-5 py-2.5 text-center font-semibold text-white hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2.5 text-center font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-quiet {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded border border-field bg-white px-4 py-2 text-center font-semibold text-ink hover:bg-wash disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-field bg-white px-4 py-2 text-center font-bold text-pine hover:bg-mint-light disabled:cursor-not-allowed disabled:opacity-60;
   }
   .link {
-    @apply font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink;
+    @apply font-semibold text-brand underline underline-offset-4 hover:text-brand-dark;
+  }
+  .title {
+    @apply text-[34px] font-extrabold leading-[1.08] tracking-[-0.025em] text-pine md:text-[42px];
+  }
+  .heading {
+    @apply text-[30px] font-bold leading-[1.1] tracking-[-0.022em] text-pine md:text-[40px];
+  }
+  .subheading {
+    @apply text-[21px] font-bold leading-tight tracking-[-0.01em] text-pine;
+  }
+  .input {
+    @apply block w-full rounded-[10px] border border-field bg-white px-4 py-3 text-base text-ink placeholder:text-muted;
+  }
+  .pill {
+    @apply inline-block whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-bold;
   }
   /* The highlighter stroke. Use it only on text that is really in the resume. */
   .marked {
     @apply bg-mark text-ink;
-    padding: 0.1em 0.25em;
-    border-radius: 2px 7px 3px 6px;
+    padding: 0.08em 0.22em;
+    border-radius: 3px 8px 4px 7px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
@@ -59,17 +74,7 @@ textarea:disabled {
   }
 }
 
-/* Loading animation */
-@keyframes shimmer {
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-}
 
-.animate-shimmer {
-  animation: shimmer 2s infinite linear;
-  background: linear-gradient(to right, #f1f5f9 0%, #e2e8f0 20%, #f1f5f9 40%, #f1f5f9 100%);
-  background-size: 1000px 100%;
-}
 
 /* Fade in animation - GPU accelerated */
 @keyframes fadeIn {
@@ -86,29 +91,6 @@ textarea:disabled {
 .animate-fade-in {
   animation: fadeIn 0.2s ease-out;
   will-change: transform, opacity;
-}
-
-/* Document analyzer / scanner */
-@keyframes doc-analyzer-scan {
-  0%, 100% { top: 8%; opacity: 0.9; }
-  50% { top: 92%; opacity: 1; }
-}
-@keyframes doc-analyzer-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes doc-analyzer-step {
-  0%, 100% { opacity: 0.85; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
-}
-.animate-doc-scan {
-  animation: doc-analyzer-scan 1.8s ease-in-out infinite;
-}
-.animate-doc-float {
-  animation: doc-analyzer-float 2.5s ease-in-out infinite;
-}
-.animate-doc-step {
-  animation: doc-analyzer-step 2s ease-in-out infinite;
 }
 
 /* Card hover effect - GPU accelerated */

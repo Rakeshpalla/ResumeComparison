@@ -21,16 +21,16 @@ export function HeaderActions() {
   return (
     <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px]">
       {!pathname.startsWith("/upload") && (
-        <Link className="link py-2" href="/upload">
+        <Link className="py-2 font-medium text-ink underline-offset-4 hover:text-brand hover:underline" href="/upload">
           New batch
         </Link>
       )}
-      <Link className="link py-2" href="/feedback">
+      <Link className="py-2 font-medium text-ink underline-offset-4 hover:text-brand hover:underline" href="/feedback">
         Feedback
       </Link>
       <button
         type="button"
-        className="link py-2"
+        className="py-2 font-medium text-ink underline-offset-4 hover:text-brand hover:underline"
         disabled={busy}
         onClick={() => {
           setBusy(true);

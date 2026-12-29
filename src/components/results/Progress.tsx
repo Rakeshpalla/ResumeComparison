@@ -10,15 +10,15 @@ export function Progress({ stage, count }: { stage: Stage; count?: number }) {
   ];
   return (
     <section role="status" aria-live="polite" className="max-w-[640px]">
-      <h1 className="text-[28px] font-extrabold tracking-tight md:text-[36px]">
+      <h1 className="title">
         {stage === "scoring" ? `Scoring ${resumes}` : stage === "reading" ? `Reading ${resumes}` : "Loading your results"}
       </h1>
       <p className="mt-2 text-muted">Usually under a minute. Keep this page open.</p>
-      <ol className="mt-8 border-t border-ink">
+      <ol className="mt-7 rounded-2xl bg-white px-5 md:px-7">
         {steps.map((s) => (
-          <li key={s.label} className="flex items-baseline justify-between gap-4 border-b border-rule py-4">
+          <li key={s.label} className="flex items-baseline justify-between gap-4 border-b border-rule py-5 last:border-0">
             <span className={s.state === "Waiting" ? "text-muted" : "font-semibold"}>{s.label}</span>
-            <span className={`shrink-0 text-[15px] ${s.state === "Done" ? "font-semibold text-ok" : s.state === "Working" ? "animate-pulse font-semibold" : "text-muted"}`}>
+            <span className={`pill shrink-0 ${s.state === "Done" ? "bg-ok-soft text-ok" : s.state === "Working" ? "animate-pulse bg-warn-soft text-warn" : "bg-sand text-muted"}`}>
               {s.state}
             </span>
           </li>

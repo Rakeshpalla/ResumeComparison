@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Wordmark } from "@/components/Wordmark";
@@ -5,239 +6,243 @@ import { FAQ } from "@/lib/faq";
 
 // Fictional resumes, scored by HireSignal itself. The page labels them "Sample data".
 const SAMPLE = [
-  { name: "Dana Example", gap: "Experiment design", fit: 85, score: 21 },
-  { name: "Fay Mock", gap: "5+ years in product management", fit: 45, score: 15 },
-  { name: "Eli Sample", gap: "Product management", fit: 5, score: 9 },
-  { name: "Gus Test", gap: "Product management", fit: 0, score: 11 }
+  { name: "Dana Example", initials: "DE", note: "Led a team of 8", fit: 85, avatar: "bg-[#BFE3D2] text-[#0B4A39]", pill: "bg-ok-soft text-ok", bar: "bg-brand" },
+  { name: "Fay Mock", initials: "FM", note: "Strong SQL, less product work", fit: 45, avatar: "bg-[#FFD9A8] text-[#6B3F00]", pill: "bg-warn-soft text-warn", bar: "bg-warn-bar" },
+  { name: "Eli Sample", initials: "ES", note: "Marketing background", fit: 5, avatar: "bg-[#F9C4B6] text-[#7C2413]", pill: "bg-bad-soft text-bad", bar: "bg-coral" }
+];
+
+const FILES = [
+  { name: "Dana_Example.pdf", status: "Ready", ok: true },
+  { name: "Fay_Mock.docx", status: "Ready", ok: true },
+  { name: "Old_scan.pdf", status: "Can't read", ok: false }
 ];
 
 const COMPARISON = [
   {
     topic: "Scoring",
-    chatgpt: "You write the instructions and check they were applied the same way to everyone.",
-    hiresignal: "The same six criteria for every resume, each scored out of 5 with a reason."
+    chatgpt: "You write the instructions and check they were applied to everyone.",
+    hiresignal: "The same six criteria for every resume, each with a reason."
   },
   {
     topic: "What you get",
-    chatgpt: "A written answer in whatever format you ask for.",
-    hiresignal: "One ranked table, then strengths, gaps and interview questions for each person."
+    chatgpt: "A written answer in any format you ask for.",
+    hiresignal: "A ranked list, gaps and interview questions."
   },
   {
     topic: "Follow-up questions",
     chatgpt: "Ask anything and keep going.",
-    hiresignal: "Not possible. You can change the job description and rank again."
-  },
-  {
-    topic: "Other hiring work",
-    chatgpt: "Job ads, emails, research and more.",
-    hiresignal: "None. It only ranks resumes."
+    hiresignal: "Not possible. Change the job and rank again."
   },
   { topic: "Mistakes", chatgpt: "Yes. Check its work.", hiresignal: "Yes. Check its work." }
 ];
 
 const HANDLING = [
-  {
-    title: "Your files are stored",
-    body: "Resumes travel over HTTPS to our hosting provider, Vercel. The text we read from them goes into our database at Neon."
-  },
-  {
-    title: "The text goes to an AI provider",
-    body: "To score a resume, we send its text, its file name and your job description to Anthropic, the company behind Claude."
-  },
-  {
-    title: "Nothing is deleted automatically yet",
-    body: "Files and text stay stored after you finish. Each file also has a long, hard-to-guess web address that opens without a login."
-  }
+  { title: "Your files are stored", body: "With our hosting provider, Vercel. The text goes into our database at Neon." },
+  { title: "The text goes to an AI provider", body: "We send the resume text, file name and job description to Anthropic, the company behind Claude, for scoring." },
+  { title: "Nothing is deleted automatically yet", body: "Each file also has a long, hard-to-guess web address that opens without a login." }
 ];
+
+function Step({ title, body, tone, children }: { title: string; body: string; tone: string; children: ReactNode }) {
+  return (
+    <li className={`flex flex-col overflow-hidden rounded-2xl px-6 pt-6 md:px-7 md:pt-7 ${tone}`}>
+      <h3 className="subheading">{title}</h3>
+      <p className="mb-6 mt-1.5">{body}</p>
+      <div className="mt-auto min-h-[158px] rounded-t-xl bg-white p-[18px] text-[15px]">{children}</div>
+    </li>
+  );
+}
+
+function List({ items }: { items: { title: string; body: string }[] }) {
+  return (
+    <dl>
+      {items.map((item) => (
+        <div key={item.title} className="border-b border-rule pb-6 pt-6 first:pt-0 last:border-0 last:pb-0">
+          <dt className="text-[19px] font-bold text-pine">{item.title}</dt>
+          <dd className="mt-1 max-w-[62ch] leading-relaxed">{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 export default function HomePage() {
   return (
     <>
-      <header className="border-b border-rule">
-        <div className="page flex items-center justify-between gap-4 py-3">
+      <header className="bg-sand">
+        <div className="page flex items-center justify-between gap-4 py-4">
           <Wordmark />
-          <nav aria-label="Main" className="flex items-center gap-6 text-[15px]">
-            <a className="link hidden sm:inline" href="#how-it-works">
-              How it works
-            </a>
-            <a className="link" href="#pricing">
-              Pricing
-            </a>
+          <nav aria-label="Main" className="flex items-center gap-7 font-medium">
+            <a className="hidden underline-offset-4 hover:text-brand hover:underline md:inline" href="#how-it-works">How it works</a>
+            <a className="hidden underline-offset-4 hover:text-brand hover:underline lg:inline" href="#chatgpt">HireSignal or ChatGPT?</a>
+            <a className="hidden underline-offset-4 hover:text-brand hover:underline md:inline" href="#pricing">Pricing</a>
+            <Link className="btn" href="/upload">Rank resumes</Link>
           </nav>
         </div>
       </header>
 
       <main>
-        <section className="page grid gap-10 pb-16 pt-12 md:pb-24 md:pt-20 lg:grid-cols-[1fr_1.05fr] lg:items-start lg:gap-16">
-          <div>
-            <h1 className="text-[36px] font-extrabold leading-[1.05] tracking-[-0.03em] md:text-[56px]">
-              Rank a pile of resumes against one job.
-            </h1>
-            <p className="mt-6 max-w-[34ch] text-lg leading-relaxed text-ink-soft md:text-xl">
-              Add the job description and the resumes. See who to read first, and why.
-            </p>
-            <Link href="/upload" className="btn mt-8 text-lg">
-              Rank your resumes
-            </Link>
-          </div>
+        <section className="overflow-hidden bg-sand">
+          <div className="page grid gap-9 pb-14 pt-8 md:pb-20 md:pt-14 lg:grid-cols-[1fr_1.08fr] lg:items-center lg:gap-14">
+            <div>
+              <h1 className="text-[44px] font-extrabold leading-[1.01] tracking-[-0.025em] text-pine md:text-[68px]">
+                Know which resumes to read first.
+              </h1>
+              <p className="mt-5 max-w-[31ch] text-[19px] leading-normal md:text-[21px]">
+                Add a job description and up to 25 resumes. Get them ranked, with the reason behind every score.
+              </p>
+              <Link href="/upload" className="btn mt-7 min-h-[52px] px-6 text-lg">Rank your resumes</Link>
+              <p className="mt-4 text-muted">Free, with no account needed.</p>
+            </div>
 
-          <figure className="min-w-0 border-t-4 border-ink">
-            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-[15px]">
-              <span className="font-semibold">Senior Product Manager, Payments</span>
-              <span className="text-muted">Sample data</span>
-            </figcaption>
-            <table className="w-full border-t border-rule text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-rule text-muted">
-                  <th scope="col" className="w-8 py-2 font-medium">#</th>
-                  <th scope="col" className="py-2 pr-3 font-medium">Candidate</th>
-                  <th scope="col" className="whitespace-nowrap py-2 pr-4 text-right font-medium">Job fit</th>
-                  <th scope="col" className="py-2 text-right font-medium">Score</th>
+            <div className="relative rounded-[22px] bg-pine p-4 md:min-h-[590px] md:p-8 md:pt-9">
+              <div className="rounded-md bg-white p-5 pb-20 text-[14.5px] leading-normal md:w-[78%] md:p-7 md:pb-44">
+                <p className="text-[23px] font-bold text-pine">Dana Example</p>
+                <p>Senior Product Manager</p>
+                <p className="mt-4 font-bold text-pine">Northwind, 2019 to 2025</p>
+                <p className="mt-1">Raised checkout completion from 71% to 79% in nine months across 4 markets.</p>
+                <p className="mt-1">
+                  <mark className="marked">Led a team of 6 engineers and 2 designers</mark> on card and wallet payments.
+                </p>
+              </div>
+              <div className="relative mx-1.5 -mt-14 rounded-xl bg-white px-5 pb-1.5 pt-4 shadow-[0_10px_30px_rgba(6,37,30,0.33)] md:absolute md:-right-1 md:bottom-8 md:m-0 md:w-[76%] xl:-right-6">
+                <div className="flex items-baseline justify-between gap-3 pb-3">
+                  <p className="font-bold text-pine">Senior Product Manager</p>
+                  <p className="shrink-0 text-sm text-muted">Sample data</p>
+                </div>
+                <ol>
+                  {SAMPLE.map((c) => (
+                    <li key={c.name} className="flex items-center gap-3 border-t border-rule py-3">
+                      <span aria-hidden="true" className={`grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full text-[15px] font-bold ${c.avatar}`}>{c.initials}</span>
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block font-bold">{c.name}</span>
+                        <span className="text-sm text-muted">{c.note}</span>
+                      </span>
+                      <span className={`pill tabular-nums ${c.pill}`}>{c.fit}% fit</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="page py-14 md:py-[88px]">
+          <h2 className="heading">From a full inbox to a reading order</h2>
+          <ol className="mt-8 grid gap-5 md:mt-10 lg:grid-cols-[1.15fr_1fr_1fr]">
+            <Step title="Paste the job" body="Use the advert or your own notes." tone="bg-sand">
+              <p className="font-bold text-pine">Senior Product Manager, Payments</p>
+              <p className="mt-1">5+ years in product management, card payments, strong SQL, leading a cross-functional team, experiment design.</p>
+            </Step>
+            <Step title="Add the resumes" body="We tell you if one can't be read." tone="bg-peach">
+              <ul className="space-y-3">
+                {FILES.map((f) => (
+                  <li key={f.name} className="flex items-center justify-between gap-3">
+                    {f.name}
+                    <span className={`pill ${f.ok ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad"}`}>{f.status}</span>
+                  </li>
+                ))}
+              </ul>
+            </Step>
+            <Step title="Read the best first" body="Open anyone to see why." tone="bg-mint">
+              <ul className="space-y-3">
+                {SAMPLE.map((c) => (
+                  <li key={c.name}>
+                    <span className="flex justify-between font-bold">{c.name}<span className="tabular-nums">{c.fit}%</span></span>
+                    <span className="mt-1 block h-2 overflow-hidden rounded-full bg-sand-dark">
+                      <span className={`block h-full rounded-full ${c.bar}`} style={{ width: `${c.fit}%` }} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Step>
+          </ol>
+        </section>
+
+        <section className="bg-mint py-14 md:py-20">
+          <div className="page">
+            <h2 className="heading">Every score shows its working</h2>
+            <dl className="mt-8 grid divide-y divide-rule overflow-hidden rounded-2xl bg-white lg:grid-cols-[0.8fr_1.5fr_0.9fr] lg:divide-x lg:divide-y-0">
+              <div className="p-6 md:p-8">
+                <dt className="font-semibold text-muted">The job asks for</dt>
+                <dd className="subheading mt-2">Leading a cross-functional team</dd>
+              </div>
+              <div className="p-6 md:p-8">
+                <dt className="font-semibold text-muted">The resume says</dt>
+                <dd className="mt-2 pr-2 text-[23px] font-medium leading-normal md:text-[26px]">
+                  <mark className="marked">Led a team of 6 engineers and 2 designers on card and wallet payments.</mark>
+                </dd>
+              </div>
+              <div className="p-6 md:p-8">
+                <dt className="font-semibold text-muted">The score</dt>
+                <dd className="mt-2">
+                  <span className="text-[44px] font-extrabold leading-none text-brand">4</span>{" "}
+                  <span className="text-[22px] font-semibold text-muted">of 5</span>
+                  <span className="mt-1 block">Scope and seniority</span>
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-4 text-muted">Sample data. We only highlight words that are really in the resume.</p>
+          </div>
+        </section>
+
+        <section id="chatgpt" className="bg-pine py-14 text-mint md:py-20">
+          <div className="page">
+            <h2 className="heading !text-white">Should you just use ChatGPT?</h2>
+            <p className="mt-3 max-w-[58ch] text-[19px] leading-normal">
+              For one or two resumes, it&apos;s a good choice. HireSignal is for ranking a batch against the same six criteria.
+            </p>
+            <table className="mt-8 block w-full text-left md:table">
+              <thead className="sr-only md:not-sr-only md:table-header-group">
+                <tr>
+                  <th scope="col" className="w-1/5"><span className="sr-only">Topic</span></th>
+                  <th scope="col" className="w-2/5 px-5 py-4 text-xl font-bold text-white">ChatGPT</th>
+                  <th scope="col" className="bg-pine-light px-5 py-4 text-xl font-bold text-white">HireSignal</th>
                 </tr>
               </thead>
-              <tbody>
-                {SAMPLE.map((c, i) => (
-                  <tr key={c.name} className="border-b border-rule align-top">
-                    <td className="py-3 tabular-nums text-muted">{i + 1}</td>
-                    <td className="py-3 pr-3">
-                      <span className="block text-[17px] font-bold">{c.name}</span>
-                      <span className="text-muted">Not shown: {c.gap}</span>
+              <tbody className="block md:table-row-group">
+                {COMPARISON.map((r) => (
+                  <tr key={r.topic} className="block border-t border-pine-line py-4 align-top md:table-row md:py-0">
+                    <th scope="row" className="block pb-1 font-bold text-white md:table-cell md:py-4 md:pr-5">{r.topic}</th>
+                    <td className="block py-1 md:table-cell md:px-5 md:py-4">
+                      <span className="font-bold text-white md:hidden">ChatGPT: </span>{r.chatgpt}
                     </td>
-                    <td className="py-3 pr-4 text-right text-[17px] font-semibold tabular-nums">{c.fit}%</td>
-                    <td className="whitespace-nowrap py-3 text-right text-[17px] font-semibold tabular-nums">
-                      {c.score}
-                      <span className="font-normal text-muted">/30</span>
+                    <td className="block py-1 md:table-cell md:bg-pine-light md:px-5 md:py-4">
+                      <span className="font-bold text-white md:hidden">HireSignal: </span>{r.hiresignal}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="pt-3 text-[15px] text-muted">Ranked by job fit first, then by score.</p>
-          </figure>
+          </div>
         </section>
 
-        <section className="bg-wash py-14 md:py-20" aria-labelledby="example-heading">
-          <div className="page">
-            <h2 id="example-heading" className="text-[22px] font-bold tracking-tight md:text-[26px]">
-              Where a score comes from
-            </h2>
-            <dl className="mt-8 border-t border-ink">
-              <div className="grid gap-1 border-b border-rule py-5 md:grid-cols-[220px_1fr] md:gap-8">
-                <dt className="text-muted">The job asks for</dt>
-                <dd className="text-lg">Leading a cross-functional team</dd>
-              </div>
-              <div className="grid gap-2 border-b border-rule py-6 md:grid-cols-[220px_1fr] md:gap-8 md:py-9">
-                <dt className="text-muted">The resume says</dt>
-                <dd className="text-[22px] font-medium leading-[1.55] md:text-[32px] md:leading-[1.45] pr-2">
-                  <mark className="marked">Led a team of 6 engineers and 2 designers on card and wallet payments.</mark>
-                </dd>
-              </div>
-              <div className="grid gap-1 border-b border-rule py-5 md:grid-cols-[220px_1fr] md:gap-8">
-                <dt className="text-muted">The score</dt>
-                <dd className="text-lg">
-                  <strong className="font-bold">Scope &amp; Seniority: 4 of 5.</strong> Led a cross-functional team of 8 with clear ownership, but doesn&apos;t
-                  state revenue or business impact.
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-4 text-[15px] text-muted">
-              Sample data. We only highlight text that is in the resume word for word.
+        <section className="page grid gap-7 py-14 md:grid-cols-[0.85fr_1.3fr] md:gap-16 md:py-[88px]">
+          <div>
+            <h2 className="heading">What happens to resumes you upload</h2>
+            <p className="mt-4 text-muted">
+              Only upload resumes you&apos;re allowed to share this way.{" "}
+              <Link className="link" href="/privacy">Read the privacy policy</Link>
             </p>
           </div>
+          <List items={HANDLING} />
         </section>
 
-        <section id="how-it-works" className="page grid gap-6 py-14 md:grid-cols-[1fr_2fr] md:gap-12 md:py-20">
-          <h2 className="text-[22px] font-bold tracking-tight md:text-[26px]">How it works</h2>
-          <ol className="list-inside list-decimal space-y-3 text-lg marker:font-bold md:text-xl">
-            <li>Paste the job description.</li>
-            <li>Add 2 to 25 resumes.</li>
-            <li>Read the ranking, then open anyone to see the reasons.</li>
-          </ol>
-        </section>
-
-        <section className="page border-t border-rule py-14 md:py-20" aria-labelledby="chatgpt-heading">
-          <h2 id="chatgpt-heading" className="max-w-[20ch] text-[28px] font-extrabold leading-tight tracking-tight md:text-[36px]">
-            Should you just use ChatGPT?
-          </h2>
-          <p className="mt-4 max-w-[62ch] text-[17px] leading-relaxed text-ink-soft">
-            For one or two resumes, or to talk a candidate through, it&apos;s a good choice. HireSignal is for
-            ranking a batch against the same six criteria.
-          </p>
-          <table className="mt-8 w-full border-t-2 border-ink text-left text-[15px] md:text-base">
-            <thead className="sr-only md:not-sr-only md:table-header-group">
-              <tr>
-                <th scope="col" className="w-1/5 py-3 pr-6 font-medium text-muted">
-                  <span className="sr-only">Topic</span>
-                </th>
-                <th scope="col" className="w-2/5 py-3 pr-6 font-bold">ChatGPT</th>
-                <th scope="col" className="w-2/5 py-3 font-bold">HireSignal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON.map((r) => (
-                <tr key={r.topic} className="block border-t border-rule py-4 align-top md:table-row md:py-0">
-                  <th scope="row" className="block pb-2 font-bold md:table-cell md:py-4 md:pr-6 md:font-semibold">
-                    {r.topic}
-                  </th>
-                  <td className="block pb-2 md:table-cell md:py-4 md:pr-6">
-                    <span className="text-muted md:hidden">ChatGPT: </span>
-                    {r.chatgpt}
-                  </td>
-                  <td className="block md:table-cell md:py-4">
-                    <span className="text-muted md:hidden">HireSignal: </span>
-                    {r.hiresignal}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="bg-wash py-14 md:py-20" aria-labelledby="handling-heading">
-          <div className="page grid gap-8 md:grid-cols-[1fr_2fr] md:gap-12">
-            <div>
-              <h2 id="handling-heading" className="text-[22px] font-bold tracking-tight md:text-[26px]">
-                What happens to the resumes you upload
-              </h2>
-              <p className="mt-3 text-[15px] text-muted">
-                Only upload resumes you&apos;re allowed to share this way.{" "}
-                <Link className="link" href="/privacy">
-                  Read the privacy policy
-                </Link>
-              </p>
-            </div>
-            <dl>
-              {HANDLING.map((h) => (
-                <div key={h.title} className="border-t border-rule py-5 first:border-t-0 first:pt-0">
-                  <dt className="text-lg font-bold">{h.title}</dt>
-                  <dd className="mt-1 max-w-[60ch] leading-relaxed text-ink-soft">{h.body}</dd>
-                </div>
-              ))}
-            </dl>
+        <section className="bg-sand py-14 md:py-20">
+          <div className="page grid gap-7 md:grid-cols-[0.85fr_1.3fr] md:gap-16">
+            <h2 className="heading">Questions</h2>
+            <List items={FAQ.map((f) => ({ title: f.question, body: f.answer }))} />
           </div>
         </section>
 
-        <section id="pricing" className="page py-14 md:py-24">
-          <h2 className="text-[22px] font-bold tracking-tight md:text-[26px]">Pricing</h2>
-          <p className="mt-3 text-[44px] font-extrabold leading-none tracking-[-0.03em] md:text-[72px]">Free.</p>
-          <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-soft">
-            There is no paid plan. You don&apos;t need a card or an account.
-          </p>
-          <Link href="/upload" className="btn mt-6">
-            Rank your resumes
-          </Link>
-        </section>
-
-        <section className="page grid gap-6 border-t border-rule py-14 md:grid-cols-[1fr_2fr] md:gap-12 md:py-20" aria-labelledby="faq-heading">
-          <h2 id="faq-heading" className="text-[22px] font-bold tracking-tight md:text-[26px]">Questions</h2>
-          <dl>
-            {FAQ.map((f) => (
-              <div key={f.question} className="border-t border-rule py-5 first:border-t-0 first:pt-0">
-                <dt className="text-lg font-bold">{f.question}</dt>
-                <dd className="mt-1 max-w-[60ch] leading-relaxed text-ink-soft">{f.answer}</dd>
-              </div>
-            ))}
-          </dl>
+        <section id="pricing" className="page py-14 md:py-[88px]">
+          <div className="flex flex-col items-start gap-7 rounded-[22px] bg-peach px-6 py-8 md:flex-row md:items-center md:justify-between md:px-14 md:py-12">
+            <div>
+              <h2 className="text-[26px] font-bold text-pine">Pricing</h2>
+              <p className="text-[72px] font-extrabold leading-none tracking-[-0.04em] text-pine md:text-[84px]">Free</p>
+              <p className="mt-3 text-[19px]">There is no paid plan. No card, no account.</p>
+            </div>
+            <Link href="/upload" className="btn min-h-[52px] px-6 text-lg">Rank your resumes</Link>
+          </div>
         </section>
       </main>
       <Footer />

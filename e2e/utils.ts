@@ -33,7 +33,7 @@ export async function registerAndGoToUpload(page: Page) {
     await expect(page).toHaveURL(/\/upload$/);
   }
 
-  await expect(page.getByRole("heading", { name: "Upload Resumes", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rank resumes", exact: true })).toBeVisible();
 }
 
 export async function logout(page: Page) {

@@ -43,15 +43,15 @@ test("golden path: upload 2 docs → generate insights → view compare dashboar
   // Hidden file input still exists; Playwright can set files even if hidden.
   await page.locator('input[type="file"]').setInputFiles([a, b]);
 
-  await page.getByRole("button", { name: /(generate insights|generate analysis)/i }).click();
+  await page.getByRole("button", { name: /^rank these/i }).click();
 
   await expect(page).toHaveURL(/\/compare\//, { timeout: 120_000 });
-  await expect(page.getByRole("heading", { name: /2 resumes ranked/i })).toBeVisible({
+  await expect(page.getByText(/2 resumes ranked/i)).toBeVisible({
     timeout: 120_000
   });
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: /2 resumes ranked/i })).toBeVisible();
+  await expect(page.getByText(/2 resumes ranked/i)).toBeVisible();
 
   await assertNoConsoleErrors();
 });
@@ -66,7 +66,7 @@ test("regression: multi-tab logout invalidates protected routes after refresh", 
 
   await registerAndGoToUpload(page1);
   await page2.goto("/upload");
-  await expect(page2.getByRole("heading", { name: "Upload Resumes", exact: true })).toBeVisible();
+  await expect(page2.getByRole("heading", { name: "Rank resumes", exact: true })).toBeVisible();
 
   await logout(page1);
 
@@ -98,7 +98,7 @@ test("invalid input: selecting 1 file shows actionable error", async ({ page }) 
   const one = await makePdfFixture("Only one doc", "one.pdf");
   await page.locator('input[type="file"]').setInputFiles([one]);
 
-  await expect(page.getByText(/upload between 2 and 5 files/i)).toBeVisible();
+  await expect(page.getByText(/add at least one more/i)).toBeVisible();
 
   await assertNoConsoleErrors();
 });

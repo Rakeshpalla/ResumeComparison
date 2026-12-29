@@ -18,16 +18,23 @@ const config: Config = {
         "body-sm": ["0.875rem", { lineHeight: "1.5" }],
       },
       colors: {
-        ink: { DEFAULT: "#15181C", soft: "#333A42" },
-        muted: "#525B66",
-        wash: "#F2F4F6",
-        rule: "#D5DADF",
-        field: "#78828D",
-        // Highlighter: only for resume text behind a score.
-        mark: "#FFE94A",
-        ok: "#17653A",
-        warn: "#8A4B00",
-        bad: "#B0241C",
+        ink: "#1D2B27",
+        muted: "#55645F",
+        // Brand: pine for headings and dark panels, brand for buttons and links.
+        pine: { DEFAULT: "#0E3B32", light: "#174A3F", line: "#2F5A50" },
+        brand: { DEFAULT: "#00735A", dark: "#005C48" },
+        sand: { DEFAULT: "#F7F2E9", dark: "#EDE5D6" },
+        mint: { DEFAULT: "#DCEFE6", light: "#EEF7F2" },
+        peach: "#FDE3D8",
+        coral: "#F2664B",
+        rule: "#DDD6C8",
+        field: "#76847E",
+        // Highlighter: resume text behind a score, and the button that starts a ranking.
+        mark: "#FFE27A",
+        // Status colours are always shown with a word.
+        ok: { DEFAULT: "#0B6B4F", soft: "#DCEFE6" },
+        warn: { DEFAULT: "#7A4B00", soft: "#FFEBC2", bar: "#D98B16" },
+        bad: { DEFAULT: "#A32A17", soft: "#FBDCD4" },
         primary: {
           50: "#eef2ff",
           100: "#e0e7ff",

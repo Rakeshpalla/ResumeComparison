@@ -4,7 +4,7 @@
  */
 import "./globals.css";
 import type { ReactNode } from "react";
-import { Libre_Franklin } from "next/font/google";
+import { Figtree } from "next/font/google";
 import type { Viewport } from "next";
 import { buildMetadata, getBaseUrl } from "../lib/metadata";
 import { organizationSchema, webSiteSchema, softwareApplicationSchema, faqSchema } from "../lib/structured-data";
@@ -15,7 +15,7 @@ import { Analytics } from "../components/Analytics";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#0E3B32",
 };
 
 export const metadata = {
@@ -38,12 +38,12 @@ export const metadata = {
   },
 };
 
-const libreFranklin = Libre_Franklin({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
+const figtree = Figtree({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const schemas = [organizationSchema(), webSiteSchema(), softwareApplicationSchema(), faqSchema(FAQ)];
   return (
-    <html lang="en" className={libreFranklin.variable}>
+    <html lang="en" className={figtree.variable}>
       <head>
         <StructuredData data={schemas} />
         <link rel="preconnect" href="https://www.googletagmanager.com" />

@@ -24,7 +24,7 @@ export function StarRating({
           key={star}
           type="button"
           disabled={disabled}
-          className="rounded p-0.5 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-zinc-900 disabled:opacity-60 disabled:pointer-events-none"
+          className="h-11 w-11 rounded disabled:opacity-60 disabled:pointer-events-none"
           onMouseEnter={() => setHover(star)}
           onMouseLeave={() => setHover(null)}
           onClick={() => onChange(star)}
@@ -32,10 +32,10 @@ export function StarRating({
           aria-pressed={value === star}
         >
           <span
-            className={`text-2xl ${
+            className={`text-4xl leading-none ${
               star <= display
-                ? "text-amber-400"
-                : "text-zinc-600"
+                ? "text-[#B56A00]"
+                : "text-[#8A8374]"
             }`}
           >
             ★

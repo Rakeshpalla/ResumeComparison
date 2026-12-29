@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { trackComparison } from "../../../../lib/analytics-events";
 import { Progress } from "../../../../components/results/Progress";
-import { RankedTable } from "../../../../components/results/RankedTable";
+import { candidateName, RankedList } from "../../../../components/results/RankedList";
 import type { ComparisonResponse, FileProblem, RankResponse } from "../../../../components/results/types";
 
 const signInPage = () => (process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true" ? "/login" : "/upload");
@@ -18,8 +18,8 @@ function firstLine(text: string) {
 function Problem({ title, message, onRetry }: { title: string; message: string; onRetry?: () => void }) {
   return (
     <section role="alert" className="max-w-[640px]">
-      <h1 className="text-[28px] font-extrabold tracking-tight md:text-[36px]">{title}</h1>
-      <p className="mt-3 text-[17px] leading-relaxed text-ink-soft">{message}</p>
+      <h1 className="title">{title}</h1>
+      <p className="mt-3 text-[17px] leading-relaxed text-ink">{message}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         {onRetry && (
           <button type="button" className="btn" onClick={onRetry}>
@@ -178,20 +178,21 @@ export default function ComparePage() {
 
   return (
     <div>
-      <h1 className="text-[28px] font-extrabold leading-tight tracking-tight md:text-[36px]">
-        {rank.ranked.length} resumes ranked
+      <h1 className="title break-words">
+        {rank.recommendation.strength !== "none" && rank.ranked[0]
+          ? `Start with ${candidateName(rank.ranked[0].filename)}`
+          : "No strong match in this batch"}
       </h1>
-      <p className="mt-2 break-words text-[17px]">
+      <p className="mt-2 max-w-[75ch] break-words text-[19px] leading-normal">
+        {rank.ranked.length} resumes ranked
         {job ? (
           <>
-            <span className="text-muted">Against:</span> <span className="font-semibold">{firstLine(job)}</span>
+            {" "}for <strong className="font-bold">{firstLine(job)}</strong>
           </>
         ) : (
-          "No job description, so these scores cover general resume quality only."
+          " on general quality, because there is no job description"
         )}
-      </p>
-      <p className="mt-1 text-[17px]">
-        {rank.aiPowered ? "AI scores can be wrong. " : "These scores can be wrong. "}
+        . {rank.aiPowered ? "AI scores can be wrong. " : "These scores can be wrong. "}
         <strong className="font-bold">You make the final decision.</strong>
       </p>
 
@@ -199,14 +200,14 @@ export default function ComparePage() {
         <button type="button" className="btn-quiet" aria-expanded={editingJob} onClick={() => setEditingJob((v) => !v)}>
           {job ? "Edit job description" : "Add a job description"}
         </button>
-        <Link href="/upload" className="btn-quiet">
+        <Link href="/upload" className="btn">
           Rank another batch
         </Link>
       </div>
 
       {editingJob && (
         <form
-          className="mt-5 max-w-[760px] border-t border-rule pt-5"
+          className="mt-5 max-w-[760px] rounded-2xl bg-white p-5 md:p-7"
           onSubmit={(e) => {
             e.preventDefault();
             applyJob(draft);
@@ -220,7 +221,7 @@ export default function ComparePage() {
             rows={8}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="mt-2 block w-full rounded border border-field bg-white p-3 text-base"
+            className="input mt-2"
           />
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="submit" className="btn" disabled={draft.trim() === job}>
@@ -236,19 +237,19 @@ export default function ComparePage() {
       )}
 
       {rank.recommendation.strength === "none" && (
-        <p className="mt-6 max-w-[760px] border-l-4 border-bad bg-wash px-4 py-3">
+        <p className="mt-6 max-w-[760px] rounded-xl bg-bad-soft px-5 py-4">
           <strong className="text-bad">{rank.recommendation.headline}.</strong> {rank.recommendation.subtext}
         </p>
       )}
 
       {rank.scoringNotice && (
-        <p role="status" className="mt-6 max-w-[760px] border-l-4 border-warn bg-wash px-4 py-3">
+        <p role="status" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
           <strong className="text-warn">Simpler scoring used.</strong> {rank.scoringNotice}
         </p>
       )}
 
       {problems.length > 0 && (
-        <div role="alert" className="mt-6 max-w-[760px] border-l-4 border-warn bg-wash px-4 py-3">
+        <div role="alert" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
           <p className="font-bold text-warn">
             {problems.length === 1 ? "1 file is not included in these results" : `${problems.length} files are not included in these results`}
           </p>
@@ -263,12 +264,12 @@ export default function ComparePage() {
       )}
 
       <div className="mt-8">
-        <RankedTable ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} />
+        <RankedList ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} />
       </div>
 
-      <details className="mt-8 max-w-[760px] border-y border-rule py-4">
-        <summary className="cursor-pointer font-semibold">How the ranking works</summary>
-        <div className="mt-3 space-y-3 text-ink-soft">
+      <details className="mt-8 rounded-2xl bg-white px-5 py-4 md:px-7">
+        <summary className="cursor-pointer font-bold text-pine">How the ranking works</summary>
+        <div className="mt-3 max-w-[75ch] space-y-3">
           <p>
             Each resume gets up to 5 points for six things: role fit, scope and seniority, evidence and metrics, ownership
             and leadership, clarity and structure, and risk signals. A higher risk score means fewer concerns.
@@ -286,8 +287,8 @@ export default function ComparePage() {
       </details>
 
       {data.documents.length === 2 && data.rows.length > 0 && (
-        <details className="max-w-full border-b border-rule py-4">
-          <summary className="cursor-pointer font-semibold">Details found in both resumes</summary>
+        <details className="mt-2.5 rounded-2xl bg-white px-5 py-4 md:px-7">
+          <summary className="cursor-pointer font-bold text-pine">Details found in both resumes</summary>
           <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Details found in both resumes">
             <table className="w-full min-w-[560px] text-left text-[15px]">
               <thead>

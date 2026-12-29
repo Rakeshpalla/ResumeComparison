@@ -11,7 +11,6 @@ import { StepThree } from "@/components/feedback/StepThree";
 import { StepFour } from "@/components/feedback/StepFour";
 import { StepFive } from "@/components/feedback/StepFive";
 import { trackFeedback } from "@/lib/analytics-events";
-import Link from "next/link";
 
 const TOTAL_STEPS = 5;
 
@@ -119,23 +118,15 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl py-6">
-      <div className="mb-6">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-400 transition-colors hover:text-indigo-300">
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to app
-        </Link>
-        <h1 className="mt-4 font-display text-2xl font-bold text-white">Product feedback</h1>
-        <p className="mt-1 text-zinc-400">Help us improve HireSignal.</p>
-      </div>
+    <div className="max-w-[680px]">
+      <h1 className="title">Send feedback</h1>
+      <p className="mb-7 mt-2 text-[19px] text-muted">Five short steps. Tell us what works and what doesn&apos;t.</p>
 
       <ProgressBar step={step} total={TOTAL_STEPS} />
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mt-6 rounded-2xl border border-white/10 bg-zinc-900/50 p-6 backdrop-blur-sm sm:p-8"
+        className="mt-5 rounded-2xl bg-white p-5 md:p-8"
       >
         {step === 1 && <StepOne control={control} errors={errors} />}
         {step === 2 && <StepTwo control={control} errors={errors} />}
@@ -144,7 +135,7 @@ export default function FeedbackPage() {
         {step === 5 && <StepFive control={control} errors={errors} />}
 
         {submitError && (
-          <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{submitError}</div>
+          <div className="mt-5 rounded-xl bg-bad-soft px-5 py-4 text-bad" role="alert">{submitError}</div>
         )}
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -152,7 +143,7 @@ export default function FeedbackPage() {
             <button
               type="button"
               onClick={onBack}
-              className="rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              className="btn-quiet"
             >
               Back
             </button>
@@ -162,7 +153,7 @@ export default function FeedbackPage() {
               type="button"
               onClick={onNext}
               disabled={!canGoNext}
-              className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+              className="btn"
             >
               Next
             </button>
@@ -170,16 +161,9 @@ export default function FeedbackPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50"
+              className="btn"
             >
-              {submitting ? (
-                <span className="inline-flex items-center gap-2">
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  Submitting…
-                </span>
-              ) : (
-                "Submit"
-              )}
+              {submitting ? "Sending" : "Send feedback"}
             </button>
           )}
         </div>

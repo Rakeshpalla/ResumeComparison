@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "../../../../../lib/auth";
 import { prisma } from "../../../../../lib/db";
+import { isInResume } from "../../../../../lib/quoteCheck";
 import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { decideLensForMany, rankDocuments } from "../../../../../lib/multiDocRanking";
 import type { StrictDocumentInput } from "../../../../../lib/strictDecisionComparison";
@@ -125,6 +126,16 @@ async function handler(params: {
   const usedAi = aiResult !== null;
   const result = aiResult ?? ruleFallback;
 
+  // Tell the page which quotes are really in the resume, so it never presents a paraphrase as one.
+  const textById = new Map(inputs.map((d) => [d.id, d.normalizedText]));
+  const ranked = result.ranked.map((candidate) => ({
+    ...candidate,
+    dimensions: candidate.dimensions.map((d) => ({
+      ...d,
+      evidenceInResume: isInResume(d.evidenceSnippet, textById.get(candidate.id) ?? "")
+    }))
+  }));
+
   return NextResponse.json({
     status: session.status,
     lens,
@@ -137,7 +148,7 @@ async function handler(params: {
     contextUsed: Boolean(contextText?.trim()),
     contextKeywords: [],
     recommendation: result.recommendation,
-    ranked: result.ranked
+    ranked
   });
 }
 

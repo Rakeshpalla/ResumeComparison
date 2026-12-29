@@ -46,12 +46,12 @@ test("golden path: upload 2 docs → generate insights → view compare dashboar
   await page.getByRole("button", { name: /(generate insights|generate analysis)/i }).click();
 
   await expect(page).toHaveURL(/\/compare\//, { timeout: 120_000 });
-  await expect(page.getByRole("heading", { name: /resume comparison/i })).toBeVisible({
+  await expect(page.getByRole("heading", { name: /2 resumes ranked/i })).toBeVisible({
     timeout: 120_000
   });
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: /resume comparison/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /2 resumes ranked/i })).toBeVisible();
 
   await assertNoConsoleErrors();
 });

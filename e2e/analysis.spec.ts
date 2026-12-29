@@ -33,7 +33,7 @@ test("bad files are named with a reason and the good resumes are still compared"
   await expect(notice).toContainText("2 files", { timeout: 60_000 });
   await expect(notice).toContainText("corrupt.pdf: The file is damaged");
   await expect(notice).toContainText("fake.pdf: Unsupported file format");
-  await expect(page.getByText("3 Candidates Analyzed")).toBeVisible({ timeout: 70_000 });
+  await expect(page.getByRole("heading", { name: "3 resumes ranked" })).toBeVisible({ timeout: 70_000 });
 });
 
 test("one usable resume gives a specific error and no scores", async ({ page }) => {

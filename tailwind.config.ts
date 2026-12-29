@@ -5,8 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ["Outfit", "system-ui", "sans-serif"],
-        sans: ["DM Sans", "system-ui", "sans-serif"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       fontSize: {
         "display-xl": ["3.5rem", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
@@ -18,6 +18,16 @@ const config: Config = {
         "body-sm": ["0.875rem", { lineHeight: "1.5" }],
       },
       colors: {
+        ink: { DEFAULT: "#15181C", soft: "#333A42" },
+        muted: "#525B66",
+        wash: "#F2F4F6",
+        rule: "#D5DADF",
+        field: "#78828D",
+        // Highlighter: only for resume text behind a score.
+        mark: "#FFE94A",
+        ok: "#17653A",
+        warn: "#8A4B00",
+        bad: "#B0241C",
         primary: {
           50: "#eef2ff",
           100: "#e0e7ff",

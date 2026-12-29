@@ -5,6 +5,7 @@ import { buildVerdict } from "../../../../../lib/verdict";
 import { buildDecisionSummary } from "../../../../../lib/decisionEngine";
 import { aiEnhanceVerdict } from "../../../../../lib/ai/aiVerdict";
 import { isAiEnabled } from "../../../../../lib/ai/geminiClient";
+import { batchFailureMessage, EXTRACTION_ERROR_FIELD, toFailedDocument } from "../../../../../lib/extractionErrors";
 
 export const runtime = "nodejs";
 
@@ -20,7 +21,10 @@ export async function GET(
   const session = await prisma.comparisonSession.findFirst({
     where: { id: params.sessionId, userId: user.id },
     include: {
-      documents: true,
+      documents: {
+        orderBy: { createdAt: "asc" },
+        include: { extracted: { where: { name: EXTRACTION_ERROR_FIELD } } }
+      },
       normalized: true
     }
   });
@@ -48,10 +52,20 @@ export async function GET(
     a.displayName.localeCompare(b.displayName)
   );
 
-  const documents = session.documents.map((doc) => ({
-    id: doc.id,
-    filename: doc.filename
-  }));
+  const failedDocuments = session.documents.filter((d) => d.status === "FAILED").map(toFailedDocument);
+  if (session.status === "FAILED") {
+    return NextResponse.json({
+      status: session.status,
+      error: batchFailureMessage(session.documents.length, failedDocuments),
+      failedDocuments,
+      documents: [],
+      rows: []
+    });
+  }
+
+  const documents = session.documents
+    .filter((d) => d.status !== "FAILED")
+    .map((doc) => ({ id: doc.id, filename: doc.filename }));
 
   // Rule-based baseline (always computed — used as fallback)
   const baseVerdict = buildVerdict(documents, rows);
@@ -81,6 +95,7 @@ export async function GET(
 
   return NextResponse.json({
     status: session.status,
+    failedDocuments,
     aiPowered: aiRan,
     documents,
     rows,

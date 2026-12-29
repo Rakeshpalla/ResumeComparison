@@ -19,6 +19,13 @@ const glassCard =
 
 class UploadServerError extends Error {}
 
+/** Read an error message from a response that may not be JSON (e.g. the host's own error pages). */
+async function errorFrom(response: Response, fallback: string): Promise<string> {
+  if (response.status === 413) return "The file is too large to upload. Try a smaller version (under 4 MB).";
+  const body = (await response.json().catch(() => null)) as { error?: string } | null;
+  return body?.error || fallback;
+}
+
 export default function UploadPage() {
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<UploadStatus>("idle");
@@ -171,8 +178,7 @@ export default function UploadPage() {
           throw new Error("Unauthorized");
         }
         if (!uploadResponse.ok) {
-          const body = await uploadResponse.json();
-          throw new UploadServerError(body.error || `Upload failed for ${file.name}.`);
+          throw new UploadServerError(await errorFrom(uploadResponse, "The upload failed. Please try again."));
         }
 
         const data = await uploadResponse.json();
@@ -180,7 +186,35 @@ export default function UploadPage() {
         return { id: data.documentId, filename: file.name };
       });
 
-      const results = await Promise.all(uploadPromises);
+      // One rejected file must not stop the others, as long as two are left to compare.
+      const settled = await Promise.allSettled(uploadPromises);
+      const results = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+      const rejected = settled.flatMap((r, i) =>
+        r.status === "rejected" ? [{ filename: selectedFiles[i].name, error: r.reason as unknown }] : []
+      );
+      if (rejected.length > 0 && results.length < 2) {
+        const serverRejection = rejected.find((r) => r.error instanceof UploadServerError);
+        if (!serverRejection) throw rejected[0].error;
+        const { filename, error: reason } = serverRejection;
+        throw new UploadServerError(`${filename}: ${(reason as Error).message}`);
+      }
+      try {
+        // The results page names these alongside files that could not be read.
+        window.sessionStorage.setItem(
+          `uploadFailures:${currentSessionId}`,
+          JSON.stringify(
+            rejected.map((r) => ({
+              filename: r.filename,
+              reason:
+                r.error instanceof UploadServerError
+                  ? r.error.message
+                  : "The upload didn't finish. Check your connection and upload it again."
+            }))
+          )
+        );
+      } catch {
+        // ignore
+      }
       setUploadingFileNames([]);
       setUploadedDocs(results);
       setIsUploaded(true);
@@ -230,10 +264,15 @@ export default function UploadPage() {
       }
       const body = await processResponse.json().catch(() => ({}));
       if (!processResponse.ok) {
-        throw new Error(body.error || "Failed to process resumes.");
+        throw new Error(
+          body.error ||
+            (processResponse.status === 504
+              ? "Reading the resumes took too long. Try again in two minutes, or use fewer files."
+              : "Something went wrong while reading the resumes. Please try again.")
+        );
       }
       if (body.status === "FAILED") {
-        throw new Error("Analysis failed for one or more resumes. Please try again.");
+        throw new Error(body.error || "The resumes could not be read. Please try again.");
       }
       setStatus("complete");
       // Email gate temporarily disabled — go straight to results.

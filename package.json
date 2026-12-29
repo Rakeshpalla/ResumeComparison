@@ -13,6 +13,7 @@
     "preview": "npm run kill:3000 && npm run clean:next && next build && next start",
     "portal": "npm run preview",
     "portal:test": "npm run kill:3100 && npm run clean:next && next build && next start -p 3100",
+    "test": "playwright test -c playwright.unit.config.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "build": "node scripts/vercel-build.mjs",

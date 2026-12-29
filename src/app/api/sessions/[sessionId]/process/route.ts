@@ -3,10 +3,31 @@ import { getUserFromRequest } from "../../../../../lib/auth";
 import { prisma } from "../../../../../lib/db";
 import { processSessionExtraction } from "../../../../../services/extractionService";
 import { checkRateLimit } from "../../../../../lib/rate-limit";
+import { batchFailureMessage, EXTRACTION_ERROR_FIELD, toFailedDocument } from "../../../../../lib/extractionErrors";
 
 export const runtime = "nodejs";
 // Allow up to 60s so extraction (parallelized) can finish; Vercel Pro supports 60s.
 export const maxDuration = 60;
+
+/** A run older than this was killed by the platform, so let the user retry it. */
+const STALE_PROCESSING_MS = 2 * 60 * 1000;
+
+/** Build the response from what is saved: 200 when comparable, 422 for bad files, 503 for our faults. */
+async function outcomeResponse(sessionId: string) {
+  const docs = await prisma.document.findMany({
+    where: { sessionId },
+    orderBy: { createdAt: "asc" },
+    include: { extracted: { where: { name: EXTRACTION_ERROR_FIELD } } }
+  });
+  const failedDocuments = docs.filter((d) => d.status === "FAILED").map(toFailedDocument);
+  if (docs.length - failedDocuments.length >= 2) {
+    return NextResponse.json({ status: "COMPLETED", failedDocuments });
+  }
+  return NextResponse.json(
+    { status: "FAILED", error: batchFailureMessage(docs.length, failedDocuments), failedDocuments },
+    { status: failedDocuments.some((d) => d.temporary) ? 503 : 422 }
+  );
+}
 
 export async function POST(
   request: NextRequest,
@@ -33,26 +54,25 @@ export async function POST(
     );
   }
 
-  if (session.status === "PROCESSING") {
-    return NextResponse.json({ status: session.status });
+  if (
+    session.status === "PROCESSING" &&
+    Date.now() - session.updatedAt.getTime() < STALE_PROCESSING_MS
+  ) {
+    return NextResponse.json({ status: session.status }, { status: 202 });
   }
 
   if (session.status === "COMPLETED") {
-    return NextResponse.json({ status: "COMPLETED" });
+    return await outcomeResponse(session.id);
   }
 
   try {
     await processSessionExtraction(session.id);
-    const updated = await prisma.comparisonSession.findUnique({
-      where: { id: session.id },
-      select: { status: true }
-    });
-    return NextResponse.json({ status: updated?.status ?? "COMPLETED" });
+    return await outcomeResponse(session.id);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Processing failed.";
     console.error("[process] session extraction failed", {
       sessionId: session.id,
-      error: err instanceof Error ? err.stack || err.message : String(err)
+      step: "SESSION",
+      errorType: err instanceof Error ? err.name : "unknown"
     });
     await prisma.comparisonSession
       .update({
@@ -60,6 +80,9 @@ export async function POST(
         data: { status: "FAILED" }
       })
       .catch(() => undefined);
-    return NextResponse.json({ status: "FAILED", error: message }, { status: 500 });
+    return NextResponse.json(
+      { status: "FAILED", error: "Something went wrong on our side while reading the resumes. Please try again." },
+      { status: 500 }
+    );
   }
 }

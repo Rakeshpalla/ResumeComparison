@@ -27,7 +27,7 @@ export async function GET(
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
 
-  const documents = session.documents;
+  const documents = session.documents.filter((d) => d.status !== "FAILED");
   const rowsMap = new Map<
     string,
     { key: string; displayName: string; values: Record<string, string> }

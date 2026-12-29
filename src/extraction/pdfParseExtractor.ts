@@ -49,7 +49,10 @@ function normalizeBodyText(text: string) {
 
 export class PdfParseExtractor implements PdfExtractor {
   async extract(buffer: Buffer): Promise<ExtractedFieldInput[]> {
-    const data = await pdfParse(buffer);
+    // Must be a plain Uint8Array, not a Node Buffer. pdf-parse's bundled pdf.js re-creates small
+    // Buffers inside Node's shared memory pool and then ignores their offset, so valid small PDFs
+    // fail with "bad XRef entry" / "Invalid PDF structure".
+    const data = await pdfParse(new Uint8Array(buffer) as Buffer);
     const lines = data.text.split(/\r?\n/).map((line) => line.trim());
     const fields: ExtractedFieldInput[] = [];
 

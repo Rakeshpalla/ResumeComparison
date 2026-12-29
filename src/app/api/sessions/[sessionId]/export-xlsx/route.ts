@@ -248,7 +248,7 @@ async function handleExport(params: {
   const docs =
     requestedIds.length === 2
       ? session.documents.filter((d) => requestedIds.includes(d.id))
-      : session.documents.slice(0, 2);
+      : session.documents.filter((d) => d.status !== "FAILED").slice(0, 2);
 
   const docA = docs[0] ?? null;
   const docB = docs[1] ?? null;

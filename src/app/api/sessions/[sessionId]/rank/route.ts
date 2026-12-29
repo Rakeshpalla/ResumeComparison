@@ -4,10 +4,12 @@ import { prisma } from "../../../../../lib/db";
 import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { decideLensForMany, rankDocuments } from "../../../../../lib/multiDocRanking";
 import type { StrictDocumentInput } from "../../../../../lib/strictDecisionComparison";
-import { aiRankDocuments } from "../../../../../lib/ai/aiRanking";
+import { AI_DEADLINE_MS, aiRankDocuments } from "../../../../../lib/ai/aiRanking";
 import { isAiEnabled } from "../../../../../lib/ai/geminiClient";
 
 export const runtime = "nodejs";
+// AI scoring with retries can take up to ~50s.
+export const maxDuration = 60;
 
 function buildAttributesForSession(params: {
   normalized: { documentId: string; key: string; displayName: string; value: string }[];
@@ -79,7 +81,7 @@ async function handler(params: {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
 
-  const docs = session.documents.slice(0, 25);
+  const docs = session.documents.filter((d) => d.status !== "FAILED").slice(0, 25);
   if (docs.length < 2) {
     return NextResponse.json(
       { error: "Upload at least two documents to rank." },
@@ -102,14 +104,12 @@ async function handler(params: {
   // Hardcoded to HIRING lens for MVP
   const lens: "HIRING" = "HIRING";
 
-  // Always compute the rule-based result first — it's instant and is our floor.
-  // Then race AI against an 18-second budget; if AI wins, use it. Otherwise the
-  // user gets rule-based results immediately (fast) and AI runs in background
-  // (cached by client-side polling but not implemented here yet).
+  // Keyword scoring is computed from the resume text and used only when AI scoring fails for the
+  // whole batch. The response says so (scoringNotice), so it is never passed off as AI scoring.
   const ruleResult = rankDocuments({ lens, docs: inputs, contextText: contextText ?? "" });
   const ruleFallback = { ranked: ruleResult.ranked, recommendation: ruleResult.recommendation };
 
-  const AI_BUDGET_MS = 12_000;
+  const AI_BUDGET_MS = AI_DEADLINE_MS + 2_000; // backstop; each call enforces its own deadline
   let aiResult: Awaited<ReturnType<typeof aiRankDocuments>> = null;
   if (isAiEnabled()) {
     try {
@@ -117,7 +117,7 @@ async function handler(params: {
       const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), AI_BUDGET_MS));
       aiResult = await Promise.race([aiPromise, deadline]);
     } catch (err) {
-      console.error("[rank] AI ranking threw, falling back to rule-based:", err instanceof Error ? err.message : err);
+      console.error("[rank] AI ranking threw, falling back to rule-based:", err instanceof Error ? err.name : "unknown");
       aiResult = null;
     }
   }
@@ -130,6 +130,10 @@ async function handler(params: {
     lens,
     documentCount: docs.length,
     aiPowered: usedAi,
+    scoringNotice: usedAi
+      ? null
+      : "AI scoring is unavailable right now, so these are simpler keyword-based scores. Reload the page to try AI scoring again.",
+    unscoredDocuments: aiResult?.unscored ?? [],
     contextUsed: Boolean(contextText?.trim()),
     contextKeywords: [],
     recommendation: result.recommendation,

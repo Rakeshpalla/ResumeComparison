@@ -13,7 +13,8 @@ const BUCKET_CONFIG: Record<
   { max: number; windowMs: number }
 > = {
   auth: { max: 5, windowMs: 15 * 60 * 1000 },
-  upload: { max: 10, windowMs: 60 * 60 * 1000 },
+  // One request per file and up to 25 files per batch, so this must allow several full batches.
+  upload: { max: 100, windowMs: 60 * 60 * 1000 },
   process: { max: 20, windowMs: 60 * 60 * 1000 },
   api: { max: 100, windowMs: 15 * 60 * 1000 }
 };

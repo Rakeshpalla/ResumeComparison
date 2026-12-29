@@ -1,10 +1,19 @@
+import { z } from "zod";
+import { MIN_RESUME_TEXT_CHARS } from "../extractionErrors";
 import { callClaudeJson, isClaudeEnabled } from "./claudeClient";
 import { callGeminiJsonWithModel } from "./geminiClient";
 import type { StrictDocumentInput } from "../strictDecisionComparison";
 import type { RankedDocument, RecommendationStrength, ScoringEngine } from "../multiDocRanking";
 
+/** A normal scoring call takes about 10-15s; allow slow ones, and leave room to retry. */
+const AI_ATTEMPT_TIMEOUT_MS = 25_000;
+/** All attempts for one resume. Must stay below the rank route's 60s limit. */
+export const AI_DEADLINE_MS = 50_000;
+
 type AiRankingResult = {
   ranked: RankedDocument[];
+  /** Resumes the AI could not score, so they are left out of the ranking. */
+  unscored: { id: string; filename: string }[];
   recommendation: {
     strength: RecommendationStrength;
     headline: string;
@@ -94,6 +103,7 @@ CRITICAL RULES:
 - Base every score on specific evidence FROM THE RESUME — quote real bullets
 - Do NOT give 5/5 generously — most resumes score 3 on most dimensions
 - A polished resume for an unrelated role gets HIGH Clarity but LOW Role Fit
+- Keep it short: evidenceSnippet max 15 words, scoreReason max 20 words, at most 6 matchedKeywords, 6 missingKeywords, 3 risks with 1 bullet each, 3 verifyQuestions and 2 proofRequests (max 25 words each)
 - contextFitPercent must reflect SEMANTIC overlap with the JD (e.g., "payments" matches "fintech"), 0-100
 
 OUTPUT (raw JSON only, no markdown):
@@ -124,68 +134,96 @@ OUTPUT (raw JSON only, no markdown):
 function buildUserMessageForResume(doc: StrictDocumentInput, contextText: string): string {
   const jdSection = contextText.trim()
     ? `JOB DESCRIPTION:\n"""\n${contextText.slice(0, 4000)}\n"""\n\n`
-    : "No job description provided — evaluate on general resume quality. Set contextFitPercent to 50 and leave matchedKeywords/missingKeywords empty.\n\n";
+    : "No job description provided — evaluate on general resume quality. Set contextFitPercent to 0 and leave matchedKeywords/missingKeywords empty.\n\n";
 
   return `${jdSection}RESUME (filename: "${doc.filename}"):\n"""\n${doc.normalizedText.slice(0, 12000)}\n"""\n\nScore this resume per the rubric. Return only valid JSON.`;
 }
 
-function sanitizePerResumeScore(raw: AiPerResumeScore | null, doc: StrictDocumentInput): AiPerResumeScore | null {
-  if (!raw || !Array.isArray(raw.dimensions)) return null;
+const perResumeSchema = z.object({
+  contextFitPercent: z.number().min(0).max(100).nullish(),
+  matchedKeywords: z.array(z.string()).catch([]),
+  missingKeywords: z.array(z.string()).catch([]),
+  dimensions: z.array(
+    z.object({
+      dimension: z.string(),
+      score: z.number().min(1).max(5),
+      evidenceSnippet: z.string().catch(""),
+      scoreReason: z.string().catch("")
+    })
+  ),
+  risks: z
+    .array(
+      z.object({
+        riskType: z.string(),
+        level: z.enum(["High", "Medium", "Low"]),
+        bullets: z.array(z.string())
+      })
+    )
+    .catch([]),
+  interviewKit: z
+    .object({ verifyQuestions: z.array(z.string()).catch([]), proofRequests: z.array(z.string()).catch([]) })
+    .catch({ verifyQuestions: [], proofRequests: [] })
+});
 
+/**
+ * Accept an AI answer only if every score is really there. A missing or out-of-range score
+ * rejects the answer (so it is retried) instead of being replaced by a made-up default.
+ */
+export function parsePerResumeScore(raw: unknown, hasJd: boolean): AiPerResumeScore | null {
+  const parsed = perResumeSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const data = parsed.data;
+
+  const dimensions: AiPerResumeScore["dimensions"] = [];
+  for (const name of DIMENSIONS) {
+    const found = data.dimensions.find((d) => d.dimension === name);
+    if (!found) return null;
+    dimensions.push(found);
+  }
+  if (hasJd && typeof data.contextFitPercent !== "number") return null;
+
+  const scoreOf = (name: (typeof DIMENSIONS)[number]) => dimensions[DIMENSIONS.indexOf(name)].score;
   return {
-    total: Math.max(0, Math.min(30, Number(raw.total) || 0)),
-    clarity: Math.max(1, Math.min(5, Number(raw.clarity) || 3)),
-    riskHygiene: Math.max(1, Math.min(5, Number(raw.riskHygiene) || 3)),
-    contextFitPercent: Math.max(0, Math.min(100, Number(raw.contextFitPercent) || 50)),
-    matchedKeywords: Array.isArray(raw.matchedKeywords) ? raw.matchedKeywords : [],
-    missingKeywords: Array.isArray(raw.missingKeywords) ? raw.missingKeywords : [],
-    dimensions: raw.dimensions.map((d) => ({
-      dimension: d.dimension || "Unknown",
-      score: Math.max(1, Math.min(5, Number(d.score) || 3)),
-      evidenceSnippet: d.evidenceSnippet || "",
-      scoreReason: d.scoreReason || ""
-    })),
-    risks: Array.isArray(raw.risks) ? raw.risks : [],
-    interviewKit: {
-      verifyQuestions: Array.isArray(raw.interviewKit?.verifyQuestions) ? raw.interviewKit.verifyQuestions : [],
-      proofRequests: Array.isArray(raw.interviewKit?.proofRequests) ? raw.interviewKit.proofRequests : []
-    }
+    ...data,
+    dimensions,
+    // Add the scores up here rather than trusting the model's arithmetic.
+    total: dimensions.reduce((sum, d) => sum + d.score, 0),
+    clarity: scoreOf("Clarity & Structure"),
+    riskHygiene: scoreOf("Risk Signals"),
+    // Without a job description there is nothing to fit, so there is no fit score.
+    contextFitPercent: hasJd ? data.contextFitPercent ?? 0 : 0
   };
 }
-
-// Minimum characters of extracted resume text required to attempt AI scoring.
-// Below this threshold the extraction failed (blank/encrypted/image-only file)
-// and sending a blank resume to the LLM produces generic, identical scores.
-const MIN_RESUME_TEXT_CHARS = 100;
 
 async function scoreOneResume(
   doc: StrictDocumentInput,
   contextText: string
 ): Promise<{ score: AiPerResumeScore; engine: ScoringEngine } | null> {
   if (doc.normalizedText.trim().length < MIN_RESUME_TEXT_CHARS) {
-    console.warn(`[ai] ${doc.filename}: extracted text too short (${doc.normalizedText.trim().length} chars) — skipping AI scoring`);
+    console.warn("[ai] skipped resume with too little text", { documentId: doc.id });
     return null;
   }
   const user = buildUserMessageForResume(doc, contextText);
+  const validate = (raw: unknown) => parsePerResumeScore(raw, contextText.trim().length > 0);
 
   if (isClaudeEnabled()) {
-    const raw = await callClaudeJson<AiPerResumeScore>({
+    const score = await callClaudeJson<AiPerResumeScore>({
       system: SYSTEM_PROMPT,
       user,
-      maxTokens: 2048,
-      timeoutMs: 11_000
+      maxTokens: 4096,
+      timeoutMs: AI_ATTEMPT_TIMEOUT_MS,
+      deadlineMs: AI_DEADLINE_MS,
+      validate
     });
-    const sanitized = sanitizePerResumeScore(raw, doc);
-    if (sanitized) return { score: sanitized, engine: "claude" };
+    if (score) return { score, engine: "claude" };
   }
 
   // Fall through to Gemini (legacy single-prompt format)
   const legacyPrompt = `${SYSTEM_PROMPT}\n\n${user}`;
-  const geminiResult = await callGeminiJsonWithModel<AiPerResumeScore>(legacyPrompt);
-  if (!geminiResult) return null;
-  const sanitized = sanitizePerResumeScore(geminiResult.data, doc);
-  if (!sanitized) return null;
-  return { score: sanitized, engine: geminiResult.modelName as ScoringEngine };
+  const geminiResult = await callGeminiJsonWithModel<unknown>(legacyPrompt);
+  const score = geminiResult && validate(geminiResult.data);
+  if (!score) return null;
+  return { score, engine: geminiResult.modelName as ScoringEngine };
 }
 
 function recommendationFor(ranked: RankedDocument[], contextUsed: boolean): { strength: RecommendationStrength; headline: string; subtext: string } {
@@ -234,53 +272,41 @@ export async function aiRankDocuments(params: {
   const results = await Promise.all(
     docs.map((doc) =>
       scoreOneResume(doc, contextText).catch((err) => {
-        console.error(`[ai] scoring failed for ${doc.filename}:`, err instanceof Error ? err.message : err);
+        console.error("[ai] scoring failed", { documentId: doc.id, errorType: err instanceof Error ? err.name : "unknown" });
         return null;
       })
     )
   );
 
-  // If EVERY call failed, signal full AI failure so the route can fall back to rule-based.
-  const successCount = results.filter((r) => r !== null).length;
-  if (successCount === 0) return null;
+  // Fewer than two AI scores can't be compared: signal failure so the route uses keyword scoring for all.
+  if (results.filter((r) => r !== null).length < 2) return null;
 
-  // Build RankedDocument list. For resumes that failed AI, use a neutral 3/5
-  // baseline so they still rank but get flagged as "Not scored by AI".
-  const ranked: RankedDocument[] = docs.map((doc, i) => {
+  // A resume the AI couldn't score is reported by name, never given a placeholder score.
+  const unscored = docs
+    .filter((_, i) => results[i] === null)
+    .map((doc) => ({ id: doc.id, filename: doc.filename }));
+
+  const ranked: RankedDocument[] = docs.flatMap((doc, i) => {
     const result = results[i];
-    if (!result) {
-      return {
+    if (!result) return [];
+    const s = result.score;
+    return [
+      {
         id: doc.id,
         filename: doc.filename,
         rank: 0, // set after sort
-        total: 18, // neutral midpoint
-        clarity: 3,
-        riskHygiene: 3,
-        contextFitPercent: 0,
-        matchedKeywords: [],
-        missingKeywords: [],
-        dimensions: DIMENSIONS.map((d) => ({ dimension: d, score: 3, evidenceSnippet: "AI scoring failed for this resume", scoreReason: "Could not analyze — defaulting to neutral score" })),
-        risks: [],
-        interviewKit: { verifyQuestions: [], proofRequests: [] },
-        scoringEngine: "rule_based" as const
-      };
-    }
-    const s = result.score;
-    return {
-      id: doc.id,
-      filename: doc.filename,
-      rank: 0,
-      total: s.total,
-      clarity: s.clarity,
-      riskHygiene: s.riskHygiene,
-      contextFitPercent: s.contextFitPercent,
-      matchedKeywords: s.matchedKeywords,
-      missingKeywords: s.missingKeywords,
-      dimensions: s.dimensions,
-      risks: s.risks,
-      interviewKit: s.interviewKit,
-      scoringEngine: result.engine
-    };
+        total: s.total,
+        clarity: s.clarity,
+        riskHygiene: s.riskHygiene,
+        contextFitPercent: s.contextFitPercent,
+        matchedKeywords: s.matchedKeywords,
+        missingKeywords: s.missingKeywords,
+        dimensions: s.dimensions,
+        risks: s.risks,
+        interviewKit: s.interviewKit,
+        scoringEngine: result.engine
+      }
+    ];
   });
 
   // Sort: Context Fit % desc → total dim score desc → quantified metrics desc
@@ -294,6 +320,7 @@ export async function aiRankDocuments(params: {
 
   return {
     ranked,
+    unscored,
     recommendation: recommendationFor(ranked, contextText.trim().length > 0)
   };
 }

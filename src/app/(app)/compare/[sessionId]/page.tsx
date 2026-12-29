@@ -36,7 +36,11 @@ type ComparisonResponse = {
   status: string;
   documents: { id: string; filename: string }[];
   rows: ComparisonRow[];
+  error?: string;
+  failedDocuments?: FileProblem[];
 };
+
+type FileProblem = { filename: string; reason: string };
 
 type RecommendationStrength = {
   strength: "strong" | "moderate" | "weak" | "none";
@@ -81,6 +85,8 @@ type RankResponse = {
   contextKeywords: string[];
   recommendation: RecommendationStrength;
   ranked: RankedCandidate[];
+  scoringNotice?: string | null;
+  unscoredDocuments?: { id: string; filename: string }[];
 };
 
 type HiringUiResponse = {
@@ -888,6 +894,14 @@ export default function ComparePage() {
   const [spotlightCandidateId, setSpotlightCandidateId] = useState<string | null>(null);
   const spotlightClearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const processTriggeredRef = useRef(false);
+  const [uploadFailures, setUploadFailures] = useState<FileProblem[]>([]);
+
+  useEffect(() => {
+    try {
+      const stored = window.sessionStorage.getItem(`uploadFailures:${sessionId}`);
+      if (stored) setUploadFailures(JSON.parse(stored) as FileProblem[]);
+    } catch { /* ignore */ }
+  }, [sessionId]);
 
   const goToCandidateSection = useCallback((candidateId: string, section: "report" | "interview") => {
     setSelectedDocIds([candidateId]);
@@ -954,8 +968,8 @@ export default function ComparePage() {
           }
           return payload;
         });
-        setError(null);
-        if (payload.status !== "COMPLETED") timeout = setTimeout(poll, 3000);
+        setError(payload.status === "FAILED" ? payload.error || "The resumes could not be read." : null);
+        if (payload.status === "PENDING" || payload.status === "PROCESSING") timeout = setTimeout(poll, 3000);
       } catch (err) { if (active) setError(err instanceof Error ? err.message : "Unexpected error."); }
     }
     poll();
@@ -1083,6 +1097,15 @@ export default function ComparePage() {
   }
   const jdStatus = getJdStatus(jobDescription);
 
+  const fileProblems: FileProblem[] = [
+    ...uploadFailures,
+    ...(data?.failedDocuments ?? []),
+    ...(rankUi?.unscoredDocuments ?? []).map((d) => ({
+      filename: d.filename,
+      reason: "The AI could not score this resume. Reload the page to try again."
+    }))
+  ];
+
   return (
     <div className="relative">
       <CornerGlows />
@@ -1189,7 +1212,7 @@ export default function ComparePage() {
                         </div>
 
                         <div className="mt-5 flex items-center justify-between gap-4">
-                          <ProgressRing value={c.contextFitPercent || 0} label="JD Fit" variant="auto" />
+                          {rankUi.contextUsed && <ProgressRing value={c.contextFitPercent || 0} label="JD Fit" variant="auto" />}
                           <div className="flex-1">
                             {(() => {
                               const v = candidateVerdict({
@@ -1403,8 +1426,26 @@ export default function ComparePage() {
         </div>
       )}
 
+      {fileProblems.length > 0 && data?.status === "COMPLETED" && (
+        <div role="alert" className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="font-semibold">
+            {fileProblems.length === 1 ? "1 file is not included in these results" : `${fileProblems.length} files are not included in these results`}
+          </div>
+          <ul className="mt-1 list-disc pl-5">
+            {fileProblems.map((f, i) => (
+              <li key={`${f.filename}-${i}`}><span className="font-medium">{f.filename}</span>: {f.reason}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {rankUi?.scoringNotice && (
+        <div role="status" className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{rankUi.scoringNotice}</div>
+      )}
+
       {!sessionId ? (
         <div className="rounded border border-slate-200 bg-white p-6 text-sm text-slate-600">Invalid session. Please go back to the upload page.</div>
+      ) : data?.status === "FAILED" ? (
+        <a href="/upload" className="self-start rounded bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back to upload</a>
       ) : !data ? (
         <AIAnalysisLoader count={2} />
       ) : (

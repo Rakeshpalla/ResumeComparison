@@ -51,7 +51,7 @@ test("golden path: upload 2 docs → generate insights → view compare dashboar
   });
 
   // Keyword scores are only a fallback. Seeing them here means AI scoring is broken or out of credit.
-  await expect(page.getByText(/AI scoring is unavailable/i)).toHaveCount(0);
+  await expect(page.getByText("Simpler scoring used")).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByText(/2 resumes ranked/i)).toBeVisible();

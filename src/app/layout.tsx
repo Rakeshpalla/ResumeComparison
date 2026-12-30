@@ -46,8 +46,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={figtree.variable}>
       <head>
         <StructuredData data={schemas} />
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
         <link rel="alternate" type="text/plain" title="LLM site summary" href={`${getBaseUrl()}/llms.txt`} />
       </head>
       <body>

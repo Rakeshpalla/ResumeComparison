@@ -1,6 +1,6 @@
 /**
  * Analytics event tracking utilities.
- * Works with Google Analytics (if NEXT_PUBLIC_GA_ID is set) and Vercel Analytics.
+ * Sent to Google Analytics, only if the visitor agreed (see Analytics.tsx).
  */
 
 declare global {
@@ -50,12 +50,11 @@ export function trackUpload(count: number, hasJobDescription: boolean) {
 /**
  * Track comparison generation event
  */
-export function trackComparison(sessionId: string, documentCount: number, hasJobDescription: boolean) {
+export function trackComparison(documentCount: number, hasJobDescription: boolean) {
   trackEvent("comparison_generated", {
     category: "conversion",
     label: `${documentCount} resumes`,
     value: documentCount,
-    session_id: sessionId,
     has_job_description: hasJobDescription,
   });
 }

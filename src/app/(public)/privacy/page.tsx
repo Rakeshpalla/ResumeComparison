@@ -1,3 +1,4 @@
+import { ConsentChoice } from "../../../components/ConsentChoice";
 import { ContactEmail } from "../../../components/ContactEmail";
 import { LegalPage } from "../../../components/LegalPage";
 import { buildMetadata } from "../../../lib/metadata";
@@ -53,7 +54,7 @@ const SECTIONS = [
     body: (
       <>
         We may share data with service providers that help us operate the Service (e.g. hosting,
-        databases). We may disclose data when required by law or to
+        databases, visitor statistics). We may disclose data when required by law or to
         protect our rights and safety.
       </>
     )
@@ -76,11 +77,22 @@ const SECTIONS = [
     )
   },
   {
-    title: "Cookies and Similar Technologies",
+    title: "Cookies and Visitor Statistics",
     body: (
       <>
-        We use session and authentication-related technologies necessary for the Service to function.
-        We do not use third-party advertising cookies.
+        We use one cookie to keep your session open, and we save your job description and your choices in your
+        browser. The Service needs these to work.
+        <span className="mt-3 block">
+          If you agree, we also use Google Analytics. It sets its own cookies and tells Google and us which pages you
+          visit, what kind of device and browser you use, your approximate location, how many resumes you rank at once
+          and whether you added a job description. If you send feedback, it also records your role and whether you
+          would recommend us. We never send it your resumes, job descriptions or results, and we do not use it for
+          advertising.
+        </span>
+        <span className="mt-3 block">
+          Our hosting provider, Vercel, also counts page views for us. It does this without cookies.
+        </span>
+        <ConsentChoice />
       </>
     )
   },

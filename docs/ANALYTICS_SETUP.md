@@ -79,10 +79,10 @@ The app automatically tracks these events (visible in Google Analytics → **Eve
 | Event Name | When It Fires | Parameters |
 |------------|----------------|------------|
 | `file_upload` | User uploads resumes | `count`, `has_job_description` |
-| `comparison_generated` | Comparison completes | `document_count`, `has_job_description`, `session_id` |
+| `comparison_generated` | Comparison completes | `document_count`, `has_job_description` |
 | `feedback_submitted` | User submits feedback form | `role`, `would_recommend` |
 
-**Note:** Custom events only appear if Google Analytics is configured (`NEXT_PUBLIC_GA_ID` is set).
+**Note:** Google Analytics runs only if `NEXT_PUBLIC_GA_ID` is set and the visitor clicked Allow, so it counts fewer visits than Vercel Analytics.
 
 ---
 

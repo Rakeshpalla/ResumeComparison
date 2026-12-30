@@ -110,7 +110,7 @@ export default function ComparePage() {
     if (!ready || job === null) return;
     if (!tracked.current) {
       tracked.current = true;
-      trackComparison(sessionId, count ?? 0, job.length > 0);
+      trackComparison(count ?? 0, job.length > 0);
     }
     const controller = new AbortController();
     setRank(null);

@@ -7,7 +7,13 @@ import os from "node:os";
 export function attachConsoleErrorFail(page: Page) {
   const errors: string[] = [];
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
+    if (msg.type() !== "error") return;
+    const source = `${msg.location().url} ${msg.text()}`;
+    // Vercel serves its analytics script only on Vercel, so it is missing on a local build.
+    if (source.includes("/_vercel/")) return;
+    // A first-time visitor is refused once, then given a guest session.
+    if (/\/api\/sessions\b/.test(source) && source.includes("401")) return;
+    errors.push(msg.text());
   });
   page.on("pageerror", (err) => errors.push(String(err)));
 

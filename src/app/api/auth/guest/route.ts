@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (process.env.REQUIRE_LOGIN === "true") {
     return NextResponse.json({ error: "Login is required." }, { status: 403 });
   }
-  const rateLimitRes = checkRateLimit(request, "auth");
+  const rateLimitRes = checkRateLimit(request, "guest");
   if (rateLimitRes) return rateLimitRes;
 
   try {

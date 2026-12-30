@@ -6,17 +6,19 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-export type RateLimitBucket = "auth" | "upload" | "process" | "api";
+export type RateLimitBucket = "auth" | "guest" | "upload" | "process" | "api";
 
 const BUCKET_CONFIG: Record<
   RateLimitBucket,
   { max: number; windowMs: number }
 > = {
   auth: { max: 5, windowMs: 15 * 60 * 1000 },
+  // Limits are per IP address, so a whole office on one network shares them.
+  guest: { max: 60, windowMs: 15 * 60 * 1000 },
   // One request per file and up to 25 files per batch, so this must allow several full batches.
-  upload: { max: 100, windowMs: 60 * 60 * 1000 },
-  process: { max: 20, windowMs: 60 * 60 * 1000 },
-  api: { max: 100, windowMs: 15 * 60 * 1000 }
+  upload: { max: 400, windowMs: 60 * 60 * 1000 },
+  process: { max: 60, windowMs: 60 * 60 * 1000 },
+  api: { max: 200, windowMs: 15 * 60 * 1000 }
 };
 
 type WindowEntry = { count: number; resetAt: number };

@@ -11,7 +11,7 @@ export const FAQ = [
   },
   {
     question: "Which files can I use?",
-    answer: "PDF and Word (.docx) files, from 2 to 25 at a time. Scanned pages and photos can't be read, because they contain no text."
+    answer: "PDF and Word (.docx) files, from 2 to 25 at a time and up to 4 MB each. Scanned pages and photos can't be read, because they contain no text."
   },
   {
     question: "Do I need a job description?",

@@ -34,8 +34,8 @@ export function StarRating({
           <span
             className={`text-4xl leading-none ${
               star <= display
-                ? "text-[#B56A00]"
-                : "text-[#8A8374]"
+                ? "text-[#955400]"
+                : "text-[#6B6558]"
             }`}
           >
             ★

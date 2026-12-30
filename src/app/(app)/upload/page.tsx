@@ -14,14 +14,28 @@ type Item = {
 };
 
 const MAX_FILES = 25;
-const ALLOWED_TYPES = new Set([
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-]);
+/** The host rejects requests over 4.5 MB, so stop larger files before they are sent. */
+const MAX_FILE_MB = 4;
+const TYPE_BY_EXTENSION: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+};
+const ALLOWED_TYPES = new Set(Object.values(TYPE_BY_EXTENSION));
+
+/** Some browsers don't recognise Word files and leave the type blank. Fill it in from the name. */
+function withType(file: File): File {
+  const type = TYPE_BY_EXTENSION[file.name.split(".").pop()!.toLowerCase()];
+  const unknown = !file.type || file.type === "application/octet-stream";
+  return unknown && type ? new File([file], file.name, { type, lastModified: file.lastModified }) : file;
+}
 
 function problemWith(file: File): string | undefined {
   if (file.size === 0) return "This file is empty. Export it again and replace it.";
-  if (ALLOWED_TYPES.has(file.type)) return undefined;
+  if (ALLOWED_TYPES.has(file.type)) {
+    return file.size > MAX_FILE_MB * 1024 * 1024
+      ? `This file is over ${MAX_FILE_MB} MB. Save a smaller version and replace it.`
+      : undefined;
+  }
   if (file.type.startsWith("image/")) return "Photos can't be read. Use a PDF or Word file.";
   if (/\.doc$/i.test(file.name)) return "This is an old Word format. Save it as .docx or PDF.";
   return "This file type can't be read. Use a PDF or Word (.docx) file.";
@@ -98,7 +112,7 @@ export default function UploadPage() {
     if (files.length === 0 || busy) return;
     const replaceId = replacingId.current;
     replacingId.current = null;
-    const added = files.map((file) => ({ id: nextId.current++, file, problem: problemWith(file), state: "ready" as const }));
+    const added = files.map(withType).map((file) => ({ id: nextId.current++, file, problem: problemWith(file), state: "ready" as const }));
     changeItems((prev) => {
       const kept = prev.filter((i) => i.id !== replaceId);
       const isNew = (a: Item) =>
@@ -341,7 +355,7 @@ export default function UploadPage() {
 
         <section className="rounded-2xl bg-white p-5 md:p-7" aria-labelledby="resumes-heading">
           <h2 id="resumes-heading" className="subheading">Resumes</h2>
-          <p className="text-muted">2 to {MAX_FILES} PDF or Word files.</p>
+          <p className="text-muted">2 to {MAX_FILES} PDF or Word files, up to {MAX_FILE_MB} MB each.</p>
 
           <input
             id="resume-file-input"

@@ -38,9 +38,9 @@ const COMPARISON = [
 ];
 
 const HANDLING = [
-  { title: "Your files are stored", body: "With our hosting provider, Vercel. The text goes into our database at Neon." },
+  { title: "We don't keep your files", body: "We read the text and save it, with the scores, in our database at Neon. The file itself is not stored." },
   { title: "The text goes to an AI provider", body: "We send the resume text, file name and job description to Anthropic, the company behind Claude, for scoring." },
-  { title: "Nothing is deleted automatically yet", body: "Each file also has a long, hard-to-guess web address that opens without a login." }
+  { title: "Nothing is deleted automatically yet", body: "The saved text and scores stay until we remove them. Email us to have yours deleted." }
 ];
 
 function Step({ title, body, tone, children }: { title: string; body: string; tone: string; children: ReactNode }) {

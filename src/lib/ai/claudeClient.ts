@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-const MODEL = "claude-haiku-4-5";
+export const MODEL = "claude-haiku-4-5";
 const MAX_RETRIES = 2;
 
 let _client: Anthropic | null = null;

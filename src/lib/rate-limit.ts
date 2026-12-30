@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-export type RateLimitBucket = "auth" | "guest" | "upload" | "process" | "api";
+export type RateLimitBucket = "auth" | "guest" | "upload" | "process" | "rank" | "api";
 
 const BUCKET_CONFIG: Record<
   RateLimitBucket,
@@ -18,6 +18,7 @@ const BUCKET_CONFIG: Record<
   // One request per file and up to 25 files per batch, so this must allow several full batches.
   upload: { max: 400, windowMs: 60 * 60 * 1000 },
   process: { max: 60, windowMs: 60 * 60 * 1000 },
+  rank: { max: 200, windowMs: 60 * 60 * 1000 },
   api: { max: 200, windowMs: 15 * 60 * 1000 }
 };
 

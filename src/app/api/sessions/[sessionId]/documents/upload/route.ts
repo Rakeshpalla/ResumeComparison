@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID, createHash } from "crypto";
 import { getUserFromRequest } from "../../../../../../lib/auth";
 import { prisma } from "../../../../../../lib/db";
-import { putObjectBuffer } from "../../../../../../services/storage";
 import { upsertDocumentMetadata } from "../../../../../../services/documentService";
+import { readAndSaveText } from "../../../../../../services/extractionService";
 import { checkRateLimit, checkUploadBytesQuota, recordUploadBytes } from "../../../../../../lib/rate-limit";
 import {
   validateFileBuffer,
@@ -100,9 +100,8 @@ export async function POST(
       .update(`${file.name}:${sizeBytes}`)
       .digest("hex")
       .slice(0, 16);
-    const s3Key = `sessions/${session.id}/${hash}-${randomUUID()}.${ext}`;
-
-    await putObjectBuffer(s3Key, buffer, file.type);
+    // A unique reference only: the file itself is read here and never stored.
+    const s3Key = `not-stored/${session.id}/${hash}-${randomUUID()}.${ext}`;
     recordUploadBytes(user.id, sizeBytes);
 
     const document = await upsertDocumentMetadata({
@@ -113,6 +112,9 @@ export async function POST(
       mimeType: file.type,
       sizeBytes
     });
+
+    // An unreadable file is recorded with its reason, so the results page can name it.
+    await readAndSaveText(session.id, { id: document.id, mimeType: file.type }, async () => buffer);
 
     return NextResponse.json({ documentId: document.id });
   } catch (error) {

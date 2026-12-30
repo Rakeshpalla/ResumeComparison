@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "../../../../../lib/auth";
 import { prisma } from "../../../../../lib/db";
+import { checkRateLimit } from "../../../../../lib/rate-limit";
+import { loadScores, saveScores } from "../../../../../services/scoreCache";
 import { isInResume } from "../../../../../lib/quoteCheck";
 import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { decideLensForMany, rankDocuments } from "../../../../../lib/multiDocRanking";
@@ -62,6 +64,8 @@ async function handler(params: {
   contextText?: string;
 }) {
   const { request, sessionId, contextText } = params;
+  const rateLimitRes = checkRateLimit(request, "rank");
+  if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
@@ -72,7 +76,7 @@ async function handler(params: {
     include: {
       documents: {
         orderBy: { createdAt: "asc" },
-        include: { extracted: true }
+        include: { extracted: { where: { name: { in: ["__normalized_text__", "__raw_text__"] } } } }
       },
       normalized: true
     }
@@ -114,13 +118,20 @@ async function handler(params: {
   let aiResult: Awaited<ReturnType<typeof aiRankDocuments>> = null;
   if (isAiEnabled()) {
     try {
-      const aiPromise = aiRankDocuments({ docs: inputs, contextText: contextText ?? "" });
+      const saved = await loadScores(docs.map((d) => d.id)).catch(() => undefined);
+      const aiPromise = aiRankDocuments({ docs: inputs, contextText: contextText ?? "", saved });
       const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), AI_BUDGET_MS));
       aiResult = await Promise.race([aiPromise, deadline]);
     } catch (err) {
       console.error("[rank] AI ranking threw, falling back to rule-based:", err instanceof Error ? err.name : "unknown");
       aiResult = null;
     }
+  }
+
+  if (aiResult) {
+    await saveScores(aiResult.newScores).catch((err) =>
+      console.error("[rank] could not save scores", { errorType: err instanceof Error ? err.name : "unknown" })
+    );
   }
 
   const usedAi = aiResult !== null;

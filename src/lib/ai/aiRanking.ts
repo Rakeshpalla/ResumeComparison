@@ -1,6 +1,7 @@
+import { createHash } from "crypto";
 import { z } from "zod";
 import { MIN_RESUME_TEXT_CHARS } from "../extractionErrors";
-import { callClaudeJson, isClaudeEnabled } from "./claudeClient";
+import { callClaudeJson, isClaudeEnabled, MODEL } from "./claudeClient";
 import { callGeminiJsonWithModel } from "./geminiClient";
 import type { StrictDocumentInput } from "../strictDecisionComparison";
 import type { RankedDocument, RecommendationStrength, ScoringEngine } from "../multiDocRanking";
@@ -14,6 +15,8 @@ type AiRankingResult = {
   ranked: RankedDocument[];
   /** Resumes the AI could not score, so they are left out of the ranking. */
   unscored: { id: string; filename: string }[];
+  /** New AI answers to save, so opening the results again shows the same scores at once. */
+  newScores: { documentId: string; key: string; value: string }[];
   recommendation: {
     strength: RecommendationStrength;
     headline: string;
@@ -195,16 +198,33 @@ export function parsePerResumeScore(raw: unknown, hasJd: boolean): AiPerResumeSc
   };
 }
 
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 async function scoreOneResume(
   doc: StrictDocumentInput,
-  contextText: string
-): Promise<{ score: AiPerResumeScore; engine: ScoringEngine } | null> {
+  contextText: string,
+  saved: Map<string, string>
+): Promise<{ score: AiPerResumeScore; engine: ScoringEngine; saveAs?: string } | null> {
   if (doc.normalizedText.trim().length < MIN_RESUME_TEXT_CHARS) {
     console.warn("[ai] skipped resume with too little text", { documentId: doc.id });
     return null;
   }
   const user = buildUserMessageForResume(doc, contextText);
   const validate = (raw: unknown) => parsePerResumeScore(raw, contextText.trim().length > 0);
+
+  // Any change to the resume, job, rubric or model changes the key, so an old score is never reused.
+  const key = createHash("sha256").update([MODEL, SYSTEM_PROMPT, user].join("\0")).digest("hex");
+  const savedAnswer = saved.get(key);
+  if (savedAnswer) {
+    const score = validate(parseJson(savedAnswer));
+    if (score) return { score, engine: "claude" };
+  }
 
   if (isClaudeEnabled()) {
     const score = await callClaudeJson<AiPerResumeScore>({
@@ -215,7 +235,7 @@ async function scoreOneResume(
       deadlineMs: AI_DEADLINE_MS,
       validate
     });
-    if (score) return { score, engine: "claude" };
+    if (score) return { score, engine: "claude", saveAs: key };
   }
 
   // Fall through to Gemini (legacy single-prompt format)
@@ -262,8 +282,10 @@ function recommendationFor(ranked: RankedDocument[], contextUsed: boolean): { st
 export async function aiRankDocuments(params: {
   docs: StrictDocumentInput[];
   contextText: string;
+  /** Saved AI answers by key (see scoreCache). */
+  saved?: Map<string, string>;
 }): Promise<AiRankingResult | null> {
-  const { docs, contextText } = params;
+  const { docs, contextText, saved = new Map() } = params;
   if (docs.length === 0) return null;
 
   // Parallelize: score every resume in its own Claude call. Prompt-caching on
@@ -271,7 +293,7 @@ export async function aiRankDocuments(params: {
   // ~max(per-call), not sum — typically 5-8s instead of 60s+.
   const results = await Promise.all(
     docs.map((doc) =>
-      scoreOneResume(doc, contextText).catch((err) => {
+      scoreOneResume(doc, contextText, saved).catch((err) => {
         console.error("[ai] scoring failed", { documentId: doc.id, errorType: err instanceof Error ? err.name : "unknown" });
         return null;
       })
@@ -321,6 +343,10 @@ export async function aiRankDocuments(params: {
   return {
     ranked,
     unscored,
+    newScores: docs.flatMap((doc, i) => {
+      const result = results[i];
+      return result?.saveAs ? [{ documentId: doc.id, key: result.saveAs, value: JSON.stringify(result.score) }] : [];
+    }),
     recommendation: recommendationFor(ranked, contextText.trim().length > 0)
   };
 }

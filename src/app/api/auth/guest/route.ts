@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { prisma } from "../../../../lib/db";
-import { createSessionToken, attachSessionCookie, hashPassword } from "../../../../lib/auth";
+import { createSessionToken, attachSessionCookie } from "../../../../lib/auth";
 import { checkRateLimit } from "../../../../lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -20,7 +20,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const email = `guest-${randomUUID()}@guest.local`;
-    const passwordHash = await hashPassword(randomUUID());
+    // Guests have no password. This is not a valid hash, so nobody can sign in with it, and it
+    // avoids a slow hash that made visitors wait for each other.
+    const passwordHash = "guest-no-password";
     const user = await prisma.user.create({
       data: { email, passwordHash },
     });

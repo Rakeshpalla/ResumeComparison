@@ -59,13 +59,14 @@ export async function extractFields(buffer: Buffer, mimeType: string): Promise<E
   }));
 }
 
-/** Process a single document: fetch, extract, persist. Runs in parallel with other docs. */
-async function processOneDocument(
+/** Read one document's text and save it, or save why it could not be read. */
+export async function readAndSaveText(
   sessionId: string,
-  document: { id: string; s3Key: string; mimeType: string }
+  document: { id: string; mimeType: string },
+  getFile: () => Promise<Buffer>
 ): Promise<{ success: boolean }> {
   try {
-    const buffer = await step("FILE_UNAVAILABLE", () => fetchObjectBuffer(document.s3Key));
+    const buffer = await step("FILE_UNAVAILABLE", getFile);
     const fields = await extractFields(buffer, document.mimeType);
 
     const normalized = fields
@@ -148,9 +149,13 @@ export async function processSessionExtraction(sessionId: string) {
     data: { status: "PROCESSING" }
   });
 
-  // Process all documents in parallel to cut total time (e.g. 4 docs: ~max(per-doc) instead of sum)
+  // Resumes are normally read during upload. Only files sent straight to storage are still waiting.
   const results = await Promise.all(
-    session.documents.map((doc) => processOneDocument(sessionId, doc))
+    session.documents.map((doc) =>
+      doc.status === "UPLOADED"
+        ? readAndSaveText(sessionId, doc, () => fetchObjectBuffer(doc.s3Key))
+        : { success: doc.status === "EXTRACTED" }
+    )
   );
   // One bad file must not sink the batch: two readable resumes are enough to compare.
   const readableCount = results.filter((r) => r.success).length;

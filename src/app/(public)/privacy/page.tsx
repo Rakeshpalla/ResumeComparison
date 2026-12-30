@@ -44,8 +44,10 @@ const SECTIONS = [
     title: "Storage and Retention",
     body: (
       <>
-        Documents and session data are stored with our hosting and database providers. We may retain data for the
-        period described in the Service (e.g. document retention settings) and as required by law.
+        We read the text of each resume and save it in our database at Neon, together with the file name and the
+        scores. The file itself is not stored. Files uploaded before December 31, 2026 were stored with our hosting
+        provider, Vercel, at web addresses that open without a login. Nothing is deleted automatically yet. To have
+        your data deleted, email <ContactEmail />.
       </>
     )
   },
@@ -116,5 +118,5 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" updated="December 30, 2026" sections={SECTIONS} />;
+  return <LegalPage title="Privacy Policy" updated="December 31, 2026" sections={SECTIONS} />;
 }

@@ -1,3 +1,4 @@
+import { ContactEmail } from "../../../components/ContactEmail";
 import { LegalPage } from "../../../components/LegalPage";
 import { buildMetadata } from "../../../lib/metadata";
 
@@ -70,7 +71,7 @@ const SECTIONS = [
     body: (
       <>
         Depending on your jurisdiction, you may have rights to access, correct, delete, or export
-        your data. Contact us to exercise these rights.
+        your data. Email <ContactEmail /> to exercise these rights.
       </>
     )
   },
@@ -96,13 +97,12 @@ const SECTIONS = [
     title: "Contact",
     body: (
       <>
-        For privacy-related questions or requests, contact us at the support or contact address
-        provided in the Service or on our website.
+        For privacy-related questions or requests, email <ContactEmail />.
       </>
     )
   }
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" updated="December 29, 2026" sections={SECTIONS} />;
+  return <LegalPage title="Privacy Policy" updated="December 30, 2026" sections={SECTIONS} />;
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ContactEmail } from "../../../../components/ContactEmail";
 import { trackComparison } from "../../../../lib/analytics-events";
 import { Progress } from "../../../../components/results/Progress";
 import { candidateName, RankedList } from "../../../../components/results/RankedList";
@@ -30,6 +31,9 @@ function Problem({ title, message, onRetry }: { title: string; message: string; 
           Back to upload
         </Link>
       </div>
+      <p className="mt-6 text-muted">
+        Still stuck? Email <ContactEmail />
+      </p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ContactEmail } from "../components/ContactEmail";
 import { Footer } from "@/components/Footer";
 import { Wordmark } from "@/components/Wordmark";
 import { FAQ } from "@/lib/faq";
@@ -229,7 +230,12 @@ export default function HomePage() {
 
         <section className="bg-sand py-14 md:py-20">
           <div className="page grid gap-7 md:grid-cols-[0.85fr_1.3fr] md:gap-16">
-            <h2 className="heading">Questions</h2>
+            <div>
+              <h2 className="heading">Questions</h2>
+              <p className="mt-4 text-muted">
+                Can&apos;t find your answer? Email <ContactEmail />
+              </p>
+            </div>
             <List items={FAQ.map((f) => ({ title: f.question, body: f.answer }))} />
           </div>
         </section>

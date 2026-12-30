@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactEmail } from "../../../components/ContactEmail";
 import { LegalPage } from "../../../components/LegalPage";
 import { buildMetadata } from "../../../lib/metadata";
 
@@ -76,13 +77,12 @@ const SECTIONS = [
     title: "Changes and Contact",
     body: (
       <>
-        We may update these terms from time to time. For questions, contact us at the support
-        address provided in the Service.
+        We may update these terms from time to time. For questions, email <ContactEmail />.
       </>
     )
   }
 ];
 
 export default function TermsPage() {
-  return <LegalPage title="Terms of Service" updated="December 29, 2026" sections={SECTIONS} />;
+  return <LegalPage title="Terms of Service" updated="December 30, 2026" sections={SECTIONS} />;
 }

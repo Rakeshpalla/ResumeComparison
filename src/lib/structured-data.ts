@@ -2,6 +2,7 @@
  * SEO: JSON-LD structured data (Organization, WebSite, SoftwareApplication, BreadcrumbList, FAQPage).
  * Injected in <head> via StructuredData component for search engines and rich results.
  */
+import { CONTACT_EMAIL } from "../components/ContactEmail";
 import { getBaseUrl } from "./metadata";
 
 const SITE_NAME = "HireSignal";
@@ -25,6 +26,7 @@ export function organizationSchema() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "Customer Service",
+      email: CONTACT_EMAIL,
       url: `${baseUrl}/feedback`,
     },
   };

@@ -18,7 +18,7 @@
 ### 1.4 Input Sanitization
 - **src/lib/sanitize.ts**: `sanitizePlainText`, `sanitizeHtml` (xss), `sanitizeFilename`.
 - **validation.ts**: Email and filename fields sanitized via Zod transform.
-- **API routes**: `jdText` / `contextText` sanitized in hiring-ui, rank, export-xlsx (max 50k chars).
+- **API routes**: `jdText` / `contextText` sanitized in hiring-ui, rank (max 50k chars).
 
 ## New / Updated Environment Variables (.env.example)
 

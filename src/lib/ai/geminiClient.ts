@@ -38,6 +38,18 @@ function retryDelaySecs(err: unknown): number {
 
 /** Calls Gemini and returns parsed JSON, or null on any failure. Tries model candidates in order. */
 export async function callGeminiJson<T>(prompt: string, timeoutMs = 8_000): Promise<T | null> {
+  const result = await callGeminiJsonWithModel<T>(prompt, timeoutMs);
+  return result?.data ?? null;
+}
+
+/**
+ * Like callGeminiJson but also returns the model name that succeeded.
+ * Used by callers that need to tag scoringEngine on the result.
+ */
+export async function callGeminiJsonWithModel<T>(
+  prompt: string,
+  timeoutMs = 8_000
+): Promise<{ data: T; modelName: string } | null> {
   const client = getGeminiClient();
   if (!client) return null;
 
@@ -60,7 +72,7 @@ export async function callGeminiJson<T>(prompt: string, timeoutMs = 8_000): Prom
 
       const result = await Promise.race([callPromise, timeoutPromise]);
       const text = result.response.text();
-      return JSON.parse(text) as T;
+      return { data: JSON.parse(text) as T, modelName };
 
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

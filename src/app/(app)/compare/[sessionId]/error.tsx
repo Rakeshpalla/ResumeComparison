@@ -1,37 +1,25 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
-export default function CompareError({
-  error,
-  reset
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function CompareError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error("Compare page error:", error);
   }, [error]);
 
   return (
-    <div className="rounded-lg border-2 border-red-200 bg-red-50 p-6">
-      <h2 className="text-lg font-semibold text-red-900">Something went wrong</h2>
-      <p className="mt-2 text-sm text-red-800">{error.message}</p>
-      <div className="mt-4 flex gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="rounded bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800"
-        >
+    <section role="alert" className="max-w-[640px]">
+      <h1 className="title">This page stopped working</h1>
+      <p className="mt-3 text-[17px] text-ink">Your resumes are still saved. Try again, or start a new batch.</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button type="button" className="btn" onClick={reset}>
           Try again
         </button>
-        <a
-          href="/upload"
-          className="rounded border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50"
-        >
+        <Link href="/upload" className="btn-quiet">
           Back to upload
-        </a>
+        </Link>
       </div>
-    </div>
+    </section>
   );
 }

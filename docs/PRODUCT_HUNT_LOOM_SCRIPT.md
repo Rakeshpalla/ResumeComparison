@@ -1,6 +1,6 @@
 # Product Hunt Loom Video Script (1–2 minutes)
 
-Use this when recording your Loom for the Resume Comparison Engine launch. Keep it casual; one take is enough.
+Use this when recording your Loom for the HireSignal launch. Keep it casual; one take is enough.
 
 ---
 
@@ -16,7 +16,7 @@ Use this when recording your Loom for the Resume Comparison Engine launch. Keep 
 ## Script (say something like this while you show the steps)
 
 **[0:00–0:15] Intro (on your homepage or upload page)**  
-> "Hey, I'm [your name]. This is Resume Comparison Engine—you can compare 2 to 5 resumes side-by-side in one place, no signup. I'll show you the basics in under a minute."
+> "Hey, I'm [your name]. This is HireSignal—you can compare 2 to 25 resumes side-by-side in one place, no signup. I'll show you the basics in under a minute."
 
 **[0:15–0:35] Optional: job description**  
 > "If you have a job description, paste it here so the tool can score candidates against it. If not, you can skip and still get a structured comparison."  
@@ -30,9 +30,8 @@ Use this when recording your Loom for the Resume Comparison Engine launch. Keep 
 > "In a few seconds you get a ranked comparison—who fits best, side-by-side attributes, and you can see how we rank so it's not a black box."  
 *(Scroll briefly: ranking, table, maybe the 'How we rank' or confidence section.)*
 
-**[1:15–1:30] Export (optional)**  
-> "You can export everything to Excel for your hiring team. And that's it—no account required."  
-*(Click export if it's quick; otherwise just mention it.)*
+**[1:15–1:30] Wrap-up**  
+> "And that's it—no account required."  
 
 **[1:30–1:45] Close**  
 > "Link is in the description. Would love your feedback—what would make this a daily tool for you? Thanks."  
@@ -50,7 +49,6 @@ Use this when recording your Loom for the Resume Comparison Engine launch. Keep 
 | 0:50   | Click main CTA (e.g. "Generate insights"). |
 | 1:00   | Comparison results: ranking + table. |
 | 1:15   | Quick scroll: differentiation, "How we rank" if visible. |
-| 1:25   | Export button or Excel download (optional). |
 | 1:40   | Back to homepage or URL so people can copy the link. |
 
 ---
@@ -69,10 +67,10 @@ Use this when recording your Loom for the Resume Comparison Engine launch. Keep 
 You can open a simple Notepad or slide with:
 
 ```
-Resume Comparison Engine  
+HireSignal  
 [your URL]
 
-Compare 2–5 resumes. No signup.  
+Compare 2–25 resumes. No signup.  
 Thanks for watching — would love your feedback.
 ```
 

@@ -34,10 +34,10 @@ export function PillCheckbox<T extends string>({
             type="button"
             disabled={disabled}
             onClick={() => toggle(option)}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-zinc-900 disabled:opacity-60 ${
+            className={`min-h-[44px] rounded-[10px] border px-4 py-2 text-left font-medium disabled:opacity-60 ${
               selected
-                ? "bg-indigo-600 text-white shadow"
-                : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                ? "border-brand bg-brand text-white"
+                : "border-field bg-white text-ink hover:bg-mint-light"
             }`}
             aria-pressed={selected}
           >

@@ -1,31 +1,25 @@
 import Link from "next/link";
+import { ContactEmail } from "./ContactEmail";
 import { SocialShare } from "./SocialShare";
+import { Wordmark } from "./Wordmark";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-slate-200/80 bg-white py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-4 flex justify-center">
-          <SocialShare theme="light" className="justify-center" />
+    <footer className="bg-pine text-mint [&_.link:hover]:text-mark [&_.link]:font-medium [&_.link]:text-white">
+      <div className="page flex flex-col gap-7 py-10 md:flex-row md:items-start md:justify-between">
+        <div>
+          <Wordmark onDark />
+          <p className="mt-4">
+            Questions? Email <ContactEmail />
+          </p>
         </div>
-        <p className="mb-4 text-center font-sans text-xs text-slate-500">
-          Your 30 seconds of feedback help us build what you need →
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center text-sm">
-          <Link
-            href="/feedback"
-            className="font-medium text-indigo-600 transition hover:text-indigo-800 hover:underline"
-          >
-            Give feedback
-          </Link>
-          <span className="text-slate-300">|</span>
-          <Link href="/terms" className="text-slate-600 transition hover:text-slate-900 hover:underline">
-            Terms of Service
-          </Link>
-          <span className="text-slate-300">|</span>
-          <Link href="/privacy" className="text-slate-600 transition hover:text-slate-900 hover:underline">
-            Privacy Policy
-          </Link>
+        <div className="space-y-4 md:text-right">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end">
+            <Link className="link" href="/feedback">Send feedback</Link>
+            <Link className="link" href="/terms">Terms</Link>
+            <Link className="link" href="/privacy">Privacy</Link>
+          </nav>
+          <SocialShare />
         </div>
       </div>
     </footer>

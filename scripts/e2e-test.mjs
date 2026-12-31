@@ -175,6 +175,16 @@ Nice to have:
 `;
 
 // ─── HTTP helpers ─────────────────────────────────────────────────────────────
+/** Score every resume in small groups, as the results page does. */
+async function scoreAll(sessionId, contextText, cookie) {
+  const path = `/api/sessions/${sessionId}/score`;
+  const first = await api("POST", path, { body: { contextText }, cookie });
+  const pending = first.data?.pending ?? [];
+  for (let i = 0; i < pending.length; i += 10) {
+    await api("POST", path, { body: { contextText, documentIds: pending.slice(i, i + 10) }, cookie });
+  }
+}
+
 async function api(method, path, opts = {}) {
   const { body, form, cookie, json = true } = opts;
   const headers = {};
@@ -451,6 +461,7 @@ async function runTests() {
   section("7. /rank — AI-Powered (No Job Description)");
   let rankNoJd = null;
   {
+    await scoreAll(sessionId, "", cookie);
     const r = await api("GET", `/api/sessions/${sessionId}/rank`, { cookie });
     if (!r.ok) { fail("GET /rank (no JD)", JSON.stringify(r.data)); }
     else {
@@ -508,6 +519,7 @@ async function runTests() {
   section("8. /rank — AI-Powered (With Job Description)");
   let rankWithJd = null;
   {
+    await scoreAll(sessionId, JOB_DESCRIPTION, cookie);
     const r = await api("POST", `/api/sessions/${sessionId}/rank`,
       { body: { contextText: JOB_DESCRIPTION }, cookie });
     if (!r.ok) { fail("POST /rank (with JD)", JSON.stringify(r.data)); }

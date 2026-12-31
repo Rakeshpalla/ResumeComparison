@@ -2,13 +2,13 @@ import { Resend } from "resend";
 import type { FeedbackFormData } from "./validations/feedback";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "Resume Comparison Engine <onboarding@resend.dev>";
+const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "HireSignal <onboarding@resend.dev>";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 /**
  * Sends the value-delivery email to the user after feedback submission.
- * Subject: "Your hiring insight from Resume Comparison Engine"
+ * Subject: "Your hiring insight from HireSignal"
  */
 export async function sendUserFeedbackEmail(
   email: string,
@@ -18,15 +18,15 @@ export async function sendUserFeedbackEmail(
 
   const html = `
     <div style="font-family: system-ui, sans-serif; max-width: 560px; margin: 0 auto;">
-      <h2 style="color: #1e293b;">Your hiring insight from Resume Comparison Engine</h2>
+      <h2 style="color: #1e293b;">Your hiring insight from HireSignal</h2>
       <p>Thanks for your feedback — here are 3 practical tips to get more from resume comparisons:</p>
       <ol style="line-height: 1.8;">
         <li><strong>Define criteria first.</strong> Before you upload resumes, jot down 3–5 must-haves for the role. Use our comparison output to score candidates against these explicitly.</li>
-        <li><strong>Use the scoring matrix as an interview scorecard.</strong> Map our "strengths & weaknesses" to structured interview questions so you reduce bias and stay consistent.</li>
+        <li><strong>Use the scoring matrix as an interview scorecard.</strong> Map our "strengths & weaknesses" to structured interview questions so you ask every candidate the same things.</li>
         <li><strong>Re-run with a job description when you can.</strong> Adding context (even pasted in notes) sharpens fit scores and recommendations.</li>
       </ol>
       <p>
-        <a href="${APP_URL}" style="color: #4f46e5; font-weight: 600;">Back to Resume Comparison Engine →</a>
+        <a href="${APP_URL}" style="color: #4f46e5; font-weight: 600;">Back to HireSignal →</a>
       </p>
       <p style="color: #64748b; font-size: 14px;">One useful email — no spam, ever.</p>
     </div>
@@ -35,7 +35,7 @@ export async function sendUserFeedbackEmail(
   const { error } = await resend.emails.send({
     from: FROM_EMAIL,
     to: email,
-    subject: "Your hiring insight from Resume Comparison Engine",
+    subject: "Your hiring insight from HireSignal",
     html,
   });
   return { error: error ? new Error(error.message) : null };

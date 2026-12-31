@@ -1,4 +1,4 @@
--- Feedback form responses for Resume Comparison Engine
+-- Feedback form responses for HireSignal
 -- Run this migration in your Supabase SQL editor or via Supabase CLI
 
 CREATE TABLE IF NOT EXISTS feedback_responses (
@@ -45,4 +45,4 @@ CREATE POLICY "allow_authenticated_select"
 -- Optional: allow service role to do everything (Supabase service role typically bypasses RLS)
 -- If your admin uses service role key from API routes, no extra policy is needed for SELECT.
 
-COMMENT ON TABLE feedback_responses IS 'Product feedback from the /feedback form (Resume Comparison Engine)';
+COMMENT ON TABLE feedback_responses IS 'Product feedback from the /feedback form (HireSignal)';

@@ -1,6 +1,6 @@
 # Analytics Setup Guide
 
-Your Resume Comparison Engine includes **two analytics systems**:
+HireSignal includes **two analytics systems**:
 
 1. **Vercel Analytics** (automatic, no setup) — page views, web vitals, performance metrics
 2. **Google Analytics 4** (optional, requires setup) — detailed user behavior, custom events, conversions
@@ -24,14 +24,14 @@ Your Resume Comparison Engine includes **two analytics systems**:
 
 ## Google Analytics 4 (Optional, Recommended)
 
-Google Analytics provides deeper insights: user journeys, custom events (uploads, comparisons, exports), conversion tracking, and audience demographics.
+Google Analytics provides deeper insights: user journeys, custom events (uploads, comparisons), conversion tracking, and audience demographics.
 
 ### Step 1: Create a Google Analytics Property
 
 1. Go to [Google Analytics](https://analytics.google.com/)
 2. Click **Admin** (gear icon) → **Create Property**
 3. Fill in:
-   - Property name: `Resume Comparison Engine`
+   - Property name: `HireSignal`
    - Reporting time zone: Your timezone
    - Currency: Your currency
 4. Click **Next** → Select **Web** → Enter your domain (e.g., `resumemaster-ten.vercel.app`)
@@ -43,7 +43,7 @@ Google Analytics provides deeper insights: user journeys, custom events (uploads
 2. Click **Add stream** → **Web**
 3. Fill in the form:
    - **Website URL:** Change `http://` to `https://` and enter: `https://www.resumemaster-ten.vercel.app` (or your actual domain)
-   - **Stream name:** Enter a descriptive name like `Resume Comparison Engine` or `ResumeMaster`
+   - **Stream name:** Enter a descriptive name like `HireSignal` or `ResumeMaster`
    - **Enhanced measurement:** Leave enabled (toggle ON) — this automatically tracks page views, scrolls, clicks, etc.
 4. Click **Create stream**
 
@@ -79,11 +79,10 @@ The app automatically tracks these events (visible in Google Analytics → **Eve
 | Event Name | When It Fires | Parameters |
 |------------|----------------|------------|
 | `file_upload` | User uploads resumes | `count`, `has_job_description` |
-| `comparison_generated` | Comparison completes | `document_count`, `has_job_description`, `session_id` |
-| `export_downloaded` | User downloads Excel export | `format` (xlsx), `session_id` |
+| `comparison_generated` | Comparison completes | `document_count`, `has_job_description` |
 | `feedback_submitted` | User submits feedback form | `role`, `would_recommend` |
 
-**Note:** Custom events only appear if Google Analytics is configured (`NEXT_PUBLIC_GA_ID` is set).
+**Note:** Google Analytics runs only if `NEXT_PUBLIC_GA_ID` is set and the visitor clicked Allow, so it counts fewer visits than Vercel Analytics.
 
 ---
 
@@ -96,7 +95,7 @@ The app automatically tracks these events (visible in Google Analytics → **Eve
 
 ### Google Analytics
 - **Realtime:** Current active users, top pages, events
-- **Reports → Engagement → Events:** Custom events (uploads, comparisons, exports)
+- **Reports → Engagement → Events:** Custom events (uploads, comparisons)
 - **Reports → Acquisition:** Traffic sources (organic, direct, social, etc.)
 - **Reports → Engagement → Pages and screens:** Most visited pages
 - **Reports → User → Demographics:** User location, device, browser
@@ -126,11 +125,11 @@ The app automatically tracks these events (visible in Google Analytics → **Eve
 
 ## Key events (conversions) in GA4
 
-The app sends these events: `file_upload`, `comparison_generated`, `export_downloaded`, `feedback_submitted`, `user_auth`. To see them in the **Key events by Platform** widget and use them as conversions:
+The app sends these events: `file_upload`, `comparison_generated`, `feedback_submitted`, `user_auth`. To see them in the **Key events by Platform** widget and use them as conversions:
 
 1. In GA4, go to **Admin** (gear) → **Data display** → **Events**.
-2. Find `file_upload`, `comparison_generated`, `export_downloaded`, `feedback_submitted` in the list.
-3. Turn **Mark as key event** ON for the events you care about (e.g. `comparison_generated`, `export_downloaded`, `feedback_submitted`).
+2. Find `file_upload`, `comparison_generated`, `feedback_submitted` in the list.
+3. Turn **Mark as key event** ON for the events you care about (e.g. `comparison_generated`, `feedback_submitted`).
 4. Key events will then appear in Reports snapshot and in conversion reports.
 
 ---

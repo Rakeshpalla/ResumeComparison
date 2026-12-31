@@ -82,7 +82,7 @@ export function EmailCaptureModal({ onSuccess }: EmailCaptureModalProps) {
           Your results are ready
         </h2>
         <p className="mt-2 text-sm text-zinc-600">
-          Drop your email and we'll show them instantly in your browser — no PDF, no email, no waiting. We'll also let you know when features like saved history and CSV export go live.
+          Drop your email and we'll show them in your browser. We'll also let you know when features like saved history go live.
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
@@ -132,7 +132,7 @@ export function EmailCaptureModal({ onSuccess }: EmailCaptureModalProps) {
         </form>
 
         <p className="mt-4 text-center text-xs text-zinc-500">
-          No spam. No selling your data. Unsubscribe anytime.
+          No spam. No selling your data.
         </p>
       </div>
     </div>

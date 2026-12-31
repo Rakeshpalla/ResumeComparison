@@ -9,7 +9,7 @@ export function GET() {
   const base = getBaseUrl();
   const body = `# ${SITE_NAME}
 
-> Free web application to compare 2–25 candidate resumes (PDF or DOCX) side-by-side with structured scoring, optional job-description fit, interview prompts, and export. Designed for hiring managers and recruiters; guest mode available without signup.
+> Free web application to compare 2–500 candidate resumes (PDF or DOCX) side-by-side with structured scoring, optional job-description fit, and interview prompts. Designed for hiring managers and recruiters; guest mode available without signup.
 
 ## Primary entry points
 - Home: ${base}/

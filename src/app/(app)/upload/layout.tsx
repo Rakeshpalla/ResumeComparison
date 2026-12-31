@@ -9,7 +9,7 @@ import { StructuredData } from "../../../components/StructuredData";
 export const metadata = buildMetadata({
   title: "Upload Resumes",
   description:
-    "Upload 2-25 resumes (PDF or DOCX) and optional job description. Get side-by-side comparison and hiring insights. No signup.",
+    "Upload 2-500 resumes (PDF or DOCX) and optional job description. Get side-by-side comparison and hiring insights. No signup.",
   path: "/upload",
 });
 

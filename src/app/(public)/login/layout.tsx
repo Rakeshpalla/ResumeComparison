@@ -8,7 +8,7 @@ import { buildMetadata } from "../../../lib/metadata";
 export const metadata = buildMetadata({
   title: "Sign In",
   description:
-    "Sign in to Resume Comparison Engine. Compare 2-25 resumes (PDF/DOCX) and get structured analysis.",
+    "Sign in to HireSignal. Compare 2-500 resumes (PDF/DOCX) and get structured analysis.",
   path: "/login",
 });
 

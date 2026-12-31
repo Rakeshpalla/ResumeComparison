@@ -1,6 +1,6 @@
 # Free Places to Post Your Product (No Payment)
 
-A researched list of where you can pitch **Resume Comparison Engine** for free to get users and feedback. Includes requirements so you know what to expect.
+A researched list of where you can pitch **HireSignal** for free to get users and feedback. Includes requirements so you know what to expect.
 
 ---
 
@@ -9,7 +9,7 @@ A researched list of where you can pitch **Resume Comparison Engine** for free t
 | Place | Link | Notes |
 |-------|------|--------|
 | **Product Hunt** | [producthunt.com/launch](https://www.producthunt.com/launch) | Free. New accounts wait **7 days** before posting, or sign up for the PH newsletter for earlier access. You post your own product. Need: name, tagline, 240×240 logo, 2+ gallery images (1270×760), first comment with your story. |
-| **Hacker News – Show HN** | [news.ycombinator.com/submit](https://news.ycombinator.com/submit) | Free. Title: `Show HN: Resume Comparison Engine – compare 2–5 resumes side-by-side (no signup)`. Technical audience; genuine “I built this” posts do better than ads. |
+| **Hacker News – Show HN** | [news.ycombinator.com/submit](https://news.ycombinator.com/submit) | Free. Title: `Show HN: HireSignal – compare 2–25 resumes side-by-side (no signup)`. Technical audience; genuine “I built this” posts do better than ads. |
 | **BetaList** | [betalist.com/submit](https://betalist.com/submit) | Free. For new/beta products. Need: custom landing page (not a template), email signup. Review can take a few weeks. |
 | **StartupBase** | [startupbase.io/submit](https://startupbase.io/submit) | Free. Login with Twitter/LinkedIn/Facebook. Product must be public, own domain, decent design. For products launched in the last year. |
 | **AlternativeTo** | [alternativeto.net](https://alternativeto.net) | Free. Add your product as an “alternative” to existing tools (e.g. resume screening tools). Good for SEO and people searching for alternatives. |
@@ -72,7 +72,7 @@ Search “Hacking HR Slack,” “PeoplePeople Slack,” etc. to find join links
 
 | Place | Notes |
 |-------|--------|
-| **LinkedIn** | Free. Post as yourself: “I built a free tool to compare 2–5 resumes. Would love feedback from hiring managers and recruiters.” Use hashtags like #hiring #recruiting #HRtech. |
+| **LinkedIn** | Free. Post as yourself: “I built a free tool to compare 2–25 resumes. Would love feedback from hiring managers and recruiters.” Use hashtags like #hiring #recruiting #HRtech. |
 | **Twitter/X** | Free. Same idea: short post + link. Tag relevant accounts if it’s a fit. |
 | **Facebook Groups** | Search “hiring managers,” “recruiters,” “HR professionals.” Join, follow rules, share when the group allows. |
 | **Quora** | Answer questions like “How do I compare resumes?” and mention your tool where it’s a genuine answer (follow Quora’s policies). |
@@ -107,7 +107,7 @@ None of the options above require paying to submit; the “cost” is time (buil
 ## One template you can reuse
 
 **Short pitch (Product Hunt tagline, Reddit, LinkedIn, Twitter):**  
-*“Resume Comparison Engine – compare 2–5 resumes side-by-side with smart ranking. No signup. Built for hiring managers and recruiters. Would love your feedback.”*  
+*“HireSignal – compare 2–25 resumes side-by-side with smart ranking. No signup. Built for hiring managers and recruiters. Would love your feedback.”*  
 + your link.
 
 Use this in directories, Reddit, and social posts; adjust length per platform.

@@ -272,7 +272,7 @@ async function buildHiringUiResponse(params: {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
 
-  const docs = session.documents.slice(0, 2);
+  const docs = session.documents.filter((d) => d.status !== "FAILED").slice(0, 2);
   const docA = docs[0] ?? null;
   const docB = docs[1] ?? null;
 

@@ -4,7 +4,7 @@ import { ThankYouContent } from "./ThankYouContent";
 export const metadata = buildMetadata({
   title: "Thank you for your feedback",
   description:
-    "Thanks for helping us improve the Resume Comparison Engine. Get your personalized hiring tip and share with other hiring managers.",
+    "Thanks for helping us improve HireSignal. Get your personalized hiring tip and share with other hiring managers.",
   path: "/feedback/thank-you",
 });
 

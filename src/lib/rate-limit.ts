@@ -5,17 +5,24 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { MAX_FILE_MB, MAX_RESUMES } from "./limits";
 
-export type RateLimitBucket = "auth" | "upload" | "process" | "api";
+export type RateLimitBucket = "auth" | "guest" | "upload" | "process" | "rank" | "score" | "api";
 
 const BUCKET_CONFIG: Record<
   RateLimitBucket,
   { max: number; windowMs: number }
 > = {
   auth: { max: 5, windowMs: 15 * 60 * 1000 },
-  upload: { max: 10, windowMs: 60 * 60 * 1000 },
-  process: { max: 20, windowMs: 60 * 60 * 1000 },
-  api: { max: 100, windowMs: 15 * 60 * 1000 }
+  // Limits are per IP address, so a whole office on one network shares them.
+  guest: { max: 60, windowMs: 15 * 60 * 1000 },
+  // One request per file, so this allows about three full batches an hour.
+  upload: { max: 3 * MAX_RESUMES, windowMs: 60 * 60 * 1000 },
+  process: { max: 60, windowMs: 60 * 60 * 1000 },
+  rank: { max: 200, windowMs: 60 * 60 * 1000 },
+  // Each request scores a small group. This caps what one network can spend on AI in an hour.
+  score: { max: 400, windowMs: 60 * 60 * 1000 },
+  api: { max: 200, windowMs: 15 * 60 * 1000 }
 };
 
 type WindowEntry = { count: number; resetAt: number };
@@ -50,7 +57,7 @@ function cleanup(): void {
 }
 
 const UPLOAD_BYTES_WINDOW_MS = 60 * 60 * 1000;
-const UPLOAD_BYTES_MAX = 100 * 1024 * 1024; // 100MB per user per hour
+const UPLOAD_BYTES_MAX = MAX_RESUMES * MAX_FILE_MB * 1024 * 1024; // one full batch of the largest files
 type BytesEntry = { bytes: number; resetAt: number };
 const uploadBytesStore = new Map<string, BytesEntry>();
 
@@ -67,7 +74,7 @@ if (typeof setInterval !== "undefined") {
 }
 
 /**
- * Check and consume upload quota (per user, per hour). Returns 429 Response if over 100MB/hour, else null.
+ * Check and consume upload quota (per user, per hour). Returns 429 Response if over the hourly limit, else null.
  * Call after auth, before writing to S3; then call recordUploadBytes after success.
  */
 export function checkUploadBytesQuota(
@@ -86,7 +93,7 @@ export function checkUploadBytesQuota(
   if (entry.bytes + additionalBytes > UPLOAD_BYTES_MAX) {
     return NextResponse.json(
       {
-        error: "Upload quota exceeded (100MB per hour). Try again later.",
+        error: "You have reached the hourly upload limit. Try again later.",
         retryAfter: Math.ceil((entry.resetAt - now) / 1000)
       },
       { status: 429, headers: { "Retry-After": String(Math.ceil((entry.resetAt - now) / 1000)) } }

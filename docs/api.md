@@ -80,6 +80,3 @@ Response:
   ]
 }
 ```
-
-### `GET /sessions/:sessionId/export`
-Response: CSV file download.

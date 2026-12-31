@@ -1,7 +1,7 @@
 {
-  "name": "Resume Comparison Engine",
-  "short_name": "RCE",
-  "description": "Compare 2–5 resumes side-by-side with scoring and hiring insights. Free resume comparison for recruiters and hiring managers.",
+  "name": "HireSignal",
+  "short_name": "HireSignal",
+  "description": "Compare 2–25 resumes side-by-side with scoring and hiring insights. Free resume comparison for recruiters and hiring managers.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

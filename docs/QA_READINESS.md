@@ -76,8 +76,7 @@ Coverage:
 
 ### Compare flow
 - Refresh `/compare/<sessionId>` while status is processing → should recover and show results eventually
-- Export Excel in both 2-doc and multi-doc selection modes
-- Lens selector changes and export error handling is clear
+- Lens selector changes work
 
 ### Data & privacy
 - Ensure context input does not persist across logout/login (different user)
@@ -99,7 +98,6 @@ Coverage:
 - Auth bypass to protected routes
 - State leakage across users/sessions
 - Blank pages or non-actionable errors
-- Export failing on happy path
 
 **Can be deferred:**
 - Long-tail UX polish

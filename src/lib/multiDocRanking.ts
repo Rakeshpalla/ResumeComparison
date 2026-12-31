@@ -1,3 +1,4 @@
+import type { RequirementResult } from "./overallScore";
 import {
   LENS_DIMENSIONS,
   parseLensParam,
@@ -7,6 +8,7 @@ import {
   type StrictDocumentInput,
   type SingleDocumentScore
 } from "./strictDecisionComparison";
+import { parseJob, scoreResume, type RuleDimension } from "./ruleScoring";
 import { calculateEnhancedMetadata, type EnhancedMetadata } from "./enhancedMetadata";
 
 export type RankingContext = {
@@ -15,6 +17,14 @@ export type RankingContext = {
   keywords: string[];
 };
 
+export type ScoringEngine =
+  | "claude"
+  | "gemini-2.0-flash"
+  | "gemini-2.0-flash-lite"
+  | "gemini-1.5-flash-latest"
+  | "gemini-1.5-flash-8b"
+  | "rule_based";
+
 export type RankedDocument = {
   id: string;
   filename: string;
@@ -22,7 +32,13 @@ export type RankedDocument = {
   total: number;
   clarity: number;
   riskHygiene: number;
+  /** Share of the job's requirements met. */
   contextFitPercent: number;
+  /** Points for the job's requirements (0-70), and those plus `total` (0-100). Only with a job description. */
+  jobPoints?: number;
+  overall?: number;
+  /** The job's checklist, the same for every candidate. Rule-based scores have none. */
+  requirements?: RequirementResult[];
   matchedKeywords: string[];
   missingKeywords: string[];
   dimensions: {
@@ -40,6 +56,8 @@ export type RankedDocument = {
     verifyQuestions: string[];
     proofRequests: string[];
   };
+  /** Which engine produced the score for this candidate. */
+  scoringEngine: ScoringEngine;
   /** Optional: tie-breakers and confidence; added when enhancement is enabled. */
   enhanced?: EnhancedMetadata;
 };
@@ -490,15 +508,15 @@ export function assessRecommendation(params: {
 const TIE_BREAKER_THRESHOLD = 3;
 
 /**
- * Original sort order: by total, contextFitPercent, clarity, riskHygiene, filename.
+ * Sort: Context Fit % desc → total dim score desc → quantified metrics desc
  * Used when enhanced ranking is disabled or when tie-breaker data is missing.
  */
 function sortScoredOriginal(
   scored: (SingleDocumentScore & { contextFitPercent: number; matched: string[]; missing: string[] })[]
 ) {
   scored.sort((a, b) => {
-    if (b.total !== a.total) return b.total - a.total;
     if (b.contextFitPercent !== a.contextFitPercent) return b.contextFitPercent - a.contextFitPercent;
+    if (b.total !== a.total) return b.total - a.total;
     if (b.clarity !== a.clarity) return b.clarity - a.clarity;
     if (b.riskHygiene !== a.riskHygiene) return b.riskHygiene - a.riskHygiene;
     return a.doc.filename.localeCompare(b.doc.filename);
@@ -520,6 +538,12 @@ const EMPTY_TIE_BREAKERS: EnhancedMetadata["tieBreakers"] = {
 function sortRankedWithTieBreakers(ranked: RankedDocument[]): RankedDocument[] {
   try {
     const sorted = [...ranked].sort((a, b) => {
+      // Sort: Context Fit % desc → total dim score desc → quantified metrics desc
+      const fitDiff = b.contextFitPercent - a.contextFitPercent;
+      if (Math.abs(fitDiff) > 0) {
+        // Only bypass tie-breakers when contextFitPercent differs meaningfully (>1pt)
+        if (Math.abs(fitDiff) > 1) return fitDiff;
+      }
       const scoreDiff = b.total - a.total;
       if (Math.abs(scoreDiff) > TIE_BREAKER_THRESHOLD) return scoreDiff;
 
@@ -563,12 +587,30 @@ export function rankDocuments(
   const useTieBreakers = options?.useTieBreakers !== false;
   const dimensions = LENS_DIMENSIONS[lens];
   const keywords = contextText && contextText.trim().length > 0 ? extractContextKeywords({ lens, contextText }) : [];
+  const job = lens === "HIRING" && contextText && isContextMeaningful(contextText) ? parseJob(contextText) : null;
 
   const scored: (SingleDocumentScore & {
     contextFitPercent: number;
     matched: string[];
     missing: string[];
+    ruleDimensions?: RuleDimension[];
   })[] = docs.map((doc) => {
+    if (lens === "HIRING") {
+      const r = scoreResume(doc.normalizedText, job);
+      const scoreOf = (name: string) => r.dimensions.find((d) => d.dimension === name)?.score ?? 1;
+      return {
+        lens,
+        doc,
+        total: r.total,
+        clarity: scoreOf("Clarity & Structure"),
+        riskHygiene: scoreOf("Risk Signals"),
+        dimensions: r.dimensions.map((d) => ({ ...d, evidence: [d.evidenceSnippet] })),
+        ruleDimensions: r.dimensions,
+        contextFitPercent: r.fit,
+        matched: r.matched,
+        missing: r.missing
+      };
+    }
     const score = scoreSingleDocument({ lens, doc });
     const combined = `${doc.filename}\n${doc.normalizedText}\n${doc.attributes.map((a) => a.value).join("\n")}`;
     const { fit, matched, missing } = matchKeywords({ keywords, haystack: combined });
@@ -616,15 +658,24 @@ export function rankDocuments(
       contextFitPercent: s.contextFitPercent,
       matchedKeywords: s.matched.slice(0, 12),
       missingKeywords: s.missing.slice(0, 12),
-      dimensions: s.dimensions.map((d) => ({
-        dimension: d.dimension,
-        score: d.score,
-        evidenceSnippet: d.evidenceSnippet,
-        scoreReason: scoreReason(d.score, d.dimension, d.evidenceSnippet)
-      })),
+      dimensions: s.dimensions.map((d) => {
+        // When extraction failed (no text), prefix the filename so dimension text
+        // is unique per candidate and not identical across all empty-text resumes.
+        const emptyDoc = s.doc.normalizedText.trim().length < 100;
+        const snippet = emptyDoc
+          ? `${s.doc.filename}: resume text could not be extracted — verify file is not encrypted or image-only`
+          : d.evidenceSnippet;
+        return {
+          dimension: d.dimension,
+          score: d.score,
+          evidenceSnippet: snippet,
+          scoreReason: (!emptyDoc && s.ruleDimensions?.find((r) => r.dimension === d.dimension)?.scoreReason) || scoreReason(d.score, d.dimension, snippet)
+        };
+      }),
       risks,
       interviewKit: kit,
-      enhanced
+      enhanced,
+      scoringEngine: "rule_based" as const
     };
   });
 

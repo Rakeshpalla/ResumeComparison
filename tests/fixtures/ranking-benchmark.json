@@ -1,0 +1,712 @@
+[
+ {
+  "split": "dev",
+  "title": "Senior Backend Engineer",
+  "jd": "Senior Backend Engineer, Ledgerline Payments\n\nLedgerline builds payment routing infrastructure for mid-sized merchants across Europe and North America. Our platform handles around 40 million transactions a month, and the backend team owns the services that keep it fast and correct. We're looking for a senior engineer who wants to own systems from design through production.\n\nWhat you'll do\n- Design and build services for transaction routing, settlement, and reconciliation\n- Own API contracts for internal and partner integrations\n- Improve reliability: define SLOs, lead incident reviews, and reduce tail latency\n- Mentor engineers and review designs across the team\n\nMust have\n- 5+ years of professional backend development experience\n- Production experience with Go, Java, or Python at scale\n- Designing and operating distributed systems and message queues\n- Relational database experience (PostgreSQL preferred), including schema and query optimization\n- Hands-on work with containers and cloud infrastructure (Kubernetes, AWS or GCP)\n\nNice to have\n- Payments, fintech, or ledger domain experience\n- Event sourcing or stream processing (Kafka, Kinesis)\n- Observability tooling experience (OpenTelemetry, Prometheus)\n- Open-source contributions",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 30
+    },
+    "text": "Helena Varga\nLisbon, Portugal | helena.varga@mailbox.example | +351 912 555 018\n\nSUMMARY\nSenior Backend Engineer with 7 years of experience designing and operating distributed systems for payments and settlement. Owns API contracts, defines SLOs, and mentors engineers. Strong background in PostgreSQL, Go, and Kubernetes on AWS.\n\nEXPERIENCE\nSenior Backend Engineer, Tessaly Pay, Lisbon\nMar 2021 - Present\n- Design and build services for transaction routing and settlement, handling 25 million transactions per month\n- Own API contracts for internal and partner integrations using gRPC and REST\n- Define SLOs for core services and lead incident reviews, reducing p99 latency by 38%\n- Optimize PostgreSQL schemas and queries, cutting reconciliation batch time from 6 hours to 70 minutes\n- Mentor four engineers and review designs across the backend team\n\nBackend Engineer, Corvine Logistics, Porto\n08/2018 - 02/2021\n- Built event-driven services on Kafka for shipment tracking and inventory updates\n- Deployed containerized services to Kubernetes on AWS using Terraform\n- Maintained Java 11 microservices and their CI/CD pipelines\n\nSoftware Engineer, Halden Data Systems, Porto\n2016 - 2018\n- Developed Python REST APIs and ETL jobs for client analytics\n\nSKILLS\nGo, Java, Python, PostgreSQL, Kafka, Kubernetes, AWS, Terraform, gRPC, OpenTelemetry, Prometheus\n\nEDUCATION\nBSc Computer Science, University of Coimbra, 2016"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 92,
+     "total": 29
+    },
+    "text": "Daniyar Seitkali\nAlmaty, Kazakhstan (open to relocation) | dseitkali@postbox.example | +7 701 555 0142\n\nPROFILE\nStaff Software Engineer with eight years of experience building payment rails and ledger services. Hands-on with Golang, Postgres, Kafka, and EKS. Sets error budgets, owns service contracts, and coaches senior ICs across multiple teams.\n\nWORK HISTORY\n\nStaff Software Engineer, Payments Core\nVantro Financial, Almaty (Remote)\nJan 2022 – Present\n- Architected Golang microservices behind the authorization rail, processing 30M requests monthly\n- Maintain protobuf/gRPC service contracts consumed by 12 partner teams\n- Introduced error budgets and SLI dashboards in Datadog; p99 latency down 41%\n- Tuned Postgres indexes and partitioning for the ledger, cutting end-of-day close from 5 hours to 55 minutes\n- Coached three senior engineers and ran quarterly architecture reviews\n\nSoftware Developer, Kestrel Commerce\nAlmaty\n06/2018 – 12/2021\n- Built Kafka consumers and producers for order and refund events\n- Migrated Java services onto EKS using Helm and ArgoCD\n- Wrote Terraform modules for RDS and MSK clusters\n\nJunior Developer, Sunmark Retail\nAlmaty\nSep 2016 – May 2018\n- Scripted Python tooling for nightly inventory syncs\n\nTOOLS & SKILLS\nGolang, gRPC, Protobuf, PostgreSQL, Kafka, EKS, Helm, ArgoCD, Terraform, Datadog, Redis, Python\n\nEDUCATION\nMSc Software Engineering, Caspian Institute of Technology, 2016"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 78,
+     "total": 22
+    },
+    "text": "MARCUS LINDQVIST\nGothenburg, Sweden\nmarcus.lindqvist@inboxmail.example | +46 70 555 3381\n\nSummary\nBackend engineer with six years of Java and Spring development on large transactional platforms. Experienced with event streaming, relational databases, and API design. Comfortable leading small teams through design and delivery.\n\nExperience\n\nSenior Backend Engineer | Brightfield Insurance Group | Gothenburg\nApril 2020 to Present\n\n- Lead development of policy and claims APIs serving around 3 million requests a day\n- Designed Kafka-based event pipeline for claims status updates, replacing nightly batch exports\n- Tuned Oracle and PostgreSQL queries; reduced claims search latency from 2.1s to 340ms\n- Run on-call rotation and lead postmortems for backend incidents\n- Hosted all services on VMware virtual machines in our two data centres, managed with Ansible\n\nBackend Developer | Nordhav Software AB | Malmö\nMarch 2017 – March 2020\n\n- Built Spring Boot REST services for a regional bank's account management platform\n- Implemented retry and idempotency logic for payment file imports\n- Wrote integration tests and maintained Jenkins build pipelines\n\nJunior Developer | Ostra Systems | Helsingborg\n2015 – 2017\n\n- Developed Java desktop tools and SQL reports for internal finance team\n\nSkills\nJava, Spring Boot, Kafka, PostgreSQL, Oracle, REST APIs, Ansible, Jenkins, Linux, Splunk\n\nEducation\nMSc Computer Science, Chalmers Eastbridge University, 2015"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 28,
+     "total": 13
+    },
+    "text": "Priya Raghunathan\nManchester, UK | priya.r@mailbox.example | 07700 900 417\n\nPROFILE\nData engineer with four years building analytics pipelines and warehouse models for retail and logistics clients. Strong in Python and SQL, with growing experience in service-level monitoring and API integration.\n\nEXPERIENCE\n\nData Engineer, Ashgrove Retail Analytics, Manchester\n2022-2026\n- Build and maintain Airflow DAGs moving around 200 GB of daily sales data into Snowflake\n- Model transformations in dbt, with tests covering core reporting tables\n- Reduced nightly pipeline runtime from 4 hours to 90 minutes by rewriting Spark jobs and partitioning tables\n- Built a small Flask service that exposes forecast results to the merchandising team\n- Set up Grafana alerts for pipeline failures and data freshness\n\nData Analyst, Pennine Freight Solutions, Leeds\nJan 2020 - Dec 2021\n- Wrote SQL queries and dashboards tracking delivery performance across 40 depots\n- Automated weekly reporting with Python scripts, saving about 12 hours per week\n\nGraduate Trainee, Halden & Moss Consulting, London\nSep 2019 - Dec 2019\n- Supported data cleaning for client migration projects\n\nSKILLS\nPython, SQL, Airflow, dbt, Snowflake, Spark, Flask, Kinesis, Grafana, Git, Docker (basic)\n\nEDUCATION\nBSc Mathematics and Statistics, University of Northumbria at Ferrow, 2019\n\nCERTIFICATIONS\nAWS Certified Data Analytics – Specialty (2023)"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "OWEN CASTELLANOS\nAustin, TX | owen.castellanos@webmail.example | (512) 555-0187\n\nSUMMARY\nJunior backend developer with about one year of professional experience building internal tools and REST endpoints in Node.js and Python. Eager to learn production systems and contribute to a larger engineering team.\n\nEXPERIENCE\n\nJunior Backend Developer\nLattice Health Partners, Austin, TX\nJanuary 2026 – Present\n\n- Add and update REST endpoints for the internal scheduling tool, using Express and PostgreSQL\n- Fix bugs reported by the operations team, typically on form validation and report exports\n- Write unit tests for new endpoints and help with code reviews on minor changes\n- Pair with a senior engineer on weekly deployment checklists\n\nSoftware Engineering Intern\nLattice Health Partners, Austin, TX\nMay 2025 – August 2025\n\n- Built a Python script that cleans and imports monthly CSV exports into a staging database\n- Documented the scheduling API using OpenAPI and shared it with the front-end team\n\nEDUCATION\nBS Computer Science, Texas Coastal State University, 2025\nRelevant coursework: Databases, Operating Systems, Web Development\n\nSKILLS\nJavaScript, Node.js, Express, Python, PostgreSQL, Git, Docker (learning), REST APIs"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "Nadia Ilić\nZagreb, Croatia | nadia.ilic@freemail.example | +385 91 555 2207\n\nSUMMARY\nMotivated Senior Backend Engineer with expertise in distributed systems, microservices, and event-driven architecture. Skilled in Go, Java, Python, PostgreSQL, Kafka, Kubernetes, AWS, gRPC, and payments. Experienced with SLOs, OpenTelemetry, Prometheus, event sourcing, and high-throughput APIs. Passionate about scalable backend services and cloud-native infrastructure.\n\nEXPERIENCE\n\nSoftware Engineering Intern\nLumen Sheet Labs, Zagreb\nJune 2025 – August 2025\n\n- Wrote small Python scripts to clean customer spreadsheets before import\n- Helped fix a form validation bug in an internal Flask admin page\n- Attended team stand-ups and daily code reviews\n\nBarista (part-time)\nCorner Bean Café, Zagreb\nSeptember 2022 – May 2025\n\n- Served customers and handled cash register at busy morning shifts\n- Trained two new staff members on espresso machine maintenance\n- Opened and closed the store several times per week\n\nEDUCATION\nBachelor of Science, Computer Science (in progress, expected 2027)\nUniversity of Zagreb Riverside College\n\nSKILLS\nSenior Backend Engineering, Distributed Systems, Microservices, Go, Java, Python, PostgreSQL, Kafka, Kubernetes, AWS, GCP, Docker, Terraform, gRPC, REST, GraphQL, Event Sourcing, CQRS, SLOs, SLIs, OpenTelemetry, Prometheus, Grafana, Redis, Payments, Fintech, Ledger Systems, CI/CD, High-Throughput APIs, Cloud-Native, Scalability, Leadership, Mentoring"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 0,
+     "total": 16
+    },
+    "text": "GREGORY STAHL\nColumbus, Ohio\ngregory.stahl@inboxmail.example | (614) 555-0139\n\nPROFILE\nSenior operations leader with 18 years of progress across grocery and specialty retail. Manages multi-site P&L, large teams, and capital projects. Known for turning underperforming stores into top-quartile performers while protecting margin.\n\nEXPERIENCE\n\nRegional Operations Director\nHarrow & Vale Grocers, Columbus, Ohio\nMarch 2019 – Present\n\n- Oversee 14 stores with $212M in annual revenue and 420 employees\n- Reduced shrink by 31% across the region through inventory controls and staff training\n- Led three new store openings on schedule and 6% under budget\n- Built a regional leadership bench; four store managers promoted to district roles\n- Negotiated supplier terms that improved gross margin by 2.4 points\n\nDistrict Manager\nHarrow & Vale Grocers, Dayton, Ohio\nJune 2013 – February 2019\n\n- Managed six locations and a team of 180 associates\n- Increased same-store sales 17% over three years through category reset and labor scheduling\n- Launched a cross-training program that cut overtime costs by 22%\n\nStore Director\nMeridian Fresh Markets, Cincinnati, Ohio\n2008 – 2013\n\n- Led a store turnaround from a $1.4M loss to a $900K profit within 18 months\n- Coached and developed 25 department leads\n\nEDUCATION\nBA Business Administration, Ohio Valley State University, 2008\n\nCERTIFICATIONS\nLean Six Sigma Black Belt (2015)\nCertified Food Safety Manager (renewed 2025)\n\nSKILLS\nP&L management, budgeting, labor planning, lean operations, vendor negotiation, team leadership, capital project oversight, loss prevention"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 35,
+     "total": 11
+    },
+    "text": "Samuel Obi\nDenver, CO | sobi.career@mailbox.example | 303-555-0164\n\nSummary\nSenior Backend Engineer with six years of experience working on backend services. I have helped teams build and maintain features across several platforms and enjoy solving difficult problems with others.\n\nExperience\n\nSenior Backend Engineer\nQuillon Software, Denver, CO\n2021 – Present\n\n- Worked on backend services for the company's main product\n- Helped improve performance of several systems\n- Maintained APIs used by other teams\n- Collaborated with cross-functional teams on a variety of projects\n- Participated in code reviews and the on-call rotation\n\nBackend Engineer\nRidgeline Digital, Boulder, CO\n2019 – 2021\n\n- Developed features for the customer platform\n- Assisted with database work and fixing issues\n- Supported the release process\n\nSoftware Developer\nTallgrass Systems, Fort Collins, CO\n2017 – 2019\n\n- Wrote code for internal applications\n- Helped with testing and documentation\n\nSkills\nBackend development, software design, teamwork, problem solving, communication, debugging, APIs, databases, cloud, collaboration\n\nEducation\nBachelor of Science, Computer Science\nFront Range Technical University, 2017"
+   }
+  ]
+ },
+ {
+  "split": "dev",
+  "title": "Product Manager (B2B software)",
+  "jd": "Product Manager, Workflow Platform (B2B SaaS)\n\nBrightline Ops builds scheduling and procurement software for mid-market manufacturers and logistics firms. We're hiring a Product Manager to own the roadmap for our approvals and integrations module, which more than 900 business customers use every day. You'll work directly with enterprise admins, our engineering squads, and our sales team.\n\nAbout the role\nYou will set direction for the approvals module, turn customer problems into clear requirements, and decide what to build next. You'll also measure whether each release changes outcomes.\n\nWhat you'll do\n- Own the quarterly roadmap and explain trade-offs to sales, support and executives\n- Run discovery interviews with enterprise admins and translate findings into requirements\n- Write user stories and acceptance criteria, and work with engineering and design through sprint planning and reviews\n- Define success metrics and analyse usage data to set priorities\n- Lead launches with marketing and customer success\n\nWhat you bring\n- 4+ years in product management, including at least 2 years in B2B SaaS\n- A track record of shipping features for mid-market or enterprise customers\n- Comfort querying data (SQL or similar) to answer product questions\n- Experience working in agile teams alongside engineering and UX\n\nNice to have\n- Background in procurement, logistics or ERP integrations\n- Experience with API or integration products\n- Familiarity with pricing and packaging decisions",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 30
+    },
+    "text": "MARISOL VANCE\nAustin, TX | marisol.vance@mail.example | (512) 555-0147\n\nSUMMARY\nProduct Manager with six years in B2B SaaS, owning enterprise workflow and approvals products. Partners closely with engineering and design in agile teams and uses customer data to decide what ships next.\n\nEXPERIENCE\nProduct Manager, Approvals & Integrations\nTessellate Software, Austin, TX\nMarch 2022 – Present\n- Own the quarterly roadmap for an approvals module used by 600+ mid-market business customers\n- Run discovery interviews with enterprise admins and turn findings into requirements and acceptance criteria\n- Write user stories and work with engineering and UX through sprint planning and reviews; shipped 14 releases in 2025\n- Define success metrics and analyse usage data in SQL to set backlog priorities\n- Lead launches with marketing and customer success, raising feature adoption from 19% to 41% in 12 months\n\nAssociate Product Manager, Core Platform\nTessellate Software, Austin, TX\nJune 2020 – February 2022\n- Maintained the integrations team backlog and wrote release notes for quarterly deployments\n- Supported onboarding research across 30+ customer accounts\n- Built a pricing comparison model that informed the 2021 packaging change\n\nSKILLS\nProduct roadmapping, discovery, user stories, agile delivery (Scrum), SQL, A/B testing, pricing and packaging, stakeholder management, ERP and API integrations\n\nEDUCATION\nB.S. Information Systems, University of Texas at Austin, 2020"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 92,
+     "total": 26
+    },
+    "text": "Dev Raghunathan\nChicago, IL · dev.r@mailbox.example\n\nPROFILE\nCustomer-focused product leader with six years building sign-off and procurement tools for mid-sized operators. Runs research sessions, sets the delivery plan, and keeps engineering squads aligned on measurable outcomes.\n\nWORK HISTORY\n\n06/2021 – Now | Group Product Lead, Sign-Off Suite | Corridor Labs Inc., Chicago\n• Manage the delivery plan for a sign-off product serving 600+ mid-market accounts; set quarterly priorities with the GM and sales leadership\n• Lead customer research sessions with enterprise admins; convert insights into epics and acceptance criteria in Jira\n• Coordinate two Scrum squads with engineering and product design; ran 14 releases in 2025\n• Build dashboards in Amplitude and Looker and query warehouse tables directly to size opportunities\n• Own launch readiness with success and marketing teams; adoption rose from 19% to 41% year over year\n\n03/2019 – 05/2021 | Product Owner, Integrations | Corridor Labs Inc., Chicago\n• Groomed the backlog for the ERP and API connector team in Confluence and Jira\n• Wrote release notes and built in-app guides in Pendo for new features\n• Ran pricing experiments that informed a 2020 packaging revision\n\nCORE COMPETENCIES\nJira, Confluence, Amplitude, Looker, SQL, Pendo, Figma, OKRs, pricing experiments, go-to-market planning\n\nEDUCATION\nBachelor of Science in Economics, Loyola University Chicago, 2018"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 78,
+     "total": 22
+    },
+    "text": "TOMASZ LINDQVIST\nDenver, CO\ntomasz.lindqvist@inboxmail.example | 303-555-0192\n\nSummary\nProduct manager with five years in B2B SaaS, currently leading the scheduling and procurement product lines for mid-market manufacturers. Strong at customer interviews, prioritisation and leading agile teams through delivery.\n\nExperience\n\nSenior Product Manager, Scheduling\nHarbor Ledger Systems, Denver, CO\nJanuary 2024 to present\n\n- Own the roadmap for a shift scheduling module used by 320 manufacturing customers\n- Conduct customer interviews and surveys; convert feedback into requirements and user stories\n- Work with four engineering squads through sprints; shipped 9 releases in 2025\n- Track NPS and renewal rates and present them in quarterly business reviews\n- Present roadmap trade-offs to executives and key account leads\n\nProduct Manager, Procurement\nHarbor Ledger Systems, Denver, CO\nAug 2021 – Dec 2023\n\n- Launched supplier portal features for two enterprise pilots, reaching 80% pilot adoption\n- Wrote PRDs and acceptance criteria for the procurement team\n- Coordinated UX research with the design group\n\nSkills\nRoadmapping, customer discovery, Scrum, Jira, Productboard, Figma, Excel pivot analysis, pricing, stakeholder communication\n\nEducation\nB.S. Industrial Engineering, Colorado State University, 2019\nCertification: Pragmatic Marketing Certified (2021)"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 45,
+     "total": 13
+    },
+    "text": "REBECCA OSEI\nAtlanta, GA  |  rebecca.osei@postbox.example  |  404-555-0136\n\nPROFILE\nImplementation and project manager with four years of experience rolling out B2B software for logistics customers. Coordinates onboarding, integration timelines and client training. Keen to move into product ownership.\n\n---\nEXPERIENCE\n\nImplementation Project Manager              2023 – 2026\nLattice Freight Technologies, Atlanta, GA\n- Run 25–30 concurrent onboarding projects for freight and logistics customers\n- Coordinate with developers on integration timelines for customer ERP systems\n- Maintain project plans in Smartsheet and report status to executives weekly\n- Gather requirements from client operations teams and pass them to the product group\n\nCustomer Success Coordinator                2022 – 2023\nLattice Freight Technologies, Atlanta, GA\n- Managed renewals for 60 accounts\n- Ran monthly training webinars for customer administrators\n\n---\nSKILLS\nMS Project, Smartsheet, Jira (user), client training, risk management, stakeholder communication, vendor coordination, basic Excel\n\n---\nEDUCATION\nBBA Management, Georgia State University, 2021"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "AALIYAH BROOKS\nBoston, MA | aaliyah.brooks@mailnest.example | 617-555-0178\n\nSummary\nAssociate product manager with one year of experience at a B2B software company, supporting a reporting product. Interested in enterprise SaaS and customer-facing product work, with a focus on organising feedback and keeping teams on schedule.\n\nExperience\n\nAssociate Product Manager, Reporting\nQuillmark Software, Boston, MA\nNovember 2025 – Present\n- Maintain backlog tickets for the reporting team in Jira\n- Attend sprint reviews and circulate notes to stakeholders\n- Draft release notes for two minor product updates\n- Assist the senior product manager in compiling feedback from support tickets\n\nProduct Operations Intern\nQuillmark Software, Boston, MA\nJune 2025 – August 2025\n- Tidied internal documentation in Confluence\n- Helped schedule customer feedback calls and kept the tracking spreadsheet up to date\n\nRetail Associate, Harbor Books, Cambridge, MA\nSeptember 2022 – May 2025 (part-time)\n\nSkills\nJira, Confluence, Google Sheets, Figma (basic), customer feedback organisation, meeting notes, release documentation\n\nEducation\nB.A. Communication, Boston University, 2025"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "TYLER NGUYEN-PRICE\nPortland, OR | tyler.nguyenprice@mailer.example | (503) 555-0109\n\nSUMMARY\nAspiring Product Manager with a passion for B2B SaaS, enterprise customers and data-driven decision making. Experienced in roadmap ownership, agile delivery, product discovery, SQL, KPIs, stakeholder management, go-to-market planning, pricing strategy, API integrations and cross-functional leadership.\n\nEXPERIENCE\n\nSales Associate\nMaple & Pine Outdoor Co., Portland, OR\nMay 2024 – Present (part-time)\n- Assist customers with equipment selection and process returns\n- Keep the stockroom organised for weekend deliveries\n\nSummer Marketing Intern\nFernwood Creative Agency, Portland, OR\nJune 2023 – August 2023\n- Helped post social media content for two local clients\n- Sorted spreadsheet contact lists for email campaigns\n\nSKILLS\nProduct roadmapping, agile, Scrum, SQL, Jira, Confluence, Amplitude, Salesforce, product discovery, KPIs, B2B SaaS, enterprise sales, go-to-market, pricing, API integrations, stakeholder management, data analysis, cross-functional leadership, OKRs\n\nEDUCATION\nB.A. Business Administration, Oregon State University, 2024"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 5,
+     "total": 17
+    },
+    "text": "NADIA CASTELLANO\nChicago, IL | nadia.castellano@letterpost.example | 312-555-0154\n\nPROFILE\nOperations executive with 15 years of leadership in multi-unit hospitality. Manages P&L across 22 locations, leads teams of more than 1,200 staff, and delivers measurable margin gains through process redesign and people development.\n\nEXPERIENCE\n\nRegional Vice President of Operations\nSage & Ember Hospitality Group, Chicago, IL\n2019 – 2026\n- Oversee 14 restaurants with $62M annual revenue and a combined team of 540 staff\n- Reduced food waste by 22% in 18 months through portion control and inventory redesign\n- Grew EBITDA margin by 4.1 points across the region while holding guest satisfaction above 4.6/5\n- Hired and developed nine general managers, five of whom were promoted to multi-unit roles\n- Led the rollout of a new point-of-sale system across 14 sites in five months, on budget\n\nDirector of Operations\nSage & Ember Hospitality Group, Milwaukee, WI\n2014 – 2019\n- Managed a $48M P&L across eight locations and 380 employees\n- Cut labour costs by 9% through scheduling standards and cross-site staffing pools\n- Built the training academy that cut manager turnover from 38% to 19%\n\nRestaurant General Manager\nLakeshore Grill Partners, Evanston, IL\n2010 – 2014\n- Ran a 210-seat location generating $9M in annual sales\n\nSKILLS\nP&L management, budgeting, workforce planning, vendor negotiation, process improvement, leadership development, food cost control, compliance and food safety, executive reporting\n\nEDUCATION\nB.S. Hospitality Management, Ridgeway State University, 2010\nCertified Food Protection Manager"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 35,
+     "total": 11
+    },
+    "text": "IAN FAIRWEATHER\nSeattle, WA\nian.fairweather@netmail.example | (206) 555-0166\n\nSUMMARY\nProduct Manager with seven years of experience in software companies. Responsible for product direction and collaborating with teams to deliver value to customers. Known for being organised and a strong communicator.\n\nEXPERIENCE\n\nProduct Manager\nBrightwater Cloud Inc., Seattle, WA\nMarch 2019 – Present\n\n- Responsible for the product roadmap for the company's core platform\n- Worked with engineering, design and sales teams on product releases\n- Helped improve the customer experience across several features\n- Involved in product launches and related marketing activities\n- Gathered feedback from users and shared it with the team\n- Participated in planning sessions and stakeholder meetings\n- Supported the team in meeting its goals\n\nAssociate Product Manager\nGreyline Digital, Seattle, WA\nJuly 2017 – February 2019\n\n- Assisted with product documentation and requirements\n- Helped coordinate releases and communicate updates to stakeholders\n- Took part in customer calls\n\nEDUCATION\nB.A. Economics, University of Washington, 2017\n\nSKILLS\nProduct management, communication, teamwork, problem solving, Microsoft Office, time management, stakeholder management, project coordination"
+   }
+  ]
+ },
+ {
+  "split": "dev",
+  "title": "Registered Nurse, intensive care",
+  "jd": "Registered Nurse, Adult Intensive Care Unit (Night Shift)\n\nFerrand Memorial Hospital is hiring an experienced Registered Nurse for our 24-bed adult medical-surgical intensive care unit. You will care for critically ill patients and their families while working alongside intensivists, respiratory therapists, and pharmacists. We value calm judgment, clear communication, and a team that looks out for one another.\n\nWhat you'll do\n- Assess and manage patients on invasive and non-invasive mechanical ventilation\n- Titrate vasoactive and sedative infusions per protocol\n- Monitor hemodynamics, arterial lines, central venous catheters, and chest drains\n- Participate in interdisciplinary rounds and lead bedside handoffs\n- Support families through goals-of-care discussions and difficult decisions\n\nYou must have\n- An active, unrestricted Registered Nurse license in the state of practice\n- Current Basic Life Support (BLS) and Advanced Cardiac Life Support (ACLS) certification\n- Minimum three years of adult intensive care experience\n- Hands-on experience with ventilators and continuous infusions\n\nBonus points\n- CCRN certification\n- Experience with CRRT or ECMO\n- Preceptor or charge nurse experience",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 92,
+     "total": 24
+    },
+    "text": "Dana Kowalczyk, RN, BSN\nPhone: 555-0142 | dana.k@mailbox.example | Harrow Falls, OH\n\nSUMMARY\nRegistered Nurse with six years of adult intensive care experience. Assess and manage patients on invasive and non-invasive mechanical ventilation, titrate vasoactive and sedative infusions per protocol, and communicate clearly with families during critical decisions. Active RN license, ACLS and BLS current.\n\nEXPERIENCE\nRegistered Nurse, Adult Intensive Care Unit\nNorthgate Lakes Hospital, Harrow Falls, OH\n03/2020 - Present\n- Assess and manage patients on invasive and non-invasive mechanical ventilation across a 24-bed medical-surgical ICU\n- Titrate vasoactive and sedative infusions per protocol and document response within 15 minutes\n- Monitor hemodynamics, arterial lines, central venous catheters, and chest drains\n- Participate in interdisciplinary rounds with intensivists, pharmacists, and respiratory therapists\n- Communicate with families during goals-of-care discussions and end-of-life transitions\n- Serve as preceptor for 14 newly hired graduate nurses\n\nStaff Nurse, Medical-Surgical\nCedar Valley Community Hospital, Cedar Valley, OH\n06/2018 - 02/2020\n- Cared for four to five patients per shift on a 32-bed surgical unit\n- Administered IV medications and managed post-operative pain protocols\n- Completed rapid response training and participated in code response\n\nSKILLS\nMechanical ventilation, vasoactive infusion management, hemodynamic monitoring, CRRT basics, sepsis bundles, Epic EHR, family communication, patient and family education\n\nEDUCATION\nBSN, Brandon Ridge University, 2018\n\nCERTIFICATIONS\nCCRN (valid through 2028), ACLS, BLS, PALS"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 92,
+     "total": 25
+    },
+    "text": "MARCUS OYELARAN, Critical Care RN\nmo.oyelaran@inboxmail.example | (555) 0177-3390 | Pinecrest, WI\n\nPROFILE\nCritical care nurse with five years in a 28-bed MICU. Hands-on with norepinephrine and vasopressin drips, sedation holds, and vent weaning, plus central line and arterial line care. Keep families updated and work closely with the rapid response and intensivist teams. Current ACLS.\n\nWORK HISTORY\n\nCritical Care Staff Nurse (MICU)\nLowell Crest Medical Center, Pinecrest, WI\nJanuary 2021 to present\n- Run Hamilton-G5 and Dräger Evita ventilators through spontaneous breathing trials, PEEP adjustments, and weaning protocols\n- Manage norepinephrine, vasopressin, and propofol drips using Baxter Sigma pumps\n- Chart in Epic PowerChart, including CAM-ICU, Braden, and RASS scoring flowsheets\n- Precept new hires through the unit's 12-week orientation\n- Assist nephrology with bedside CRRT initiation and monitoring\n\nTelemetry Nurse\nLowell Crest Medical Center, Pinecrest, WI\nMar 2019 - Dec 2020\n- Monitored telemetry on a 22-bed cardiac step-down unit\n- Escalated arrhythmias and perfusion changes to charge nurse and provider\n\nTECHNICAL SKILLS\nPhilips IntelliVue monitoring, Epic PowerChart, Hamilton-G5, Dräger Evita, PICC and arterial line care, NIV and BiPAP, CAM-ICU delirium screening, code team leadership\n\nEDUCATION\nAssociate Degree in Nursing, Hollow Creek Technical College, 2018\n\nLICENSE AND CERTIFICATIONS\nRegistered Nurse, Wisconsin (active)\nACLS (renewed 2026), PALS, CCRN"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 78,
+     "total": 18
+    },
+    "text": "Priya Raman, RN\nAshford Valley, NY | priya.raman@webpost.example | 555.0166\n\nSummary\nRegistered nurse with four years in cardiac surgical intensive care. Experienced managing ventilated post-operative patients, titrating cardiac drips, and handling chest tube and pacing wire care. Strong teamwork with surgeons and perfusion staff. Calm under pressure and committed to family education.\n\nExperience\n\nRegistered Nurse, Cardiac Surgical ICU\nStonebridge Cardiac Institute, Ashford Valley, NY\nFeb 2022 – Present\n• Care for post-operative cardiac surgery patients on ventilators and continuous infusions, including dopamine, milrinone, and nitroglycerin\n• Weaned patients from mechanical ventilation following extubation protocols\n• Manage arterial lines, central venous access, and temporary pacemaker leads\n• Monitor hemodynamic parameters and report changes to cardiothoracic surgery team\n• Teach discharge and wound care to patients and families\n\nStaff Nurse, Medical-Surgical Unit\nRiverbend Regional Hospital, Ashford Valley, NY\nAug 2020 – Jan 2022\n• Provided care for 5 patients per shift on a 30-bed unit\n• Administered IV medications and tracked intake and output\n• Participated in fall prevention and pressure injury committee\n\nSkills\nCardiac drip management, ventilator weaning, hemodynamic monitoring, arterial line care, Epic, Philips monitoring, patient education, documentation\n\nEducation\nBachelor of Science in Nursing, Hollis Point College, 2020\n\nLicenses and Certifications\nNew York RN license (active)\nBasic Life Support (BLS), renewed August 2026\nPediatric Advanced Life Support (PALS), 2025"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 35,
+     "total": 13
+    },
+    "text": "GABRIEL LINDQVIST, RN\nKestrel Ridge, CO  |  glindqvist@mailpost.example  |  (555) 019-4482\n\nPROFESSIONAL SUMMARY\nEmergency Department registered nurse with seven years of experience in a Level II trauma center. Skilled in rapid triage, trauma resuscitation, and stabilizing critically ill patients before transfer. Comfortable managing short-term airway support and IV medication administration under physician direction.\n\nCAREER HISTORY\n\nEmergency Department RN\nKestrel Ridge Medical Center, Kestrel Ridge, CO\n2019 – Present\n- Triage 40 to 60 patients per shift using the Emergency Severity Index\n- Assist with rapid sequence intubation and post-intubation care in the trauma bay\n- Administer IV push medications, blood products, and pain management per physician orders\n- Monitor patients on cardiac monitors while awaiting admission to inpatient units\n- Coordinate transfers to ICU and telemetry with bed management staff\n\nStaff Nurse, Observation Unit\nKestrel Ridge Medical Center\n2017 – 2019\n- Cared for up to six patients on a 12-bed observation unit\n- Completed discharge teaching and medication reconciliation\n\nSKILLS\nTrauma resuscitation, rapid triage, ESI, IV access, cardiac monitoring, sepsis screening, Epic, patient education, teamwork\n\nEDUCATION\nBachelor of Science in Nursing, Westmoor State University, 2017\n\nCERTIFICATIONS\nColorado RN License (active)\nACLS, PALS, TNCC, BLS"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 35,
+     "total": 9
+    },
+    "text": "Samantha Greer, RN\nsamantha.greer@mailbox.example | 555-0198 | Maple Hollow, MN\n\nSummary\nNewly licensed RN working in an adult intensive care unit since November 2025. Supports nurses caring for patients on ventilators and vasoactive infusions. Eager to build skills in hemodynamic monitoring and family communication. Completed BSN in 2025 and holds current ACLS certification.\n\nExperience\n\nRegistered Nurse, Medical ICU\nMaple Hollow Health, Maple Hollow, MN\nNovember 2025 – Present\n- Assist primary nurses with ventilator checks and suction as needed\n- Help monitor vital signs, infusion pumps, and central line dressings\n- Document assessments in Cerner and complete hourly rounds\n- Participate in daily interdisciplinary rounds and take notes on plan of care\n- Completed unit orientation including ICU equipment and code response training\n\nClinical Nursing Student, Medical-Surgical Rotation\nMaple Hollow Health, Maple Hollow, MN\nAugust 2025 – October 2025\n- Cared for two to three patients per shift under direct supervision\n- Gave oral and IV medications with preceptor review\n\nSkills\nVentilator monitoring, infusion pump operation, vital sign assessment, Cerner charting, basic wound care, IV insertion, patient safety\n\nEducation\nBachelor of Science in Nursing, Lakeshore State University, 2025\n\nLicenses and Certifications\nMinnesota RN License (active)\nACLS (2026), BLS (2026)"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "TYLER NGUYEN\ntyler.nguyen@freemail.example | 555-0121 | Lakeside, FL\n\nOBJECTIVE\nCompassionate BSN candidate seeking a position in adult intensive care. Strong background in adult intensive care, mechanical ventilation, vasoactive infusions, hemodynamic monitoring, titration, CRRT, ECMO support, sedation management, family communication, interdisciplinary teamwork, sepsis care, and critical care documentation. Committed to patient-centered care in high-acuity settings.\n\nEXPERIENCE\n\nSummer Volunteer, Adult ICU Support\nBrightwater Community Hospital, Lakeside, FL\nJune 2025 – August 2025\n- Delivered supplies and assisted with patient transport in the intensive care unit\n- Observed bedside care, ventilator checks, and vasoactive drip titration\n- Assisted families in the waiting area with information and comfort\n\nBarista\nBean & Leaf Coffee Co., Lakeside, FL\nMarch 2023 – May 2025 (part-time)\n- Prepared beverages and handled cash and customer requests\n\nSKILLS\nMechanical ventilation, vasoactive infusion titration, hemodynamic monitoring, CRRT, ECMO, sedation, sepsis bundles, Epic, Philips IntelliVue, Hamilton ventilators, CCRN-eligible, ACLS, BLS, family communication, critical care documentation, interdisciplinary rounds\n\nEDUCATION\nBachelor of Science in Nursing (candidate), Sunhaven College\nExpected May 2027\n\nCERTIFICATIONS\nBLS (2026)\nACLS coursework in progress"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 0,
+     "total": 18
+    },
+    "text": "ANGELA MERCER\nChicago, IL | angela.mercer@mailpost.example | 555-0134\n\nPROFILE\nOperations leader with 14 years building and running distribution networks for national logistics firms. Track record of cutting costs, growing headcount to 900-plus staff, and opening facilities on schedule. Recognized for turning around underperforming sites through disciplined process change and clear accountability.\n\nEXPERIENCE\n\nRegional Director of Operations\nClearwater Freight Solutions, Chicago, IL\nApril 2019 – Present\n- Oversee a $140M annual operating budget across six distribution centers and 900 employees\n- Reduced cost per shipment by 17 percent over 24 months through lane consolidation and labor scheduling\n- Led the opening of three new facilities, each delivered on schedule and within 3 percent of budget\n- Built a leadership pipeline that promoted 22 supervisors into management roles\n\nOperations Manager\nNorthfield Logistics Group, Milwaukee, WI\nJune 2012 – March 2019\n- Managed a 300-person warehouse operation with 99.2 percent order accuracy\n- Introduced lean workflow redesign that improved throughput by 28 percent\n- Negotiated three-year carrier contracts saving $4.1M in freight costs\n\nWarehouse Supervisor\nHarbor Point Distribution, Gary, IN\nMay 2010 – May 2012\n- Supervised shift teams of 40 associates across inbound and outbound operations\n\nSKILLS\nP&L management, Six Sigma Black Belt, lean operations, workforce planning, vendor negotiation, process improvement, executive reporting\n\nEDUCATION\nMaster of Business Administration, Lakefront University, 2014\nBachelor of Science in Supply Chain Management, Midlands State College, 2010\n\nCERTIFICATIONS\nSix Sigma Black Belt (2016)\nCertified Supply Chain Professional (2018)"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 45,
+     "total": 11
+    },
+    "text": "Carol Whitfield, RN\nAshbrook, PA\ncwhitfield@netmail.example | 555 0109 2284\n\nSummary\nDedicated registered nurse with many years of experience in intensive care. Known for compassionate patient care, strong teamwork, and clear communication with physicians and families. Committed to providing high quality care and keeping patients safe.\n\nWork Experience\n\nICU Registered Nurse\nAshbrook Community Hospital, Ashbrook, PA\n2017 to present\n- Provided compassionate care to critically ill patients\n- Worked closely with physicians and other team members\n- Responsible for medication administration and monitoring of patients\n- Helped families through difficult times\n- Documented patient information in the electronic record\n- Participated in unit meetings and training sessions\n- Assisted with orientation of new staff members\n\nStaff Nurse, Medical Unit\nAshbrook Community Hospital, Ashbrook, PA\n2012 to 2017\n- Cared for assigned patients on the medical floor\n- Responsible for daily patient needs and treatment plans\n\nSkills\nPatient care, communication, teamwork, documentation, medication administration, patient safety, time management\n\nEducation\nAssociate Degree in Nursing, Greystone County College, 2012\n\nLicenses and Certifications\nPennsylvania RN License\nBLS"
+   }
+  ]
+ },
+ {
+  "split": "dev",
+  "title": "Senior Accountant",
+  "jd": "Senior Accountant (Hybrid), Hollis & Dane Outfitters, Portland, OR\n\nHollis & Dane is a 40-year-old outdoor gear wholesaler with four legal entities and roughly $310M in annual revenue. We're hiring a Senior Accountant to own much of our financial close and to help the controller team through an audit-heavy year.\n\nWhat you'll do\n- Lead the monthly close for two legal entities, including journal entries, accruals and intercompany eliminations.\n- Perform and review account reconciliations for cash, AR, prepaids, fixed assets and accrued liabilities.\n- Prepare financial statements and supporting schedules under US GAAP, including ASC 842 lease accounting.\n- Coordinate year-end and external audit fieldwork and draft responses to auditor requests.\n- Review and mentor two to three staff accountants.\n- Support process improvements in our NetSuite environment.\n\nWhat we need\n- 5+ years of progressive accounting experience, with at least 2 in a senior or lead role.\n- Active CPA license (or CA equivalent).\n- Hands-on month-end close experience under US GAAP.\n- Proficiency with ERP systems and advanced Excel.\n- Experience supporting external audits.\n\nNice to have\n- Multi-entity consolidation experience.\n- Public accounting or Big Four background.\n- Working knowledge of SOX controls.\n- Power BI or other reporting tools.",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 98,
+     "total": 29
+    },
+    "text": "DANA WHITCOMBE\nPortland, OR | dana.whitcombe@mailbox.example | (503) 555-0142\n\nSUMMARY\nCPA with 7 years of progressive accounting experience, including 3 years as a Senior Accountant leading the monthly close for multi-entity organizations under US GAAP. Hands-on experience with account reconciliations, ASC 842 lease accounting, intercompany eliminations and external audit support. NetSuite power user with advanced Excel skills.\n\nPROFESSIONAL EXPERIENCE\n\nSenior Accountant\nCascadia Freight Partners, Tacoma, WA\nMarch 2022 – Present\n- Lead the monthly close for two legal entities, including journal entries, accruals and intercompany eliminations, completing close within 6 business days.\n- Perform and review account reconciliations for cash, AR, prepaids, fixed assets and accrued liabilities.\n- Prepare financial statements and supporting schedules under US GAAP, including ASC 842 lease accounting for 41 facility and equipment leases.\n- Coordinate year-end and external audit fieldwork and draft responses to auditor requests.\n- Review and mentor three staff accountants.\n\nStaff Accountant\nCorwin Reyes Associates (client accounting group), Seattle, WA\nJune 2019 – February 2022\n- Prepared monthly close for 12 mid-market clients.\n- Supported audit fieldwork for manufacturing and retail accounts.\n- Built reconciliation templates in NetSuite that reduced review time by 25%.\n\nEDUCATION\nBachelor of Science in Accounting, University of Washington, 2019\nCertified Public Accountant, Washington State Board of Accountancy, 2020\n\nSKILLS\nUS GAAP, Month-end close, Account reconciliations, ASC 842, Intercompany eliminations, External audit support, NetSuite, Advanced Excel, SOX controls"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 92,
+     "total": 25
+    },
+    "text": "TOMAS AKHTAR\nChicago, IL | tomas.akhtar@mailbox.example | 312-555-0188\n\nProfile\nFinancial Accounting Lead and CPA (Illinois) with seven years across manufacturing and distribution. Runs period-end for a four-entity group using NetSuite and BlackLine, owns the lease portfolio under ASC 842 in LeaseQuery, and manages all PBC requests during external and statutory audits. Built the consolidation workbook used by three subsidiaries.\n\nWORK HISTORY\n\nFinancial Accounting Lead\nHalcyon Industrial Supply, Chicago, IL\nJan 2023 - Present\n• Run period-end for four entities, from journal postings through final trial balance and reporting pack, averaging 5 business days.\n• Own BlackLine recs for bank, intercompany, prepaid and fixed-asset ledgers, clearing exceptions weekly.\n• Maintain lease schedules in LeaseQuery and post ASC 842 entries for 36 leases.\n• Serve as primary contact for external auditor PBC requests and statutory filings.\n• Coach three accounting associates on posting standards and review quality.\n\nAccounting Associate II\nFerrand Components Inc., Naperville, IL\nAug 2020 - Dec 2022\n• Posted AP and GL entries for two plants; cut invoice cycle time by 30 percent through NetSuite workflow changes.\n• Prepared subledger tie-outs and variance memos for controller review.\n\nStaff Accountant\nDunmore & Pryce Accounting, Chicago, IL\n2018 to 2020\n• Prepared write-ups and monthly financial statements for small distribution clients.\n\nEDUCATION\nB.S. Accounting, Loyola University Chicago, 2018\n\nCERTIFICATIONS\nCPA, Illinois, issued 2019\n\nCORE TOOLS\nNetSuite, BlackLine, LeaseQuery, Excel (pivot models, Power Query), SAP exposure, US GAAP"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 72,
+     "total": 18
+    },
+    "text": "NADIA FERREIRA\nDenver, CO\nnadia.ferreira@mailbox.example\n(720) 555-0931\n\nSummary\nSenior Accountant with six years of experience in mid-size healthcare services, covering month-end close, balance sheet reconciliations, lease accounting and audit coordination. Two years in a senior role supervising a staff team. CPA exam candidate: FAR and AUD passed, REG and BEC scheduled for 2027.\n\nExperience\n\nSenior Accountant\nSummit Ridge Health Services, Denver, CO\nFeb 2023 to Present\n- Manage the month-end close for the parent company and two subsidiaries, typically finishing within 7 business days.\n- Prepare and review balance sheet reconciliations for cash, AR, accrued payroll and fixed assets.\n- Maintain ASC 842 lease schedules for 22 clinic and office leases and post quarterly adjustments.\n- Lead PBC responses and fieldwork support for the annual external audit.\n- Supervise two staff accountants, including review of their work and training on process changes.\n\nAccountant\nFront Range Dental Group, Lakewood, CO\nApr 2020 - Jan 2023\n- Handled accounts payable approvals, bank reconciliations and monthly journal entries for 14 practice locations.\n- Assisted with the annual budget and variance commentary for regional managers.\n\nStaff Accountant\nMountain Pine Logistics, Boulder, CO\nJun 2019 - Mar 2020\n- Processed accounts receivable and cash applications; reconciled customer statements.\n\nEducation\nBachelor of Science in Accounting, Colorado State University, 2019\n\nSkills\nMonth-end close, account reconciliations, US GAAP, ASC 842, audit support, Sage Intacct, QuickBooks, advanced Excel, team supervision\n\nLicenses and Exams\nCPA exam: FAR passed (2024), AUD passed (2025), REG scheduled, BEC scheduled"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 25,
+     "total": 14
+    },
+    "text": "DEREK HALVORSEN\nMinneapolis, MN | (612) 555-0274 | derek.halvorsen@mailbox.example\n\nPROFILE\nAccounts Payable Supervisor with three years of experience running vendor payments, invoice processing and cash disbursement reconciliations for a national distributor. Strong Excel skills and a background in process improvement. Looking to move into a broader accounting role.\n\nEMPLOYMENT HISTORY\n\nAccounts Payable Supervisor\nNorthstar Building Products, Minneapolis, MN\n05/2023 – Present\n• Supervise a team of two AP clerks processing about 9,000 invoices per year.\n• Run the weekly payment cycle and reconcile the AP subledger to the general ledger each month.\n• Review vendor master changes and resolve duplicate payment issues before release.\n• Prepare aging reports and accrual listings for the controller's monthly review.\n• Assist with year-end cutoff testing for AP.\n\nAccounts Payable Specialist\nNorthstar Building Products, Minneapolis, MN\n08/2021 – 04/2023\n• Coded and matched supplier invoices against purchase orders and receiving documents in SAP.\n• Cleared vendor statement discrepancies and reduced past-due items by 18%.\n\nAccounts Receivable Clerk\nLakeshore Print & Supply, Duluth, MN\n01/2020 – 07/2021\n• Posted customer payments and handled collections calls for accounts over 60 days.\n\nEDUCATION\nAssociate of Applied Science, Accounting, Hennepin Technical College, 2019\n\nSKILLS\nAccounts payable, vendor management, bank and AP reconciliations, SAP, Excel (lookups, pivot tables, reporting), Microsoft Access, process improvement, team leadership, invoice matching"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 15,
+     "total": 10
+    },
+    "text": "LENA BRASK\nColumbus, OH\nlena.brask@mailbox.example | 614-555-0163\n\nSUMMARY\nRecent accounting graduate with one year of experience as a Staff Accountant in a manufacturing company. Interested in growing into a senior role, with a focus on reconciliations, journal entry preparation and supporting month-end. Currently studying for the CPA exam.\n\nEXPERIENCE\n\nStaff Accountant\nBrightline Packaging Co., Columbus, OH\nOctober 2025 - Present\n- Prepare bank reconciliations for two operating accounts each month and follow up on open items with treasury.\n- Code and enter vendor invoices in the accounts payable module of Sage 300.\n- Post recurring journal entries for prepaid insurance and rent amortization.\n- Assist the senior team with month-end close checklists and file tracking.\n- Pull sales and inventory reports for the monthly flash package.\n\nAccounting Intern\nRidgeway Family Dental, Columbus, OH\nMay 2025 - August 2025\n- Entered patient billing payments and tracked insurance receivables.\n- Prepared simple monthly reconciliations for the office's checking account.\n\nSales Associate\nHarvest Home Furnishings, Dublin, OH\nJune 2022 - April 2025\n- Handled point-of-sale transactions and end-of-day cash counts.\n\nEDUCATION\nBachelor of Business Administration, Accounting, The Ohio State University, 2025\n\nSKILLS\nBank reconciliations, accounts payable, journal entries, Sage 300, Microsoft Excel (VLOOKUP, basic pivot tables), QuickBooks, Google Sheets, attention to detail\n\nCERTIFICATIONS\nCPA candidate (FAR scheduled for 2027)"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 7
+    },
+    "text": "KAI DONNELLY\nAustin, TX | kai.donnelly@mailbox.example | (512) 555-0446\n\nSUMMARY\nAccounting graduate pursuing a Senior Accountant role with US GAAP, month-end close, account reconciliations, ASC 842, intercompany eliminations, multi-entity consolidation, audit support, SOX controls, NetSuite, advanced Excel and ERP systems. CPA track. Eager to lead the close, own reconciliations, mentor staff and support external audits.\n\nEXPERIENCE\n\nAccounting Intern\nPruitt Tax & Bookkeeping, Austin, TX\nSummer 2025 (June - August)\n- Assisted with bookkeeping and reconciliations for small business clients.\n- Supported month-end journal entries and financial statement preparation.\n\nCashier\nGreenleaf Market, Austin, TX\nMarch 2023 - May 2026\n- Operated register and balanced cash drawer at end of shift.\n- Assisted customers and restocked shelves.\n\nEDUCATION\nBachelor of Science, Accounting, University of Texas at Austin, May 2026\n\nSKILLS\nUS GAAP, month-end close, account reconciliations, ASC 842, intercompany eliminations, multi-entity consolidation, audit support, SOX controls, NetSuite, SAP, Oracle ERP, advanced Excel, Power BI, mentoring, senior-level financial reporting, CPA\n\nCOURSEWORK\nIntermediate Accounting, Auditing, Cost Accounting, Accounting Information Systems"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 5,
+     "total": 17
+    },
+    "text": "GREGORY ASHBY\nCharlotte, NC | gregory.ashby@mailbox.example | (704) 555-0389\n\nPROFILE\nOperations executive with 15 years leading multi-unit hospitality businesses. Delivered consistent revenue growth, reduced operating costs and built high-performing teams across restaurants, banquet and event operations. Known for turning struggling locations into profitable ones.\n\nCAREER HISTORY\n\nDirector of Operations\nBrightwater Hospitality Group, Charlotte, NC\n2019 – Present\n- Oversee 11 restaurants with combined annual revenue of $96M and a team of 640 employees.\n- Reduced food and beverage cost from 34% to 29.5% of sales through menu engineering and supplier renegotiation.\n- Opened four new locations on schedule and under budget, each reaching breakeven within nine months.\n- Developed a management training program that cut manager turnover by 40%.\n\nRegional General Manager\nBrightwater Hospitality Group, Raleigh, NC\n2014 – 2019\n- Led a region of five restaurants and grew same-store sales by 22% over four years.\n- Turned around the lowest-performing unit, moving it from a loss to a 12% margin in one year.\n\nGeneral Manager\nPiedmont Grill & Bar, Greensboro, NC\n2011 – 2014\n- Managed a 180-seat restaurant with payroll and labor scheduling targets consistently met.\n\nEDUCATION\nBachelor of Arts, Business Administration, Appalachian State University, 2010\n\nSKILLS\nP&L management, budget ownership, vendor negotiation, labor forecasting, team leadership, hiring and development, Toast POS, Oracle Hospitality Reporting, Microsoft Excel, lease negotiation, regional expansion\n\nAWARDS\nRegional Leader of the Year, Brightwater Hospitality Group, 2021"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 45,
+     "total": 11
+    },
+    "text": "OWEN CASTELLANO\nRichmond, VA\nowen.castellano@mailbox.example\n804-555-0517\n\nAbout Me\nI am a dedicated Senior Accountant with a long record of reliable work and good teamwork. I take pride in being thorough and getting things done on time. I enjoy working with people across the business and I am always willing to help.\n\nWork Experience\n\nSenior Accountant\nRidgeline Medical Supply, Richmond, VA\n2017 to Present\n- Handled month-end activities for the accounting department.\n- Worked on account reconciliations and made sure balances were correct.\n- Helped with ASC 842 and other lease-related items as needed.\n- Responsible for financial reporting to management.\n- Assisted with the audit when the external auditors came in.\n- Communicated with other departments about accounting questions.\n- Supported the team and took on extra tasks when needed.\n\nAccountant\nCommonwealth Property Services, Richmond, VA\n2014 to 2017\n- Did general ledger work and monthly reporting.\n- Worked on accounts payable and other accounting duties.\n\nBookkeeping Assistant\nHarbor Street Dental, Norfolk, VA\n2012 to 2014\n- Helped with billing and filing.\n\nEducation\nBachelor of Science in Accounting, Old Dominion University, 2012\n\nSkills\nAccounting, reconciliations, month-end, financial reporting, Excel, QuickBooks, Microsoft Office, communication, teamwork, time management, attention to detail"
+   }
+  ]
+ },
+ {
+  "split": "holdout",
+  "title": "Regional Sales Manager",
+  "jd": "Regional Sales Manager, Industrial Packaging (Great Lakes Region)\n\nHalvorsen Packaging Group is looking for a Regional Sales Manager to lead our commercial team across Illinois, Indiana, Michigan and Ontario. You will own revenue targets for a portfolio of corrugated and flexible packaging accounts, coach a team of account executives, and work closely with operations to win and keep manufacturing clients.\n\nWhat you'll be doing\n- Build and deliver the regional annual sales plan and quarterly forecast\n- Recruit, coach and develop account executives; run weekly pipeline reviews\n- Open new accounts in food, beverage and consumer goods manufacturing\n- Negotiate multi-year supply agreements and pricing with procurement teams\n- Keep CRM data accurate and use it to manage forecast accuracy\n\nWhat we're looking for\n- 6+ years of B2B sales experience, including at least 3 years leading a sales team\n- Track record of meeting or exceeding annual quota\n- Experience selling into manufacturing or industrial supply chains\n- Working knowledge of CRM systems (Salesforce preferred)\n- Willingness to travel up to 50%\n\nNice to have\n- Experience with packaging, converting or corrugated products\n- Bilingual English/French\n- Familiarity with ERP-based order management",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 30
+    },
+    "text": "Claire Dunmore\nChicago, IL | claire.dunmore@mail.com | (312) 555-0147\n\nPROFESSIONAL SUMMARY\nRegional Sales Manager with 9 years of B2B sales experience in industrial packaging and manufacturing supply. Led teams of 5 to 8 account executives across the Midwest. Consistently exceeded annual quota, built multi-year supply agreements with food and beverage manufacturers, and used CRM data to manage forecast accuracy.\n\nPROFESSIONAL EXPERIENCE\n\nRegional Sales Manager, Keystone Corrugated Solutions\nChicago, IL | March 2021 – Present\n- Develop and deliver the regional annual sales plan for Illinois, Indiana and Michigan, with quarterly forecasts\n- Lead six account executives; run weekly pipeline reviews and coach reps on negotiation\n- Exceeded annual revenue quota three years running, reaching 112% in 2025\n- Opened 34 new accounts in food, beverage and consumer goods manufacturing\n- Negotiated three-year supply agreements with procurement teams at national manufacturers\n- Maintain accurate Salesforce data; forecast accuracy held within 4% of actuals\n\nSenior Account Executive, Lakeshore Packaging Co.\nMilwaukee, WI | June 2016 – February 2021\n- Managed a portfolio of 45 manufacturing accounts totaling $6.2M in annual revenue\n- Partnered with operations to resolve delivery and specification issues\n- Achieved quota attainment of 108% or higher in four of five years\n\nAccount Executive, Brightline Industrial Supply\nIndianapolis, IN | August 2014 – May 2016\n- Prospected and closed new industrial customers across central Indiana\n- Built a referral network that generated 20% of new business\n\nCORE SKILLS\nB2B sales strategy, regional P&L, sales forecasting, team leadership and coaching, contract negotiation, CRM (Salesforce), manufacturing and packaging supply chains, bilingual English/French\n\nEDUCATION\nB.S. Business Administration, Northern Lakes State University, 2014"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 82,
+     "total": 23
+    },
+    "text": "MARCUS HALLORAN\nDenver, CO\nm.halloran@proton-mail.example | 720-555-0198\n\nSummary\nArea Sales Director with a decade of business-to-business revenue leadership in corrugated and specialty packaging. Oversee a multi-state territory covering four states, with direct reports across three sales units. Known for hitting top-line targets, landing enterprise supply contracts with consumer goods producers, and keeping HubSpot and SAP forecasts aligned with reality.\n\nExperience\n\nArea Sales Director – Mountain & Plains Territory\nCrestline Box & Carton Inc., Denver, CO\n09/2019 – Now\n- Own a $48M book of business across Colorado, Utah, Nebraska and Wyoming\n- Supervise seven field representatives and two inside-sales coordinators\n- Surpassed annual revenue target every year since 2021, peaking at 118%\n- Secured five-year packaging agreements with two regional food processors\n- Standardize opportunity stages in HubSpot; Power BI dashboards reduced forecast variance to under 5%\n- Coordinate with plant managers on SAP order sequencing and material lead times\n\nKey Account Manager\nCrestline Box & Carton Inc., Denver, CO\n05/2015 – 08/2019\n- Managed 30 industrial accounts, growing wallet share by 22% year over year\n- Pioneered a sample-to-specification process that shortened approval cycles by three weeks\n\nSales Representative\nPinecrest Converting Group, Omaha, NE\n01/2013 – 04/2015\n- Prospected manufacturers in the Midwest; closed 60+ new logos in first 18 months\n\nTechnical Skills\nHubSpot, Salesforce (legacy), SAP SD, Power BI, Excel (advanced), Pipedrive\n\nCompetencies\nTerritory planning, margin management, enterprise contract negotiation, performance coaching, corrugated and flexible packaging specification, bilingual Spanish/English\n\nEducation\nB.A. Economics, Western Ridge University, 2012"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 72,
+     "total": 17
+    },
+    "text": "Ben Sarkisian\nColumbus, OH\nben.sarkisian@mailbox.example | (614) 555-0136\n\nPROFILE\nSenior Account Executive with 8 years of business sales in industrial and manufacturing markets. Consistent quota achiever who brings deep experience with plant-level buyers, long-cycle purchasing and multi-year supply contracts. Seeking a regional leadership role.\n\nWORK HISTORY\n\n2019 – 2026\nSenior Account Executive, Ridgeway Industrial Packaging, Columbus, OH\n- Manage a named portfolio of 52 manufacturing accounts generating $7.4M annual revenue\n- Achieved 115% of quota in 2024 and 109% in 2025\n- Closed three-year supply agreements with two automotive parts manufacturers\n- Mentor two newer reps informally on discovery calls and pricing objections (no formal reporting line)\n- Run monthly forecast submissions to regional leadership in Salesforce\n\n2016 – 2019\nAccount Executive, Summit Corrugate & Supply, Cincinnati, OH\n- Grew territory revenue by 31% over three years through cross-selling flexible packaging\n- Ranked in top three of 14 reps in company awards for two consecutive years\n\n2014 – 2016\nSales Development Representative, Bluebird Freight Services, Dayton, OH\n- Booked 40+ qualified meetings per quarter for field sales\n\nSKILLS\nConsultative selling, contract negotiation, Salesforce, value-based pricing, forecasting, manufacturing and packaging specifications, travel (up to 40%)\n\nEDUCATION\nBachelor of Science in Marketing, Hollis Valley University, 2014"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 28,
+     "total": 15
+    },
+    "text": "JORDAN KIM-ALVAREZ\nAustin, TX\njordan.kimalvarez@mail.example\nPhone: 512 555 0173\n\nSUMMARY\nInside Sales Lead with four years of software sales experience and a strong record of converting mid-market leads. Skilled at managing renewals, coordinating cross-functional deals and building revenue reports. Eager to move into field sales leadership in a physical product business.\n\nEXPERIENCE\n\nInside Sales Lead, Lumenly Software Inc. (Austin, TX)\nMarch 2023 – Present\nOversee two inside sales representatives and a renewals specialist\nManage a book of roughly 140 mid-market accounts; net revenue retention at 106%\nLead weekly forecast calls and build Salesforce dashboards for leadership\nPartner with customer success on onboarding to reduce early churn by 9%\n\nInside Sales Representative, Lumenly Software Inc.\nJan 2022 – Feb 2023\nQualified inbound leads and booked demos for account executives\nConsistently ranked in top quartile for meetings booked\n\nCustomer Success Associate, Harbor Logistics Tech\nSept 2021 – Dec 2021\nHandled onboarding calls and renewal conversations for warehouse software clients\n\nSKILLS\nSalesforce, Outreach, Gong, HubSpot, Excel, pricing negotiation, forecasting, cross-functional coordination, renewal management\n\nEDUCATION\nB.A. Communication Studies, Lakemont College, 2021"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 25,
+     "total": 9
+    },
+    "text": "Owen Fairbanks\nLouisville, KY\nowen.fairbanks@mail.example\n(502) 555-0119\n\nSummary\nMotivated sales associate with a background in packaging and commercial printing. Eager to build a career in industrial and manufacturing sales. Strong organization skills, good with spreadsheets and customer follow-up.\n\nExperience\n\nSales Associate\nMeridian Boxworks, Louisville, KY\nJanuary 2026 – Present\n- Support two account executives with quotes, product samples and proposal drafts\n- Update customer records in Salesforce after calls and site visits\n- Track order status for about 25 small accounts and follow up on delivery questions\n- Assist with preparing monthly sales reports for the regional office\n\nSales Intern (Summer)\nStratford Pallet & Box Co., Lexington, KY\nJune 2024 – August 2024\n- Helped the sales team prepare presentation materials for prospective clients\n- Shadowed field sales visits at two manufacturing plants\n\nFront Desk Assistant (Part-time)\nBluegrass Dental Partners, Lexington, KY\nSeptember 2023 – May 2024\n- Scheduled appointments and answered client calls\n\nSkills\nSalesforce (basic), Microsoft Excel, PowerPoint, customer service, quoting, order tracking, written communication, time management\n\nEducation\nAssociate of Applied Science, Business Administration, Central Bluegrass Community College, 2024\n\nCertifications\nPackaging Fundamentals Workshop, 2025"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "LENA BRANDT\nPhoenix, AZ | lena.brandt@mail.example | 602-555-0164\n\nPROFESSIONAL SUMMARY\nResults-driven Regional Sales Manager with strong B2B sales leadership, territory management and P&L ownership. Expert in team leadership, sales forecasting, quota attainment, CRM management, manufacturing sales, packaging supply chains, contract negotiation, pipeline development and key account management. Proven ability to coach account executives and drive revenue growth in industrial markets.\n\nCORE COMPETENCIES\nRegional sales management, B2B sales, P&L management, forecasting, pipeline management, quota attainment, team leadership, Salesforce CRM, manufacturing sales, packaging and corrugated supply, supply agreements, negotiation, account management, business development\n\nEXPERIENCE\n\nSummer Sales Intern\nFenwick Office Products, Phoenix, AZ\nJune 2025 – August 2025 (10 weeks)\n- Assisted account team with sales calls and CRM entries for small office clients\n- Helped prepare weekly sales reports used in team meetings\n\nCashier and Stock Associate (part-time)\nHarbor Grocers, Scottsdale, AZ\nMarch 2023 – May 2025\n- Processed customer transactions and handled returns\n- Restocked shelves and maintained inventory counts\n\nEDUCATION\nBachelor of Arts, Communications, Desert Ridge University, 2025\n\nRELEVANT TRAINING\nOnline course: Introduction to Sales Operations (2025)\n\nREFERENCES\nAvailable upon request"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 15,
+     "total": 19
+    },
+    "text": "Monica Delacroix-Hill\nSavannah, GA\nmonica.dh@mail.example\n(912) 555-0182\n\nSUMMARY\nSenior operations executive with 17 years leading hospitality and resort businesses. Oversee revenue, property operations and workforce for a group of 11 hotels and conference properties. Track record of growing profitability, improving guest satisfaction and developing managers into general managers.\n\nEXPERIENCE\n\nVice President of Operations\nNorthfield Hospitality Group, Charleston, SC\nFebruary 2019 – Present\n- Lead operations across 11 properties with $142M annual revenue and 1,200 employees\n- Improved group EBITDA margin from 14% to 22% over four years through labor scheduling and procurement changes\n- Built a leadership pipeline that placed 9 former assistant managers into general manager roles\n- Reduced guest complaint rate by 38% through a service recovery program\n- Negotiated a $9M renovation financing package with three regional banks\n\nGeneral Manager, Coastal Harbor Resort\nHilton Head Island, SC\nJune 2013 – January 2019\n- Ran a 310-room resort with a $38M budget; achieved 96% guest satisfaction scores\n- Led a restructuring that cut annual food and beverage waste costs by $420K\n\nAssistant General Manager, Palmetto Inns\nMyrtle Beach, SC\nMay 2009 – May 2013\n- Supervised front office, housekeeping and events teams totaling 180 staff\n\nSKILLS\nP&L management, labor cost control, vendor negotiation, capital project oversight, leadership development, Opera PMS, Micros POS, Lean operations\n\nEDUCATION\nMBA, Operations Management, Carolina Coastal University, 2009\nB.S. Hospitality Administration, Piedmont State College, 2006"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 35,
+     "total": 12
+    },
+    "text": "Trent Maddox\nTulsa, OK\ntrent.maddox@mail.example\n918-555-0145\n\nProfile\nRegional Sales Manager with many years of experience leading sales efforts for office and industrial supply customers. Skilled at building relationships, managing the team and driving results in the region. Committed to helping customers and growing the business.\n\nWork History\n\nRegional Sales Manager\nTristar Office & Industrial Supply, Tulsa, OK\n2019 – Present\n- Manage the regional sales team and oversee sales activities in the territory\n- Drive growth in the region and work to hit company goals\n- Work with key accounts to make sure customers are happy\n- Handle customer issues and coordinate with the warehouse team\n- Prepare reports and update the sales system regularly\n- Participate in planning meetings with leadership\n\nAccount Manager\nTristar Office & Industrial Supply, Tulsa, OK\n2014 – 2019\n- Responsible for a group of customers and their accounts\n- Helped develop new business opportunities\n\nSales Representative\nKeystone Supply Partners, Wichita, KS\n2011 – 2014\n- Sold products to commercial customers in the area\n\nSkills\nSales management, relationship building, customer service, negotiation, reporting, problem solving, teamwork, communication\n\nEducation\nAssociate Degree, General Studies, Eastern Plains Technical College, 2011"
+   }
+  ]
+ },
+ {
+  "split": "holdout",
+  "title": "Data Analyst",
+  "jd": "Data Analyst, Customer Insights (Hybrid, Leeds)\n\nBrightwater Retail Group is hiring a Data Analyst for our Customer Insights team. You will turn sales, loyalty and web data into answers that shape pricing, promotions and store planning across 140 locations.\n\nDay to day\n- Build and maintain reporting datasets from our sales and loyalty databases\n- Design dashboards for category managers and the commercial leadership team\n- Analyse promotion performance and customer retention, and present findings clearly\n- Work with engineering to define data quality checks and document core metrics\n\nNon-negotiables\n- At least 3 years in a data analyst or similar analytical role\n- Strong SQL for joining and aggregating large tables\n- Hands-on experience with a BI tool such as Tableau or Power BI\n- Advanced Excel and the ability to explain technical results to non-technical colleagues\n\nBonus points\n- Python (pandas) for exploratory analysis\n- Experience with dbt or another transformation framework\n- Familiarity with A/B testing and experiment design\n- Background in retail, e-commerce or subscription businesses",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 28
+    },
+    "text": "Marcus Vellani\nLeeds, UK | marcus.vellani@mailbox.example | +44 113 496 2287\n\nSUMMARY\nData Analyst with 5 years of experience turning sales, loyalty and web data into insight for commercial teams in retail and e-commerce. Strong SQL, advanced Excel and Tableau dashboards. Known for explaining technical findings clearly to non-technical stakeholders.\n\nEXPERIENCE\nData Analyst, Fernhill Outdoor Co. - Leeds\nMarch 2021 - Present\n- Build and maintain reporting datasets from sales and loyalty databases using SQL, joining tables of over 80 million rows\n- Design Tableau dashboards for category managers and the commercial leadership team, replacing 14 manual Excel reports\n- Analyse promotion performance and customer retention, presenting findings that informed a £2.1m change to the autumn pricing plan\n- Define data quality checks with the engineering team and document core metrics in the team wiki\n- Run A/B test analysis for website checkout changes, increasing conversion by 3.2%\n\nJunior Analyst, Kestrel Retail Group - Manchester\n09/2019 - 02/2021\n- Produced weekly store performance packs in Excel for 38 locations\n- Supported customer segmentation projects and built basic Power BI reports\n- Assisted with monthly forecasting and variance analysis\n\nSKILLS\nSQL (PostgreSQL, BigQuery), Advanced Excel, Tableau, Power BI, Python (pandas), A/B testing, stakeholder communication\n\nEDUCATION\nBSc Mathematics, University of Sheffield, 2019"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 88,
+     "total": 25
+    },
+    "text": "HELENA BRANDT\nBristol · helena.brandt@inboxmail.example · linkedin.com/in/hbrandt-bi\n\nProfile\nBusiness Intelligence Analyst with six years building governed reporting models for subscription and marketplace businesses. Writes production SQL in Snowflake, models transformations in dbt, and ships self-serve Looker explores so commercial teams can answer their own questions.\n\nWork history\n\nLantern Subscriptions Ltd, Bristol\n2020-03 to 2026-11\nBusiness Intelligence Analyst\n- Own the Snowflake warehouse models feeding retention, churn and pricing reporting for 1.2 million subscribers\n- Migrated legacy Excel-based packs into Looker, cutting monthly close reporting from nine days to two\n- Built dbt tests and documentation covering 140 core models\n- Ran experiment readouts for paywall and onboarding tests using Python (statsmodels), feeding recommendations to the head of growth\n- Coached four commercial managers on self-serve analysis in Looker\n\nQuayside Marketplace, Bristol\nReporting Associate\n2018-06 to 2020-02\n- Maintained weekly seller performance extracts in MySQL and Metabase\n- Automated recurring data pulls with Python scripts, saving roughly 6 hours per week\n\nTechnical toolkit\nSnowflake, dbt, Looker, Metabase, SQL, Python (pandas, statsmodels), Excel, experiment design, data governance\n\nEducation\nMSc Applied Statistics, University of Bath, 2018\nBA Economics, University of Exeter, 2016"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 92,
+     "total": 24
+    },
+    "text": "AISHA RAHMAN\nManchester | aisha.rahman@postbox.example | 07700 900 418\n\nPROFILE\nAnalytics professional with four years' experience in e-commerce and online retail. Experienced in writing complex SQL queries, building statistical models and communicating results to merchandising and marketing teams.\n\nEXPERIENCE\n\nSenior Analyst, Thornbury Home & Garden Ltd (Manchester)\nJan 2023 – Nov 2026\n- Write and optimise SQL queries against a PostgreSQL warehouse holding three years of order and session data\n- Produce monthly sales and margin analysis for the merchandising team, covering 2,500 active product lines\n- Built a customer lifetime value model in Python that informed the 2025 email retention programme\n- Lead weekly reporting meetings with category managers and present findings to the commercial director\n- Automated reporting pipelines that previously required manual export from the ERP system\n\nAnalyst, Pelham & Cole Online (Leeds)\nMar 2021 – Dec 2022\n- Analysed paid search performance and attribution for a portfolio of six retail brands\n- Created weekly Excel reporting packs and forecasts for marketing spend\n- Supported A/B testing of landing pages, analysing results with R\n\nSKILLS\nSQL (PostgreSQL), Python (pandas, scikit-learn), R, Advanced Excel, Google Analytics, Matplotlib, Git, stakeholder presentation\n\nEDUCATION\nMSc Data Science, University of Leeds, 2021\nBSc Statistics, University of Nottingham, 2019"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 35,
+     "total": 12
+    },
+    "text": "GRANT HOLLOWAY\nBirmingham, UK\ngrant.holloway@mailbox.example | 0121 555 0176\n\nSummary\nFinance professional with 2.5 years' experience in FP&A and management reporting. Strong Excel modelling skills and growing SQL knowledge. Interested in moving into a more analytical role focused on customer and sales data.\n\nExperience\n\nFP&A Analyst | Hadleigh Industrial Supplies | Birmingham\nSept 2024 – present\n- Prepare monthly management accounts and variance commentary for four divisional heads\n- Maintain driver-based forecasting models in Excel, including scenario and sensitivity tabs\n- Pull ledger and sales extracts with basic SQL queries to reconcile revenue figures\n- Assisted with migrating budget templates into a new planning system\n\nFinance Assistant | Hadleigh Industrial Supplies | Birmingham\nJun 2023 – Aug 2024\n- Processed accounts payable and reconciled supplier statements\n- Produced weekly cash flow summaries for the finance manager\n\nSkills\nExcel (pivot tables, Power Query, VBA), basic SQL, SAP, QuickBooks, budgeting, forecasting\n\nEducation\nBA Accounting and Finance, Aston University, 2023\nA-levels: Maths, Economics, Business Studies"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 35,
+     "total": 9
+    },
+    "text": "Sanjay Mehta\nBradford | sanjay.mehta@inboxmail.example\nMobile: 07811 020 663\n\nProfile\nRecent graduate in Business Analytics, currently working as a junior data analyst. Keen to build on practical SQL and reporting skills and to take on more responsibility.\n\nExperience\n\nJunior Data Analyst – Greenway Energy Services\nJanuary 2026 – present\n• Update the monthly customer billing spreadsheet and check entries against source files\n• Help the senior analyst run data quality checks on the meter reading table\n• Prepare charts for the weekly operations meeting\n• Assist with cleaning survey responses before they are loaded into the reporting tool\n• Attend team training on SQL and Power BI\n\nIntern – Hollin Logistics (summer placement)\nJune 2025 – August 2025\n• Entered delivery records into the internal tracking system\n• Created simple pivot tables for the depot supervisor\n\nSkills\nMicrosoft Excel, SQL (basic SELECT and JOIN), Power BI (learning), Google Sheets\n\nEducation\nBSc Business Analytics, University of Bradford, 2025\nDean's List 2024"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "Chloe Brennan\nCardiff | chloe.brennan@postbox.example | 07455 611 209\n\nSummary\nData Analyst with a passion for turning data into insights. Skilled in SQL, Python, Tableau, Power BI, Excel, dbt, Looker, A/B testing, Snowflake, data visualisation, dashboards, reporting, stakeholder management, ETL, data quality, forecasting and machine learning. Strong communicator and team player who thrives in fast-paced environments and drives data-led decisions.\n\nExperience\n\nSales Assistant – Corner Bean Café, Cardiff\nOctober 2024 – Present (part-time)\n- Handle transactions and restock the counter\n- Track daily sales figures in a spreadsheet for the shift manager\n\nMarketing Intern – Pennant Print Ltd, Cardiff\nJuly 2025 – August 2025 (8 weeks)\n- Helped compile a customer mailing list\n- Supported the team with basic social media reporting\n\nSkills\nSQL, Python, Tableau, Power BI, Excel, dbt, Looker, Snowflake, A/B testing, data visualisation, dashboards, stakeholder management, ETL, machine learning, forecasting\n\nEducation\nBA Media and Communications, Cardiff Metropolitan University, 2025\nRelevant coursework: Introduction to Data Analytics"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 5,
+     "total": 17
+    },
+    "text": "RUTH ELLERY\nBath, England | ruth.ellery@inboxmail.example | 01225 555 340\n\nPROFILE\nOperations leader with 15 years' experience running multi-site hospitality businesses. Track record of growing revenue, cutting costs and building high-performing teams across hotels, restaurants and conference venues.\n\nCAREER HISTORY\n\nDirector of Operations | Harbourline Hospitality Group | 2019 – 2026\n- Oversee 11 hotels and conference venues with combined annual revenue of £28m\n- Led a cost programme that reduced food and labour waste by 14% within 18 months\n- Manage a leadership team of 22 general managers and department heads\n- Negotiated supplier contracts saving £1.4m per year across the group\n- Introduced a staff development academy, reducing turnover from 41% to 23%\n\nGeneral Manager | Ashcombe Grand Hotel | 2013 – 2019\n- Ran a 180-room hotel with a team of 140 staff and an annual budget of £6.5m\n- Grew RevPAR by 22% over three years through revenue management and refurbishment planning\n- Achieved a guest satisfaction score in the top 5% of the regional chain\n\nOperations Manager | Lindrick Restaurants | 2010 – 2013\n- Oversaw 6 restaurant sites and rolled out a new stock control system across the estate\n\nSKILLS\nP&L management, budgeting, leadership and coaching, supplier negotiation, process improvement, Opera PMS, workforce planning\n\nEDUCATION\nMBA, University of Bath, 2012\nBA Hospitality Management, Oxford Brookes University, 2009"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 35,
+     "total": 12
+    },
+    "text": "Kevin Doyle\nDublin | kdoyle@mailbox.example | +353 85 555 0190\n\nProfessional Summary\nData Analyst with over six years' experience supporting business teams in the insurance sector. Reliable, detail-oriented and committed to delivering accurate information on time.\n\nWork Experience\n\nData Analyst\nWestmere Insurance Group, Dublin\nMarch 2020 to present\n\n- Responsible for producing regular reports for various departments\n- Supported business teams with data requests as they came in\n- Maintained existing dashboards and made updates when requested\n- Worked with IT on data-related issues\n- Helped improve reporting processes and documentation\n- Contributed to team meetings and projects\n\nData Assistant\nLiffey Claims Services, Dublin\nJune 2017 to February 2020\n\n- Entered and checked claims data\n- Assisted with monthly reporting tasks\n- Provided support to the claims team\n\nCore Skills\nMicrosoft Office, data analysis, reporting, communication, teamwork, attention to detail, problem solving\n\nEducation\nBachelor of Commerce, Trinity College Dublin, 2017"
+   }
+  ]
+ },
+ {
+  "split": "holdout",
+  "title": "Warehouse Operations Supervisor",
+  "jd": "Warehouse Operations Supervisor\nCalder Ridge Supply Co. | Lakeshore Distribution Centre | Full-time, rotating shifts\n\nKeep our 240,000 sq ft distribution centre moving. We're looking for a hands-on supervisor to lead a team of 20 to 30 associates across inbound receiving, put-away and outbound shipping.\n\nWhat you'll do\n- Direct daily shift operations, set labour plans and hit throughput and accuracy targets\n- Coach, schedule and develop hourly associates, including performance reviews and attendance tracking\n- Monitor inventory accuracy, lead cycle counts and resolve discrepancies in the WMS\n- Enforce OSHA-compliant safety practices, run audits and lead incident investigations\n- Coordinate with carriers, dock scheduling and customer service on late or expedited orders\n\nMust have\n- 3+ years of supervisory experience in a warehouse or distribution environment\n- Hands-on experience with a warehouse management system (WMS) and RF scanning\n- Track record of meeting productivity and safety KPIs\n- Forklift certification and working knowledge of OSHA warehouse standards\n- Ability to work rotating shifts, including weekends\n\nNice to have\n- Lean or Six Sigma training\n- Experience with Manhattan, Blue Yonder or SAP EWM\n- Bilingual English/Spanish",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 27
+    },
+    "text": "Daniel Okafor-Reyes\nToledo, OH | d.okaforreyes@example.com | (419) 555-0142\n\nSUMMARY\nWarehouse Operations Supervisor with 7 years of experience supervising hourly teams across inbound receiving, put-away and outbound shipping in high-volume distribution centres. Track record of hitting productivity and safety targets while developing associates on rotating shifts.\n\nEXPERIENCE\nWarehouse Operations Supervisor\nBrightwater Distribution Services, Dayton, OH\nJune 2021 – Present\n- Supervise daily shift operations for a team of 26 associates across receiving, put-away and outbound shipping in a 310,000 sq ft distribution centre\n- Set labour plans and monitor throughput and accuracy against KPIs; improved units per labour hour by 14% over 18 months\n- Coach, schedule and develop hourly associates, completing performance reviews and managing attendance\n- Lead cycle counts and resolve inventory discrepancies in the WMS, raising inventory accuracy to 99.4%\n- Conduct OSHA-compliant safety audits and lead incident investigations; zero lost-time injuries in 2025\n\nShift Lead\nBrightwater Distribution Services\nMarch 2018 – May 2021\n- Directed outbound shipping crew of 9 during peak season, coordinating carrier pickups and dock scheduling\n- Trained new associates on RF scanner use and forklift safety procedures\n\nWarehouse Associate\nHarbor Point Fulfilment, Toledo, OH\nJanuary 2017 – February 2018\n- Picked, packed and staged customer orders using RF scanners\n\nSKILLS\nWarehouse operations, shift supervision, WMS (Manhattan), RF scanning, OSHA standards, forklift certified (Class I, IV), labour planning, cycle counting, Lean Six Sigma Yellow Belt, bilingual English/Spanish\n\nEDUCATION\nAssociate of Applied Business, Ridgeview Technical College, 2016"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 92,
+     "total": 26
+    },
+    "text": "Keisha Oduya\nAkron, OH | keisha.oduya@example.com | 330-555-0187\n\nPROFILE\nFloor leader with six years managing hourly workforces in fulfilment and distribution settings. Known for driving UPH gains, keeping ABC counts clean and keeping the floor safe through daily EHS discipline.\n\nWORK HISTORY\n\nDistribution Center Floor Manager, Northfield Logistics Partners\n04/2020 – Current\n- Lead a 24-person hourly crew across dock-to-stock, replenishment and outbound loading in a 280K sq ft facility\n- Own UPH targets for three zones; lifted blended productivity 11% through slotting changes and tighter labour allocation\n- Run daily ABC cycle counts in Manhattan Associates WMS and drive location accuracy to 99.2%\n- Schedule staff, approve time and attendance, and run quarterly one-on-ones and development plans\n- Partner with transportation desk on trailer sequencing, carrier cut-offs and same-day expedites\n\nTeam Lead, Outbound\nNorthfield Logistics Partners\n11/2017 – 03/2020\n- Coordinated pick, pack and load activities for a team of eight using Honeywell Dolphin RF units\n- Maintained forklift and reach truck certification records for the zone\n\nAssociate, Inbound Receiving\nLakemont 3PL Services, Canton, OH\n06/2015 – 10/2017\n- Received and verified inbound freight, scanning ASNs against purchase orders in SAP EWM\n\nCERTIFICATIONS & SKILLS\nCounterbalance and reach truck certified, OSHA 10 and 30, Manhattan WMS, SAP EWM, Blue Yonder WMS (working knowledge), Honeywell and Zebra RF, labour standards, ABC cycle counting, dock scheduling, Lean (Green Belt, 2022), English and Spanish\n\nEDUCATION\nDiploma, Logistics and Supply Chain Operations, Summit Valley Institute, 2015"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 78,
+     "total": 19
+    },
+    "text": "Ryan Kessler\nFort Wayne, IN\nryan.kessler@example.com | 260-555-0166\n\nSummary\nDependable warehouse professional with 8 years in distribution and inventory control. Recently promoted into supervision; comfortable with WMS work, safety compliance and hands-on floor problem-solving.\n\nEmployment\n\nWarehouse Operations Supervisor | Ironleaf Distribution Co., Fort Wayne, IN | 2024-02 to present\n- Supervise a second-shift crew of 14 associates in a 190,000 sq ft distribution centre\n- Manage daily pick-and-pack targets and report shift performance to the site operations manager\n- Run weekly cycle counts in the WMS and reduce variance on the second shift by 6 percent\n- Coordinate with inbound receiving on trailer unloading priorities and put-away backlogs\n- Assist with OSHA safety walks and document corrective actions\n\nSenior Inventory Lead | Ironleaf Distribution Co. | 2019-03 to 2024-01\n- Owned inventory accuracy for reserve racking and mezzanine locations\n- Trained incoming associates on RF scanning and WMS transactions\n- Served as backup shift lead during absences and peak weeks\n\nWarehouse Associate | Pinecrest Foods Warehouse, Indianapolis, IN | 2018-01 to 2019-02\n- Loaded and unloaded trucks, operated pallet jacks and stand-up forklift under supervision\n\nSkills\nWMS transactions (Blue Yonder), RF scanning, cycle counting, pick and pack planning, OSHA 10, forklift operation (sit-down counterbalance), scheduling, Microsoft Excel, team communication\n\nEducation\nHigh School Diploma, Northcrest High School, 2017\nWarehouse Management Certificate (in progress), Harrow Community College"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 52,
+     "total": 14
+    },
+    "text": "Amara Quist\nColumbus, OH | amara.quist@example.com | (614) 555-0129\n\nPROFILE\nLogistics professional with a background in inventory control and transportation planning for consumer goods distributors. Strong analytical skills and a working knowledge of warehouse systems and safety standards.\n\nPROFESSIONAL EXPERIENCE\n\nInventory Control Analyst — Greyfield Foods Inc., Columbus, OH\nSep 2022 – Nov 2026\n• Reconcile physical counts against WMS records for three regional warehouses and investigate variances\n• Designed a cycle-count schedule that cut year-over-year adjustment value by 18 percent\n• Advise warehouse teams on slotting, replenishment triggers and location master data\n• Support annual physical inventory events with a crew of 40 temporary staff\n\nLogistics Coordinator — Greyfield Foods Inc.\nMar 2020 – Aug 2022\n• Booked LTL and full truckload carriers for outbound orders and tracked on-time delivery\n• Built daily dock appointment schedules with receiving and shipping leads\n• Liaised with customer service on late shipments and backorder notifications\n\nCustomer Service Representative — Lakeline Parts Distribution, Dublin, OH\nJun 2018 – Feb 2020\n• Processed orders and handled shipping inquiries for wholesale accounts\n\nSKILLS\nManhattan WMS (reporting and inquiries), SAP ERP, inventory reconciliation, carrier management, dock scheduling, OSHA 10 (2021), Excel pivot tables and VLOOKUP, Power BI basics, verbal and written communication, process mapping\n\nEDUCATION\nBachelor of Science, Supply Chain Management, Ohio Eastern University, 2018\nLean Fundamentals (online certificate), 2023"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "Jordan Pike\nLima, OH\njordan.pike.work@example.com\nMobile: 419-555-0173\n\nProfile\nMotivated warehouse associate with hands-on picking and receiving experience. Eager to grow into a supervisory role and keep learning the systems that keep a building running safely.\n\nExperience\n\nWAREHOUSE ASSOCIATE\nPinecrest Commerce Hub, Lima, OH\nMarch 2025 - Present\n\nLead Picker (designated October 2025 - present)\n- Pick and stage orders for a 6-person zone during day shift\n- Check picks for accuracy on the RF scanner and flag mispicks to the shift lead\n- Trained one new hire on the pick path and scanner workflow\n\nWarehouse Associate (March 2025 - September 2025)\n- Unloaded inbound trailers and verified counts against packing slips\n- Restocked forward pick locations during replenishment runs\n- Completed daily safety checklist and reported spills and hazards\n\nTEMPORARY WAREHOUSE HELPER\nStaffing Solutions Ohio, placed at Ridgeline Packaging, Findlay, OH\nJanuary 2025 - February 2025\n- Packed and labelled finished goods on a packaging line\n\nSkills\nRF scanning, picking, receiving, basic WMS lookups, OSHA 10 (completed 2025), forklift (training in progress), teamwork, time management\n\nEducation\nHigh School Diploma, Lima Central High School, 2024\nCurrently enrolled: Warehouse Operations Certificate, evening course, Ridgeview Technical College"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 25,
+     "total": 9
+    },
+    "text": "Ethan Marsh-Dunn\nCleveland, OH | ethan.marshdunn@example.com | 216-555-0194\n\nSUMMARY\nResults-driven Warehouse Operations Supervisor with hands-on experience in WMS, RF scanning, OSHA compliance, forklift operations, Lean Six Sigma, cycle counting, labour planning, shift leadership, KPI management, inbound and outbound logistics, dock scheduling, throughput optimisation and continuous improvement. Committed to safety, accuracy and team development.\n\nEXPERIENCE\n\nLogistics Intern\nCorvane Freight Solutions, Cleveland, OH\nJune 2025 – August 2025\n- Assisted with WMS data entry for inbound receipts\n- Shadowed shift supervisors during outbound loading and carrier check-in\n- Helped prepare daily reports on warehouse KPIs and throughput\n\nStockroom Assistant (casual, 12 hours per week)\nFernbrook Outfitters, Parma, OH\nSeptember 2024 – May 2025\n- Stocked shelves, processed deliveries and assisted with inventory counts\n\nSKILLS\nWMS, RF scanning, OSHA compliance, forklift operations, Lean Six Sigma, cycle counting, labour planning, shift supervision, KPI tracking, inbound and outbound logistics, dock scheduling, Manhattan WMS, SAP EWM, Blue Yonder, continuous improvement, safety leadership, team development, Microsoft Excel, Power BI\n\nEDUCATION\nBachelor of Business Administration (in progress), Lakeshore State University, expected 2027"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 5,
+     "total": 19
+    },
+    "text": "Margaret Hollis Dunmore\nSavannah, GA | m.hollisdunmore@example.com | (912) 555-0118\n\nPROFESSIONAL SUMMARY\nHospitality executive with 14 years of P&L leadership across full-service and resort properties. Grew revenue, cut operating costs and built high-performing teams of more than 400 staff.\n\nCAREER HISTORY\n\nGeneral Manager\nSable Crest Hotels, Savannah, GA\n2019 – Present\n- Lead a 412-room portfolio of three properties with combined annual revenue of $68M\n- Increased RevPAR by 22 percent over three years through revenue management and targeted group sales\n- Reduced payroll cost per occupied room by 9 percent without impacting guest satisfaction\n- Raised Net Promoter Score from 41 to 74 across all properties\n- Led a $14M renovation delivered on schedule and 3 percent under budget\n\nDirector of Operations\nAlder & Finch Hospitality Group, Charleston, SC\n2014 – 2019\n- Oversaw operations for six hotels with 1,100 rooms and 900 employees\n- Built a regional training academy that certified 300 supervisors in service standards\n- Introduced a procurement programme saving $2.1M annually across food and beverage\n\nAssistant General Manager\nCoastal Harbour Resort, Hilton Head, SC\n2011 – 2014\n- Directed front office, housekeeping and guest services teams of 150\n\nCORE COMPETENCIES\nP&L management, revenue strategy, budgeting and forecasting, team leadership, vendor negotiation, guest experience design, change management, Opera PMS, Salesforce, Power BI\n\nEDUCATION\nMBA, Hospitality Management, Carrow University, 2010\nBSc, Business Administration, Westbridge College, 2008"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 45,
+     "total": 12
+    },
+    "text": "Gary Wentworth\nEvansville, IN\ngary.wentworth@example.com | 812-555-0151\n\nSummary\nWarehouse Operations Supervisor with over six years in the role. Responsible for the team and the building. Good with people and committed to doing the job right.\n\nWork Experience\n\nWarehouse Operations Supervisor\nIronbridge Logistics, Evansville, IN\nMar 2019 to Current\n\n- Responsible for managing the warehouse team on all shifts\n- Making sure the warehouse is safe and everyone follows the rules\n- Handling inventory issues as they come up\n- Working with other departments to get things done\n- Helping with scheduling and time off requests\n- Dealing with customers and carriers when there are problems\n- Doing reports for management when asked\n\nWarehouse Associate\nIronbridge Logistics\nJun 2015 to Feb 2019\n\n- Doing general warehouse duties including picking, packing and loading\n- Helping other associates when needed\n- Using the computer system and scanner for orders\n\nStock Clerk\nRiverbend Grocers, Evansville, IN\nAug 2013 to May 2015\n\n- Stocking shelves and helping customers find products\n\nSkills\nTeamwork, communication, Microsoft Office, scanners, time management, problem solving, leadership, attention to detail\n\nEducation\nHigh School Diploma, Central Vale High School, 2013"
+   }
+  ]
+ },
+ {
+  "split": "holdout",
+  "title": "HR Business Partner",
+  "jd": "HR Business Partner\nHalden Freight Logistics, Leeds (hybrid, two days on site)\n\nHalden is growing quickly, and our 900 people across three depots and a head office need an HR partner who can turn people strategy into everyday decisions. You will sit alongside operations and finance leaders, not behind a help desk.\n\nWhat you'll do\n- Act as the main HR contact for two business units, advising managers on performance, attendance and organisational change\n- Lead employee relations cases from first concern to resolution, keeping outcomes fair and well documented\n- Run the annual performance and pay review cycle, including calibration sessions for senior leaders\n- Partner on workforce planning and hiring forecasts for depot expansion\n- Analyse engagement and turnover data and recommend targeted interventions\n\nMust-haves\n- At least 5 years' HR generalist experience, including 2 years as an HR Business Partner or equivalent\n- Working knowledge of UK employment law and ACAS-compliant disciplinary and grievance processes\n- Confident handling of sensitive conversations with managers at all levels\n- Experience using an HRIS for reporting, and comfortable working in Excel\n\nNice-to-haves\n- CIPD Level 5 or above\n- Experience in logistics, retail or another shift-based operation\n- Change management experience during restructures",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 28
+    },
+    "text": "DANIEL OKAFOR-REED\nLeeds, UK | daniel.okafor@mailbox.example | 07700 900123\n\nSUMMARY\nHR professional with 7 years of generalist experience, including 4 years as HR Business Partner in multi-site operations. Advises operations and finance leaders on performance, employee relations and organisational change. Working knowledge of UK employment law and ACAS-compliant disciplinary and grievance processes.\n\nEXPERIENCE\nHR Business Partner, Corran Retail Group, Leeds\nMarch 2022 - Present\n- Act as main HR contact for two business units (640 employees) across three sites, advising managers on performance, attendance and restructuring\n- Lead employee relations cases from first concern through to resolution, keeping outcomes fair and fully documented\n- Run the annual performance and pay review cycle, including calibration sessions for senior leaders\n- Partner with finance on workforce planning and headcount forecasts for a warehouse expansion\n- Analyse engagement and turnover data quarterly and recommend targeted interventions\n\nHR Generalist, Corran Retail Group, Leeds\nJune 2019 - February 2022\n- Managed the full recruitment cycle for shift-based roles\n- Supported disciplinary and grievance hearings for store managers\n- Maintained HRIS records and produced monthly headcount reports in Excel\n\nHR Advisor, Penwith Hospitality Ltd, Bristol\nSeptember 2017 - May 2019\n- Handled employee queries across a 300-person team\n- Supported onboarding and probation reviews\n\nSKILLS\nEmployee relations, performance management, workforce planning, UK employment law, ACAS procedures, HRIS reporting, Excel, stakeholder management\n\nEDUCATION\nBA (Hons) Business Management, University of the West of England, 2017\nCIPD Level 5 Associate Diploma in People Management, 2020"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 92,
+     "total": 25
+    },
+    "text": "MARISOL TEAGUE\nManchester | marisol.teague@mailbox.example | 07811 442907\n\nProfile\nPeople leader with seven years across retail and food manufacturing. Four years as People Partner to senior operations teams, focused on casework, talent reviews and headcount planning. Strong grounding in UK employment legislation and ACAS conciliation.\n\nCareer History\n\nPeople Partner | Kestrel Foods Group | 04/2022 - Present\n- Serve as first point of contact for two operating divisions covering 640 colleagues across three sites\n- Own casework from first report through to close-out, tracked in ServiceNow HR Service Delivery\n- Run the year-end talent review and merit calibration with divisional directors\n- Build headcount models in Excel and Power BI for a new distribution centre opening\n- Review attrition and pulse survey data each quarter and propose retention actions\n\nHR Coordinator | Kestrel Foods Group | 01/2020 - 03/2022\n- Administered recruitment for shift roles, from requisition through to offer\n- Supported investigation meetings and written warnings for line managers\n- Kept Workday records accurate and produced monthly workforce reports\n\nPeople Operations Assistant | Halvard Textiles Ltd | 09/2018 - 12/2019\n- Processed starters, leavers and contract changes for 280 staff\n- Assisted with probation reviews and absence logging\n\nCore Toolkit\nWorkday HCM, SAP SuccessFactors (exposure), ServiceNow, Power BI, advanced Excel, casework management, talent calibration, org design, ACAS conciliation, UK employment legislation\n\nAcademic\nBSc Human Resource Management, Salford Business School, 2018\nLevel 5 Diploma in Leadership and Management, 2021"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 62,
+     "total": 15
+    },
+    "text": "HANNAH LINDQVIST\nSheffield, UK\nhannah.lindqvist@mailbox.example | +44 7700 555018\n\nPROFILE\nHR Business Partner with three and a half years of HR experience in manufacturing and engineering services. Supports site leadership on attendance, capability and employee relations casework. Working knowledge of UK employment law basics and ACAS procedures.\n\nWORK HISTORY\n\nHR Business Partner\nFenmore Engineering Services, Sheffield\nFeb 2024 - Present\n- Act as HR contact for two production sites (410 employees), advising supervisors on absence and capability\n- Manage grievance and disciplinary cases from initial referral to outcome letter\n- Coordinate the annual appraisal cycle for salaried staff alongside site managers\n- Prepare monthly absence and turnover dashboards for the leadership team\n\nHR Advisor\nFenmore Engineering Services, Sheffield\nJun 2023 - Jan 2024\n- Handled day-to-day employee queries for 200 hourly staff\n- Supported redundancy consultation logistics during one restructure\n- Updated records in BrightHR and ran new starter inductions\n\nTeam Leader\nCalder Valley Hospitality Group, Halifax\nJun 2021 - May 2023\n- Managed a team of 14 front-of-house staff and weekly rotas\n- Delivered on-the-job training for new starters\n\nSKILLS\nEmployee relations, ACAS procedures, absence management, performance appraisal, BrightHR, Microsoft Excel, Power BI (basic), coaching\n\nEDUCATION\nBA (Hons) Psychology, University of Sheffield, 2021\nCIPD Level 3 Certificate in People Practice, 2023"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 25,
+     "total": 14
+    },
+    "text": "JORDAN ABBOTT\nBristol | jordan.abbott.hr@mailbox.example | 07455 118306\n\nSUMMARY\nTalent acquisition lead with six years' experience hiring for healthcare and professional services. Runs end-to-end recruitment, onboarding and early-tenure check-ins. Keen to move closer to employee relations and people strategy work.\n\nEMPLOYMENT\nTalent Acquisition Lead, Verdant Care Group, Bristol\n05/2022 - present\n- Own hiring for 14 care home sites, around 70 requisitions a year\n- Redesigned the onboarding checklist, cutting time-to-start from six weeks to three and a half\n- Run monthly engagement pulse surveys and share results with site managers\n- Manage two recruiters and an agency supplier panel\n\nRecruitment Consultant, Sterling & Quay Recruitment, Bath\n03/2020 - 04/2022\n- Placed admin and finance professionals across more than 40 client accounts\n- Managed candidate pipelines and client reporting in Bullhorn\n\nRecruitment Coordinator, Ardenhill Housing, Bristol\n08/2019 - 02/2020\n- Scheduled interviews and completed reference checks\n- Supported the graduate intake programme\n\nSKILLS\nFull-cycle recruitment, onboarding, candidate experience, employer branding, Workday Recruiting, Greenhouse, Bullhorn, engagement surveys, interview training, stakeholder management\n\nEDUCATION\nBSc Sociology, University of Bath, 2019\nCertificate in Recruitment Practice (REC), 2020"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "AISHA BELLO\nBirmingham B15 | aisha.bello@mailbox.example | 0121 496 3380\n\nObjective\nOrganised and detail-focused HR Assistant keen to build a career in people partnering. Currently supporting HR operations at a housing association. Experienced in HR administration, recruitment admin and records management.\n\nExperience\nHR Assistant | Lantern Housing Association | Oct 2025 - Present (about 14 months)\n- Support the HR team with new starter paperwork and right-to-work checks\n- Book interviews and send confirmation letters for administrative vacancies\n- Update staff records in the HR system and keep personnel files current\n- Help prepare data for the monthly sickness absence report\n- Answer general staff questions about holiday requests and payslips\n- Took notes at two grievance meetings and filed the outcome letters\n\nCustomer Service Advisor | Midlands Energy Direct | Mar 2024 - Sep 2025\n- Handled inbound calls and logged customer account notes\n- Trained two new starters on the complaints procedure\n\nEducation\nBA (Hons) Business Studies, Birmingham City University, 2024 (2:1)\nCIPD Level 3 Certificate in Human Resource Management (in progress, expected 2027)\n\nSkills\nMS Excel (intermediate), HR administration, Sage HR, Microsoft Word, attention to detail, confidentiality"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 25,
+     "total": 10
+    },
+    "text": "KIERAN PATEL\nLeeds | kieran.patel.hr@mailbox.example | 07540 663129\n\nSUMMARY\nHR Business Partner with a strong understanding of employee relations, performance management, workforce planning, change management, organisational design, UK employment law, ACAS, HRIS (Workday), stakeholder management, talent development, employee engagement and reward. Skilled at partnering with leadership teams to deliver people strategy aligned to business goals and at driving culture and engagement.\n\nEXPERIENCE\nHR Intern, Pemberley Consulting, Leeds\nJun 2026 - Aug 2026 (12 weeks)\n- Supported the HR Business Partner with employee relations, performance and engagement initiatives\n- Assisted with workforce planning data and Workday reporting\n- Helped with change management communications during an office move\n- Drafted policy updates covering disciplinary and grievance procedures\n\nShift Supervisor, Bean & Brew Coffee, Leeds\nJan 2023 - Present\n- Led shifts of up to eight staff, managing rotas, breaks and cash handling\n- Handled staff conflicts and customer complaints on the floor\n\nSales Assistant, Hartwell Sports, Leeds\nSep 2021 - Dec 2022\n- Served customers and processed returns\n\nSKILLS\nEmployee relations, performance management, workforce planning, change management, organisational design, UK employment law, ACAS, Workday, HRIS, stakeholder management, talent development, engagement, reward, coaching, data analysis, Excel, people strategy\n\nEDUCATION\nBSc Economics, University of Leeds, 2026"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 15,
+     "total": 17
+    },
+    "text": "RUTH CALLAGHAN\nStoke-on-Trent | ruth.callaghan@mailbox.example | 07988 210645\n\nPROFILE\nOperations director with 19 years in packaging and industrial manufacturing. Leads multi-site teams of up to 420 people, holds P&L responsibility above £60m and has delivered sustained cost and quality improvements across three plants.\n\nCAREER\nDirector of Operations | Brindle Packaging Ltd | 2019 - 2026\n- Led three plants and 420 staff; reduced scrap rate from 6.8% to 4.6% over 24 months\n- Delivered £4.2m in annual savings through a lean changeover programme and energy projects\n- Grew on-time delivery from 81% to 97% for key retail accounts\n- Built and chaired the site leadership team; promoted 37 supervisors internally\n\nPlant Manager | Corvid Metals plc | 2013 - 2019\n- Ran a 180-person plant producing automotive stampings\n- Retained ISO 9001 certification with zero major nonconformities across two audit cycles\n- Cut overtime costs by 22% through shift pattern redesign\n\nProduction Supervisor | Ashworth Tooling | 2007 - 2013\n- Supervised 45 operators across two shifts\n- Led the rollout of a new SAP production scheduling module\n\nSKILLS\nLean manufacturing, Six Sigma Black Belt, P&L ownership, capital planning, SAP ERP, continuous improvement, supplier management, IOSH Managing Safely\n\nEDUCATION\nMSc Operations Management, Northgate University, 2009\nBEng Mechanical Engineering, Northgate University, 2007"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 62,
+     "total": 12
+    },
+    "text": "SIMON PARGETER\nReading, Berkshire\nsimon.pargeter@mailbox.example | 07700 376214\n\nSUMMARY\nExperienced HR Business Partner with a long track record of supporting managers and employees. Committed to good people practice and to building positive working relationships across the business. Known for being approachable and dependable.\n\nEXPERIENCE\nHR Business Partner | Oakhollow Estates Group | January 2020 - Present\n- Provide HR support to the business and its managers\n- Work closely with leadership on people matters\n- Handle employee issues as they arise\n- Contribute to performance and development processes\n- Support change projects and organisational updates\n- Help make sure policies are followed correctly\n- Take part in various HR initiatives across the group\n- Keep managers informed of relevant HR updates\n\nHR Advisor | Oakhollow Estates Group | May 2016 - December 2019\n- Provided general HR advice to employees and managers\n- Dealt with queries and supported the HR team\n- Assisted with recruitment and onboarding\n\nAdministrator | Thames Valley Logistics | 2014 - 2016\n- Office administration and filing\n- Supported the wider team with day-to-day tasks\n\nSKILLS\nHR advice, employee relations, performance management, change management, policy, communication, teamwork, problem solving\n\nEDUCATION\nBA Human Resource Management, University of Reading, 2014\nCIPD Level 5 Diploma, 2017"
+   }
+  ]
+ },
+ {
+  "split": "holdout",
+  "title": "Digital Marketing Manager",
+  "jd": "Digital Marketing Manager\nBrightwater Outfitters | Portland, OR (hybrid) | Full-time\n\nBrightwater Outfitters designs gear for backcountry hikers and urban bike commuters, and our online business is growing fast. We are looking for someone to own the full digital marketing mix and turn website traffic into loyal customers.\n\nWhat you'll do\nPlan and run paid search, paid social and email campaigns with an annual budget of around $1.8M. Own the SEO strategy for our product catalogue and content hub. Lead a team of two marketing specialists and work closely with merchandising and e-commerce. Track performance in GA4, set targets for conversion rate and customer acquisition cost, and report results to leadership each month. Design and run landing page and A/B tests.\n\nWhat we need\n- 5+ years of digital marketing experience, including at least 2 years in a management role\n- Hands-on management of Google Ads and Meta Ads at six-figure monthly spend\n- Working knowledge of Google Analytics and marketing automation platforms\n- A track record of growing online revenue or lowering acquisition cost, with figures to show it\n- Strong written and verbal communication skills\n\nNice to have\n- Experience in outdoor, sports or consumer retail\n- Familiarity with Shopify and Klaviyo\n- SQL or basic data visualisation skills",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 95,
+     "total": 30
+    },
+    "text": "Helena Brandt\nPortland, OR | helena.brandt@mailbox.example | (503) 555-0142\n\nSUMMARY\nDigital Marketing Manager with 7 years of experience planning and running integrated digital marketing programmes for consumer e-commerce brands. Manages paid search, paid social and email campaigns, leads cross-functional teams, and improves customer acquisition cost and online revenue through data-led testing.\n\nEXPERIENCE\n\nDigital Marketing Manager, Northfield Trail Supply, Portland, OR\nJan 2021 – Present\n- Own the full digital marketing plan with an annual budget of $2.1M across paid search, paid social, SEO and email\n- Manage Google Ads and Meta Ads at over $200K monthly spend, reducing blended CPA by 31% in two years\n- Lead a team of three marketing specialists; set goals, run weekly reviews and conduct performance appraisals\n- Set KPIs for conversion rate and customer acquisition cost and report results to the executive team monthly\n- Run A/B tests on landing pages and product pages, lifting conversion rate from 2.4% to 3.6%\n\nDigital Marketing Specialist, Cedar & Pine Outdoors, Seattle, WA\nMar 2018 – Dec 2020\n- Ran paid search and email campaigns for an e-commerce catalogue of 1,200 SKUs\n- Built an SEO roadmap for category pages, growing organic revenue by 44%\n- Introduced HubSpot automation workflows for abandoned cart and post-purchase sequences\n\nSKILLS\nGoogle Ads, Meta Ads, Google Analytics 4, SEO, marketing automation, A/B testing, budget management, team leadership, Shopify, Klaviyo, SQL basics, reporting and dashboards\n\nEDUCATION\nBA Communications, University of Oregon, 2016"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 88,
+     "total": 24
+    },
+    "text": "DANA KOWALCZYK\ndana.k.growth@postbox.example\nDenver, CO\n\nProfile\nGrowth lead with six years in direct-to-consumer retail. Runs paid acquisition across search and social, supervises a small squad of performance marketers, and drives revenue through analytics-led experiments and lifecycle messaging.\n\nWork History\n\nGrowth Marketing Lead | Ridgeback Gear Co., Denver, CO\n04/2022 to current\n• Direct paid acquisition across Google Search, Performance Max and Meta Business Suite, around $180K per month\n• Supervise three performance marketers, including hiring, coaching and quarterly reviews\n• Track funnel metrics in GA4 and Looker Studio; set targets for ROAS and cost per acquisition\n• Plan an annual channel budget of roughly $2.4M, reallocating spend based on incrementality tests\n• Launched Klaviyo flows and Shopify on-site popups that raised repeat purchase rate by 18%\n\nPerformance Marketing Analyst | Alder Home Goods, Boulder, CO\n2019 to 2022\n• Optimised Shopify product feed and Google Shopping campaigns, cutting cost per click by 22%\n• Built SEO content for collection pages and ran the editorial calendar\n• Produced weekly dashboards for the leadership team\n\nTechnical Toolkit\nGoogle Search Ads, Meta Business Suite, GA4, Looker Studio, Klaviyo, Shopify, HubSpot, SEMrush, SQL, budget planning, team supervision, conversion rate optimisation, lifecycle email\n\nEducation\nBachelor of Science, Marketing, Colorado State University, 2018"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 62,
+     "total": 15
+    },
+    "text": "Tobias Lindqvist\nAustin, TX · 512-555-0178 · tobias.lindqvist@inboxmail.example\n\nProfessional Summary\nDigital marketing professional with six years in SaaS and mobile app acquisition. Strong in paid media analytics, attribution and reporting, and ready to take on broader ownership of a marketing function.\n\nExperience\n\nSenior Digital Marketing Specialist\nKestrel Mobile Labs, Austin, TX\nJune 2020 – Present\n- Manage paid search and paid social accounts totalling $90K per month across Google Ads and Meta Ads\n- Own GA4 reporting and the multi-touch attribution model used for quarterly budget decisions\n- Reduced cost per install by 27% through creative testing and audience restructuring\n- Work with product and creative teams on launch campaigns; present performance to the CMO each quarter\n- Mentor incoming analysts on platform best practice\n\nDigital Marketing Specialist\nHarrow Software Group, Round Rock, TX\nAug 2018 – May 2020\n- Ran paid search and display campaigns for a B2B project management tool\n- Built weekly dashboards in Looker Studio for sales and product leads\n- Supported a website migration, keeping organic traffic within 5% of pre-launch levels\n\nSkills\nGoogle Ads, Meta Ads, GA4, Looker Studio, attribution modelling, mobile app marketing (AppsFlyer, Adjust), A/B testing, Salesforce, SQL, Excel, stakeholder presentations\n\nEducation\nB.A. Economics, Texas State University, 2018"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 42,
+     "total": 15
+    },
+    "text": "AIKO TANABE\nChicago, IL | (312) 555-0189 | aiko.tanabe@mailcraft.example\n\nABOUT ME\nContent and SEO lead with four years of experience building organic search programmes and editorial strategy for online retailers. Strong background in analytics, copywriting and content operations, with a growing interest in paid channels and wider marketing leadership.\n\nWORK HISTORY\n\nContent & SEO Lead\nLarkspur Home Living, Chicago, IL\n2022 – Present\n• Own the organic search strategy for an online homewares store with 3,000 product pages\n• Grew non-brand organic sessions by 63% over 18 months through technical fixes and topic clusters\n• Manage a freelance writing budget of $40K per year and a team of two content editors\n• Coordinate with the paid team on keyword overlap and landing page choices\n• Oversee the email newsletter, lifting open rate from 19% to 26% through segmentation\n\nContent Marketing Specialist\nBramble & Co. Stationery, Evanston, IL\nFeb 2020 – Dec 2021\n• Wrote product copy and blog articles for a DTC brand, publishing four pieces a week\n• Set up Google Analytics 4 events for newsletter sign-ups and content downloads\n• Ran a Shopify-based landing page test that increased add-to-cart rate by 9%\n\nJunior Copywriter\nRedline Creative Agency, Chicago, IL\n2019 – 2020\n\nTOOLS\nSemrush, Ahrefs, Google Search Console, GA4, Shopify, Mailchimp, WordPress, Screaming Frog, Google Optimize, content calendars, keyword research\n\nEDUCATION\nBA English and Media Studies, DePaul University, 2019"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "Jordan Feld\njordan.feld@wordmail.example | Phoenix, AZ | 602-555-0124\n\nSummary\nRecent marketing graduate with about one year of hands-on experience supporting digital campaigns for a regional retail chain. Keen to build skills in paid media and analytics.\n\nExperience\n\nDigital Marketing Coordinator | Saguaro Furnishings | Phoenix, AZ\n01/2025 - 02/2026\n\n- Scheduled social media posts across Instagram and Facebook using Hootsuite\n- Updated email templates in Mailchimp for seasonal sales campaigns\n- Pulled weekly website traffic reports from Google Analytics and shared them with the team\n- Assisted with product photo uploads and descriptions on the Shopify store\n- Helped run a small Google Ads campaign for a clearance event, under the supervision of the marketing director\n- Coordinated with the design team on banner ads and social graphics\n\nRetail Sales Associate (part-time) | Saguaro Furnishings | Phoenix, AZ\nSummers 2022-2024\n\n- Assisted customers on the showroom floor and processed transactions\n\nSkills\nHootsuite, Mailchimp, Google Analytics (basic), Shopify, Canva, Microsoft Excel, copywriting, social media scheduling\n\nEducation\nBachelor of Arts, Marketing, Arizona State University, graduated May 2024"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "Lucas Brennan\nSacramento, CA | lucas.brennan.work@freemail.example | (916) 555-0163\n\nSUMMARY\nResults-driven Digital Marketing Manager specialising in SEO, SEM, PPC, paid social, Google Ads, Meta Ads, GA4, A/B testing, CRO, email marketing, Klaviyo, Shopify, marketing automation, budget management, team leadership, e-commerce growth, brand strategy and data analytics. Proven ability to drive ROI and scale online revenue across multi-channel campaigns.\n\nEXPERIENCE\n\nMarketing Intern\nFoothill Brewing Company, Sacramento, CA\nJune 2025 – August 2025\n- Helped with social media posts on Instagram\n- Assisted in updating the brewery's event calendar on the website\n- Sorted customer feedback forms\n\nBarista (part-time)\nGrindstone Coffee House, Sacramento, CA\n2023 – Present\n- Serve customers, operate espresso machines, handle cash and card payments\n- Trained two new staff members on opening and closing procedures\n\nEDUCATION\nBachelor of Arts, Business Administration, Sacramento State, expected May 2026\n\nSKILLS\nSEO, SEM, PPC, Google Ads, Meta Ads, Facebook Ads Manager, Google Analytics 4, GA4, Google Tag Manager, A/B testing, CRO, conversion rate optimisation, email marketing, Klaviyo, Mailchimp, Shopify, HubSpot, marketing automation, Semrush, Ahrefs, social media marketing, paid social, content strategy, budget management, team leadership, Excel, Canva, data analytics, ROI reporting, e-commerce, brand strategy"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 5,
+     "total": 18
+    },
+    "text": "INGRID SOLBERG\nNewark, NJ\ningrid.solberg@sealink.example | 973-555-0147\n\nPROFESSIONAL PROFILE\nOperations executive with 16 years leading logistics, warehousing and freight networks for mid-sized carriers. Known for turning around underperforming sites, building high-performing teams and delivering measurable cost savings at scale.\n\nCAREER HISTORY\n\nDirector of Supply Chain Operations\nHarborline Freight Group, Newark, NJ\nMarch 2018 – Present\n- Lead 340 staff across four distribution centres and two cross-dock facilities\n- Manage an annual operating budget of $85M and a capital plan of $12M\n- Reduced cost per delivered unit by 19% through route redesign and carrier consolidation\n- Cut on-time shipment failures from 11% to 3.2% over two years\n- Built a leadership academy that moved 41 supervisors into management roles, with a retention rate of 88%\n- Present quarterly performance reviews to the board of directors\n\nRegional Operations Manager\nPinecrest Logistics, Philadelphia, PA\nJanuary 2012 – February 2018\n- Oversaw warehouse operations for 12 sites handling 4.5 million cases annually\n- Introduced a warehouse management system rollout that raised inventory accuracy to 99.4%\n- Negotiated freight contracts worth $28M, saving $3.1M in the first contract cycle\n\nWarehouse Operations Supervisor\nKeystone Distribution, Harrisburg, PA\n2009 – 2011\n\nKEY ACHIEVEMENTS\n- Recognised with the Harborline President's Award for Operational Excellence, 2021 and 2024\n- Led a cross-functional safety programme that cut recordable incidents by 46%\n\nEDUCATION\nMBA, Operations Management, Rutgers Business School, 2011\nBS Industrial Engineering, Penn State University, 2008\n\nCERTIFICATIONS\nCertified Supply Chain Professional (CSCP), Lean Six Sigma Black Belt"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 35,
+     "total": 11
+    },
+    "text": "Brian Costello\nColumbus, OH | brian.costello@mailservice.example | 614-555-0196\n\nProfile\nDigital Marketing Manager with several years of experience in consumer electronics and home appliances. Responsible for a wide range of online marketing activities and working with different teams across the business.\n\nEmployment History\n\nDigital Marketing Manager\nLumen Home Appliances, Columbus, OH\n2019 – Present\n\n- Responsible for managing digital marketing activities across the company's online channels\n- Worked on various campaigns for product launches and seasonal promotions\n- Collaborated with stakeholders to ensure marketing goals were met\n- Oversaw the team's day-to-day work and supported team development\n- Looked after the website and social media accounts\n- Involved in planning and reviewing the marketing calendar each quarter\n- Helped with reporting and provided updates to management when needed\n\nMarketing Executive\nCrestview Kitchenware, Dayton, OH\n2015 – 2019\n\n- Supported marketing activities for the company's online store\n- Assisted with email newsletters and social media posts\n\nEducation\nBachelor of Science, Business Administration, Ohio University, 2015\n\nSkills\nDigital marketing, social media, email marketing, Google Ads, website content, team management, reporting, stakeholder communication, Microsoft Office"
+   }
+  ]
+ },
+ {
+  "split": "holdout",
+  "title": "Civil Engineer, highways",
+  "jd": "Highway Civil Engineer (Chartered Level)\n\nHarlow & Breck Transportation Consultants is recruiting a Highway Civil Engineer for our Northfield design office. You will lead geometric design, drainage and pavement work on state and county road schemes, taking projects from concept through to construction handover.\n\nKey duties:\n- Prepare horizontal and vertical alignments, junction layouts and cross-sections using AutoCAD Civil 3D or similar\n- Produce pavement designs and drainage calculations in line with current national design standards\n- Coordinate with utilities, environmental consultants and landscape architects on live schemes\n- Lead site visits, review contractor submittals and answer technical queries during construction\n- Prepare design reports, cost estimates and responses to road safety audits\n\nMust-haves:\n- Chartered civil engineering status (CEng, MICE or equivalent)\n- At least 5 years of professional highway design experience\n- Hands-on experience with drainage design and pavement design\n- Working knowledge of road safety audit procedures\n- Full UK driving licence\n\nNice to have:\n- Experience with traffic modelling or junction capacity software\n- Experience on design-and-build or PFI/PPP schemes\n- Familiarity with BIM workflows",
+  "resumes": [
+   {
+    "profile": "excellent-same-words",
+    "ai": {
+     "fit": 92,
+     "total": 24
+    },
+    "text": "ELEANOR VOSS\nChartered Civil Engineer (CEng MICE)\neleanor.voss@mailbox.example | 07700 900412 | Leeds, UK\n\nSUMMARY\nChartered civil engineer with 9 years of professional highway design experience on strategic and local road schemes. Experienced in geometric design, pavement design, drainage design and road safety audit procedures. Full UK driving licence.\n\nEXPERIENCE\n\nSenior Highway Design Engineer, Corran Haldane Consulting, Leeds\nMarch 2019 – Present\n- Prepare horizontal and vertical alignments, junction layouts and cross-sections for state and county road schemes using AutoCAD Civil 3D\n- Produce pavement designs and drainage calculations in line with current national design standards\n- Coordinate with utilities, environmental consultants and landscape architects on live schemes\n- Lead site visits, review contractor submittals and respond to technical queries during construction\n- Prepare design reports, cost estimates and safety audit responses\n\nHighway Design Engineer, Ostler Veld Engineering, Manchester\nJuly 2016 – February 2019\n- Carried out geometric design for a 6 km dualling scheme on the regional road network\n- Undertook Stage 1 and Stage 2 road safety audits and tracked actions to closure\n- Prepared drainage design for three roundabout upgrades\n\nGraduate Civil Engineer, Ostler Veld Engineering\nSeptember 2014 – June 2016\n- Supported pavement design checks and topographic survey reduction\n\nSKILLS\nAutoCAD Civil 3D, MXROAD, Drainage design, Pavement design, Road safety audit, Design reports, Cost estimating, Utility coordination\n\nEDUCATION\nBEng (Hons) Civil Engineering, University of Huddersfield, 2014"
+   },
+   {
+    "profile": "excellent-other-words",
+    "ai": {
+     "fit": 82,
+     "total": 22
+    },
+    "text": "MARCUS ADEYEMI-FORDE\nPrincipal Highway Engineer | CEng MICE\nm.adeyemi.forde@mailbox.example | 07811 224790 | Bristol\n\nPROFILE\nChartered engineer with seven years delivering trunk road and local authority carriageway schemes from options appraisal through to opening. Proficient in OpenRoads Designer, Infraworks and PICADY/ARCADY junction modelling. Strong grounding in flexible and rigid construction thickness design to CD 225 and CD 226, and in Stage 2 RSA review.\n\nCAREER HISTORY\n\nPrincipal Highway Engineer\nPendle Crossways Ltd, Bristol | 04/2021 to present\n- Lead a team of four engineers producing carriageway geometry, kerb and channel layouts and sweep path analysis for a 14 km corridor improvement\n- Specify construction thickness and sub-base treatments for new and reconstructed sections\n- Manage surface water attenuation proposals and SuDS outfall design with the lead flood authority\n- Act as technical reviewer for Stage 2 RSA findings and oversee design amendments\n\nSenior Highway Engineer\nTarrant & Vance Infrastructure, Exeter | Jan 2018 – Mar 2021\n- Modelled signalised junction capacity for three urban intersections, informing a £9m funding bid\n- Produced hydraulic calculations for culvert replacements on rural B-roads\n- Coordinated statutory undertaker diversions with utility companies\n\nHighway Engineer\nAshby Fenwick Consultancy | Sept 2016 – Dec 2017\n- Prepared OpenRoads models and drawings for dualling and bypass schemes\n\nSOFTWARE\nOpenRoads Designer, Infraworks, PICADY, ARCADY, LinSig, Microsoft Project, MicroDrainage\n\nQUALIFICATIONS\nMEng Civil Engineering, University of Bath, 2016"
+   },
+   {
+    "profile": "good-one-gap",
+    "ai": {
+     "fit": 78,
+     "total": 14
+    },
+    "text": "PRIYA NAIDOO-LLEWELLYN\nHighway Design Engineer | AMICE (ICE membership in progress)\npriya.nl@mailbox.example | 07455 620931 | Cardiff\n\nSummary\nHighway design engineer with six years' experience on local authority and consultancy road schemes. Competent in geometric design, drainage design and pavement design for urban and rural carriageways. Currently working towards full chartered status through the ICE Professional Review route.\n\nExperience\n\nHighway Design Engineer\nBrightwater Civils, Cardiff\n2020 - Present\n* Prepare alignment and junction designs for residential link roads and town centre improvements\n* Carry out drainage design calculations and gully spacing for new estates\n* Produce pavement design packages to county council standards\n* Review road safety audit responses and update drawings accordingly\n* Attend client progress meetings and prepare design reports\n\nJunior Highway Engineer\nGreywell Transport Partners, Newport\n2018 - 2020\n* Assisted with traffic signal layouts and drainage design checks\n* Completed topographic survey processing and CAD drawing production\n\nGraduate Engineer\nGreywell Transport Partners, Newport\n2017 - 2018\n* Supported site inspections and drawing registers on minor works\n\nSkills\nAutoCAD Civil 3D, MicroDrainage, Drainage design, Pavement design, Road safety audit, Geometric design, Report writing, Full UK driving licence\n\nEducation\nBEng (Hons) Civil Engineering, Cardiff Metropolitan University, 2017\nICE Professional Review: in progress, expected completion 2027"
+   },
+   {
+    "profile": "adjacent",
+    "ai": {
+     "fit": 28,
+     "total": 12
+    },
+    "text": "DANIEL RUTHVEN\nBridge Design Engineer\ndaniel.ruthven@mailbox.example | 07966 318005 | Glasgow\n\nPROFILE\nStructural engineer specialising in bridge and retaining wall design for road and rail projects. Three years' experience in structural analysis to Eurocodes and DMRB, with growing exposure to highway works. Good communicator with a practical understanding of how road layouts affect structure design.\n\nWORK HISTORY\n\nBridge Design Engineer | Hallam Structures Ltd, Glasgow | Feb 2023 – Nov 2026\n- Design reinforced concrete underbridges and culverts to BD 37 and BD 21\n- Produce structural calculations and general arrangement drawings for highway overbridge schemes\n- Liaise with highway design teams on approach slab and embankment interfaces\n- Assisted with drainage outfalls for bridge abutments\n\nGraduate Structural Engineer | Hallam Structures Ltd, Glasgow | Sep 2021 – Jan 2023\n- Checked reinforcement schedules and assisted with site inspections on bridge refurbishments\n- Modelled retaining walls using spreadsheet and LUSAS analysis\n\nSite Assistant | Tullich Groundworks | Summer 2019 and 2020\n- Recorded daily site logs and quantities for road and drainage works\n\nSKILLS\nLUSAS, STAAD.Pro, AutoCAD, Revit (basic), Structural calculations, Eurocode 2, DMRB, Report writing\n\nEDUCATION\nMSc Structural Engineering, University of Strathclyde, 2021\nBEng (Hons) Civil Engineering, Robert Gordon University, 2020"
+   },
+   {
+    "profile": "junior",
+    "ai": {
+     "fit": 25,
+     "total": 10
+    },
+    "text": "OLIVIA MARSHAM\nGraduate Highway Engineer\nolivia.marsham@mailbox.example | 07533 941206 | Nottingham\n\nProfile\nRecently graduated civil engineer working in highway design. Gaining experience in drawing production, traffic surveys and drainage checks on road schemes. Keen to build technical skills across design, safety and construction phases.\n\nExperience\n\nGraduate Highway Engineer\nWrenfield Consulting, Nottingham\nOctober 2025 - Present\n- Produce and check CAD drawings for minor road improvements in AutoCAD Civil 3D\n- Assist senior engineers with drainage calculations under supervision\n- Undertake traffic count analysis and prepare summary tables for design reports\n- Attend site visits to record existing kerb, footway and gully locations\n\nPlacement Student, Wrenfield Consulting\nJune 2024 - September 2024\n- Supported topographic survey processing and levels checks\n\nSkills\nAutoCAD Civil 3D, Microsoft Excel, Drawing checks, Traffic surveys, Basic drainage calculations, Team communication\n\nEducation\nBEng (Hons) Civil Engineering, Nottingham Trent University, 2025\nA-levels: Maths, Physics, Geography\n\nInterests\nCycling, volunteering with a local river trust"
+   },
+   {
+    "profile": "stuffer",
+    "ai": {
+     "fit": 15,
+     "total": 9
+    },
+    "text": "JAMAL OKONKWO-REID\nHighway Civil Engineer | Geometric Design, Pavement Design, Drainage Design, Road Safety Audit, Traffic Modelling\njamal.okonkwo@mailbox.example | 07344 510286 | Birmingham\n\nSUMMARY\nHighway civil engineer with hands-on expertise in geometric design, pavement design, drainage design, road safety audit, junction capacity modelling and CD 225 construction thickness. Skilled in AutoCAD Civil 3D, OpenRoads and MicroDrainage. Chartered-track engineer committed to design-and-build and PFI highway delivery. Full UK driving licence.\n\nEXPERIENCE\n\nEngineering Intern\nBrackwell Civils, Birmingham\nSummer 2025 (12 weeks)\n- Shadowed design team on highway schemes and helped with drawing updates\n\nRetail Assistant (part-time)\nPemberton Hardware, Birmingham\n2023 - present\n- Stock management, customer service and till operation\n\nSKILLS\nAutoCAD Civil 3D, OpenRoads, MicroDrainage, PICADY, ARCADY, LinSig, Geometric design, Pavement design, Drainage design, Road safety audit, Traffic modelling, Design-and-build, PFI/PPP, BIM, CEng, MICE, Full UK driving licence, Cost estimating\n\nEDUCATION\nBSc Civil Engineering, Aston University, 2025 (2:1)"
+   },
+   {
+    "profile": "unrelated-impressive",
+    "ai": {
+     "fit": 2,
+     "total": 19
+    },
+    "text": "CATHERINE DEVEREUX-BOYD\nRegional Operations Director\ncat.devereux@mailbox.example | 07922 613748 | Manchester\n\nPROFILE\nCommercial operations leader with 16 years' experience running multi-site distribution and manufacturing networks. Accountable for budgets above £140m and teams of 1,200+. Track record of delivering double-digit cost reductions while improving service levels and safety performance.\n\nEXPERIENCE\n\nRegional Operations Director\nLindenfield Foods Group, Manchester\nJanuary 2021 – Present\n- Lead five regional distribution centres and two production plants with combined annual turnover of £410m\n- Delivered 18% reduction in operating cost per case over three years through lean programme and automation\n- Reduced lost-time incidents by 42% across the network, achieving best safety record in group history\n- Restructured supplier agreements, saving £11.6m in annual procurement spend\n\nOperations Director, Northgate Distribution Ltd, Liverpool\nMarch 2015 – December 2020\n- Grew warehouse throughput from 2.1m to 3.4m units per year without increasing headcount\n- Led integration of two acquired sites, completing migration in 7 months, ahead of schedule\n- Built and mentored a leadership cohort of 14 site managers, 9 of whom were promoted\n\nOperations Manager, Brindle & Co Manufacturing, Stockport\nJune 2009 – February 2015\n- Managed a 320-person production workforce across three shifts\n- Introduced continuous improvement teams that cut scrap rates by 27%\n\nSKILLS\nP&L management, Lean Six Sigma Black Belt, Strategic planning, Stakeholder leadership, Supply chain, Change management, Budget control, Board reporting\n\nEDUCATION\nMBA, Manchester Business School, 2012\nBSc Business Management, University of Salford, 2008"
+   },
+   {
+    "profile": "vague",
+    "ai": {
+     "fit": 45,
+     "total": 9
+    },
+    "text": "RICHARD TANNER\nHighway Design Engineer\nrichard.tanner@mailbox.example | 07600 402519 | Sheffield\n\nSummary\nExperienced highway design engineer with eight years in the industry. Works on a range of road projects and has a good understanding of the design process. Reliable team member, good with clients and committed to delivering quality work on time.\n\nWork Experience\n\nHighway Design Engineer\nPinecrest Infrastructure Group, Sheffield\n2018 - Present\n- Responsible for design work on various highway schemes\n- Worked with the team on drainage and pavement items\n- Attended meetings with clients and stakeholders\n- Dealt with safety audit comments as they came in\n- Helped prepare documents for projects\n\nHighway Engineer\nHolmstead Civil Engineering, Leeds\n2016 - 2018\n- Supported design team on road improvement projects\n- Completed general office tasks and drawing updates\n\nTechnician\nHalsway Surveys\n2014 - 2016\n- Carried out site surveys and assisted with data collection\n\nSkills\nHighway design, CAD, Drainage, Pavement, Safety audits, Client liaison, Team working, Project documentation\n\nEducation\nHNC Civil Engineering, Sheffield Hallam University, 2014"
+   }
+  ]
+ }
+]

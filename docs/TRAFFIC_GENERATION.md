@@ -1,6 +1,6 @@
 # Traffic Generation Strategy
 
-A comprehensive guide to drive traffic to your Resume Comparison Engine.
+A comprehensive guide to drive traffic to HireSignal.
 
 ---
 
@@ -9,14 +9,14 @@ A comprehensive guide to drive traffic to your Resume Comparison Engine.
 ### 1. Share on Social Media
 
 **Twitter/X:**
-- Post: "I just tried the Resume Comparison Engine — compare 2–5 resumes side-by-side with smart ranking. Worth a look for hiring managers."
+- Post: "I just tried HireSignal — compare 2–25 resumes side-by-side with smart ranking. Worth a look for hiring managers."
 - Link: `https://resumemaster-ten.vercel.app`
 - Use hashtags: `#hiring`, `#recruiting`, `#HRtech`, `#hiringmanagers`, `#recruitment`
 - Post during peak hours: 8–10 AM, 12–2 PM, 5–7 PM (your timezone)
 
 **LinkedIn:**
 - Share as a post (not just a link)
-- Write: "I've been testing a free tool that helps hiring managers compare resumes faster. Upload 2–5 resumes, get side-by-side analysis with smart ranking. No signup required. Try it: [link]"
+- Write: "I've been testing a free tool that helps hiring managers compare resumes faster. Upload 2–25 resumes, get side-by-side analysis with smart ranking. No signup required. Try it: [link]"
 - Post in relevant groups: "Hiring Managers", "Recruiters", "HR Professionals"
 - Comment on posts about hiring challenges
 
@@ -57,8 +57,8 @@ Submit to these directories (free listings):
 
 **Template for submissions:**
 ```
-Title: Resume Comparison Engine — Compare 2–5 Resumes Side-by-Side
-Description: Free tool for hiring managers to compare resumes with smart ranking, side-by-side analysis, and export to Excel. No signup required.
+Title: HireSignal — Compare 2–25 Resumes Side-by-Side
+Description: Free tool for hiring managers to compare resumes with smart ranking and side-by-side analysis. No signup required.
 Category: HR / Recruiting / Productivity
 ```
 
@@ -86,7 +86,7 @@ Category: HR / Recruiting / Productivity
 
 **YouTube:**
 - Title: "How to Compare 5 Resumes in 2 Minutes (Free Tool)"
-- Show: Upload → Compare → Export workflow
+- Show: Upload → Compare workflow
 - Add to description: Link to tool, timestamps
 - Tags: `resume comparison`, `hiring tool`, `recruiting`, `HR tech`
 
@@ -130,7 +130,7 @@ Category: HR / Recruiting / Productivity
 ### 8. Optimize Your Landing Page
 
 **Meta tags** (already done, but verify):
-- Title: "Resume Comparison Engine — Compare 2–5 Resumes in Minutes"
+- Title: "HireSignal — Compare 2–25 Resumes in Minutes"
 - Description: Include keywords: "resume comparison", "hiring tool", "recruiting"
 
 **Add to homepage:**
@@ -153,7 +153,7 @@ Subject: Free Tool for Hiring Managers — Would Love Your Feedback
 
 Hi [Name],
 
-I built a free resume comparison tool that helps hiring managers compare 2–5 resumes side-by-side in minutes. I'd love to get your feedback if you have 2 minutes to try it: [link]
+I built a free resume comparison tool that helps hiring managers compare 2–25 resumes side-by-side in minutes. I'd love to get your feedback if you have 2 minutes to try it: [link]
 
 No signup required. Would you be open to trying it and sharing your thoughts?
 

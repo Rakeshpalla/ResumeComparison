@@ -22,7 +22,7 @@ const COMPARISON = [
   {
     topic: "Scoring",
     chatgpt: "You write the instructions and check they were applied to everyone.",
-    hiresignal: "The same six criteria for every resume, each with a reason."
+    hiresignal: "The same checklist, approved by you, for every resume, with evidence for each item."
   },
   {
     topic: "What you get",
@@ -190,7 +190,7 @@ export default function HomePage() {
           <div className="page">
             <h2 className="heading !text-white">Should you just use ChatGPT?</h2>
             <p className="mt-3 max-w-[58ch] text-[19px] leading-normal">
-              For one or two resumes, it&apos;s a good choice. HireSignal is for ranking a batch against the same six criteria.
+              For one or two resumes, it&apos;s a good choice. HireSignal is for ranking a whole batch against the same checklist.
             </p>
             <table className="mt-8 block w-full text-left md:table">
               <thead className="sr-only md:not-sr-only md:table-header-group">

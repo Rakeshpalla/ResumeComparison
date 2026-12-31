@@ -1,3 +1,5 @@
+import type { RequirementResult } from "../../lib/overallScore";
+
 export type FileProblem = { filename: string; reason: string };
 
 export type ComparisonResponse = {
@@ -14,6 +16,10 @@ export type RankedCandidate = {
   rank: number;
   total: number;
   contextFitPercent: number;
+  /** Points for the job's requirements (0-70), and those plus `total` (0-100). Only with a job description. */
+  jobPoints?: number;
+  overall?: number;
+  requirements?: RequirementResult[];
   matchedKeywords: string[];
   missingKeywords: string[];
   dimensions: {

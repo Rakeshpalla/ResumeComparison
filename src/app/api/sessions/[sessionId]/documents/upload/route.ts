@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID, createHash } from "crypto";
+import { randomUUID } from "crypto";
 import { getUserFromRequest } from "../../../../../../lib/auth";
 import { prisma } from "../../../../../../lib/db";
+import { MAX_RESUMES } from "../../../../../../lib/limits";
 import { upsertDocumentMetadata } from "../../../../../../services/documentService";
 import { readAndSaveText } from "../../../../../../services/extractionService";
 import { checkRateLimit, checkUploadBytesQuota, recordUploadBytes } from "../../../../../../lib/rate-limit";
@@ -42,14 +43,14 @@ export async function POST(
 
   const session = await prisma.comparisonSession.findFirst({
     where: { id: params.sessionId, userId: user.id },
-    include: { documents: true }
+    include: { _count: { select: { documents: true } } }
   });
   if (!session) {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
-  if (session.documents.length >= 25) {
+  if (session._count.documents >= MAX_RESUMES) {
     return NextResponse.json(
-      { error: "Session already has 25 documents." },
+      { error: `This batch already has ${MAX_RESUMES} resumes.` },
       { status: 400 }
     );
   }
@@ -96,12 +97,11 @@ export async function POST(
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    const hash = createHash("sha256")
-      .update(`${file.name}:${sizeBytes}`)
-      .digest("hex")
-      .slice(0, 16);
+    // The page sends the same id when it retries a file, so a retry never adds the resume twice.
+    const sentId = formData.get("uploadId");
+    const uploadId = typeof sentId === "string" && /^[a-z0-9-]{8,64}$/i.test(sentId) ? sentId : randomUUID();
     // A unique reference only: the file itself is read here and never stored.
-    const s3Key = `not-stored/${session.id}/${hash}-${randomUUID()}.${ext}`;
+    const s3Key = `not-stored/${session.id}/${uploadId}.${ext}`;
     recordUploadBytes(user.id, sizeBytes);
 
     const document = await upsertDocumentMetadata({

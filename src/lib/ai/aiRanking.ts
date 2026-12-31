@@ -4,24 +4,21 @@ import { MIN_RESUME_TEXT_CHARS } from "../extractionErrors";
 import { callClaudeJson, isClaudeEnabled, MODEL } from "./claudeClient";
 import { callGeminiJsonWithModel } from "./geminiClient";
 import type { StrictDocumentInput } from "../strictDecisionComparison";
-import type { RankedDocument, RecommendationStrength, ScoringEngine } from "../multiDocRanking";
+import type { RankedDocument, ScoringEngine } from "../multiDocRanking";
+import { finishRanking, tidyChecklist, type JobRequirement, type Recommendation, type RequirementResult } from "../overallScore";
 
 /** A normal scoring call takes about 10-15s; allow slow ones, and leave room to retry. */
 const AI_ATTEMPT_TIMEOUT_MS = 25_000;
-/** All attempts for one resume. Must stay below the rank route's 60s limit. */
+/** All attempts for one resume. Must stay below the score route's 60s limit. */
 export const AI_DEADLINE_MS = 50_000;
 
 type AiRankingResult = {
   ranked: RankedDocument[];
   /** Resumes the AI could not score, so they are left out of the ranking. */
   unscored: { id: string; filename: string }[];
-  /** New AI answers to save, so opening the results again shows the same scores at once. */
-  newScores: { documentId: string; key: string; value: string }[];
-  recommendation: {
-    strength: RecommendationStrength;
-    headline: string;
-    subtext: string;
-  };
+  /** False when there was no job description, or it stated no requirements. */
+  jobUsed: boolean;
+  recommendation: Recommendation;
 };
 
 // Per-resume scoring result (what Claude returns for a SINGLE resume).
@@ -29,9 +26,8 @@ type AiPerResumeScore = {
   total: number;
   clarity: number;
   riskHygiene: number;
-  contextFitPercent: number;
-  matchedKeywords: string[];
-  missingKeywords: string[];
+  /** One result per checklist item, in checklist order. Empty when there is no job description. */
+  requirements: RequirementResult[];
   dimensions: {
     dimension: string;
     score: number;
@@ -41,6 +37,23 @@ type AiPerResumeScore = {
   risks: { riskType: string; level: "High" | "Medium" | "Low"; bullets: string[] }[];
   interviewKit: { verifyQuestions: string[]; proofRequests: string[] };
 };
+
+/** How many requirements the AI may suggest. The recruiter can add more. */
+const MAX_SUGGESTED = 12;
+
+const CHECKLIST_PROMPT = `You turn a job description into a short checklist for reading resumes.
+
+RULES:
+- List only requirements the job description states. Never add one it does not mention, even if it is usual for the role.
+- A job description can be a few keywords. Then each keyword is one requirement.
+- Each item must be something a resume can show: a skill, a kind of experience, a number of years, a qualification or a responsibility.
+- One idea per item, at most 12 words, in the job description's own words. Merge repeats. At most ${MAX_SUGGESTED} items, most important first.
+- "must" is false only when the text says it is preferred, a bonus or nice to have. Otherwise it is true.
+- Leave out pay, benefits, location, company information and how to apply.
+- If the text states no requirements at all, return an empty list.
+
+OUTPUT (raw JSON only, no markdown):
+{ "requirements": [ { "text": "<requirement>", "must": true } ] }`;
 
 const DIMENSIONS = [
   "Role Fit",
@@ -56,7 +69,14 @@ const DIMENSIONS = [
 // many resumes against the same JD.
 const SYSTEM_PROMPT = `You are a senior technical recruiter with 15+ years of experience screening engineering, product, and design candidates. You are rigorous, evidence-based, and skeptical of unsupported claims.
 
-Your job: score ONE resume on 6 dimensions and produce a defensible interview kit.
+Your job: check ONE resume against a fixed checklist, score it on 6 dimensions, and produce a defensible interview kit.
+
+CHECKLIST (one result for every numbered item, using its number as the id):
+- "met": the work history, projects or qualifications clearly show it
+- "partly": related or weaker experience, or it is only listed as a skill with nothing to back it up
+- "missing": nothing in the resume supports it
+The recruiter wrote the final checklist. It overrides the job description, and every item is required even if the job description never mentions it.
+Judge meaning, not exact words ("payments" can support "fintech"). For met and partly, "evidence" must be copied word for word from the resume. For missing, leave it empty. "note" says what the resume shows or lacks for that item, in at most 12 words. It is only about the resume: never comment on the job or on whether the item is needed.
 
 SCORING RUBRIC (each dimension 1-5):
 
@@ -106,17 +126,17 @@ CRITICAL RULES:
 - Base every score on specific evidence FROM THE RESUME — quote real bullets
 - Do NOT give 5/5 generously — most resumes score 3 on most dimensions
 - A polished resume for an unrelated role gets HIGH Clarity but LOW Role Fit
-- Keep it short: evidenceSnippet max 15 words, scoreReason max 20 words, at most 6 matchedKeywords, 6 missingKeywords, 3 risks with 1 bullet each, 3 verifyQuestions and 2 proofRequests (max 25 words each)
-- contextFitPercent must reflect SEMANTIC overlap with the JD (e.g., "payments" matches "fintech"), 0-100
+- Keep it short: evidenceSnippet max 15 words, scoreReason max 20 words, evidence max 15 words, at most 3 risks with 1 bullet each, 3 verifyQuestions and 2 proofRequests (max 25 words each)
+- Do not add, skip or reword checklist items
 
 OUTPUT (raw JSON only, no markdown):
 {
   "total": <sum of 6 dimension scores, 6-30>,
   "clarity": <1-5, same as Clarity & Structure>,
   "riskHygiene": <1-5, same as Risk Signals>,
-  "contextFitPercent": <0-100>,
-  "matchedKeywords": ["<JD requirement candidate clearly satisfies>"],
-  "missingKeywords": ["<JD requirement candidate doesn't address>"],
+  "requirements": [
+    { "id": <item number>, "status": "met" | "partly" | "missing", "evidence": "<exact quote or empty>", "note": "<why>" }
+  ],
   "dimensions": [
     { "dimension": "Role Fit", "score": <1-5>, "evidenceSnippet": "<quote from resume>", "scoreReason": "<one sentence with specifics>" },
     { "dimension": "Scope & Seniority", "score": <1-5>, "evidenceSnippet": "<quote>", "scoreReason": "<reason>" },
@@ -134,18 +154,45 @@ OUTPUT (raw JSON only, no markdown):
   }
 }`;
 
-function buildUserMessageForResume(doc: StrictDocumentInput, contextText: string): string {
-  const jdSection = contextText.trim()
-    ? `JOB DESCRIPTION:\n"""\n${contextText.slice(0, 4000)}\n"""\n\n`
-    : "No job description provided — evaluate on general resume quality. Set contextFitPercent to 0 and leave matchedKeywords/missingKeywords empty.\n\n";
+function buildUserMessageForResume(doc: StrictDocumentInput, contextText: string, checklist: JobRequirement[]): string {
+  const jdSection =
+    checklist.length > 0
+      ? `JOB DESCRIPTION:\n"""\n${contextText.slice(0, 4000)}\n"""\n\nCHECKLIST (the recruiter requires every item):\n${checklist.map((r, i) => `${i + 1}. ${r.text}`).join("\n")}\n\n`
+      : 'No job requirements provided — evaluate on general resume quality and return an empty "requirements" list.\n\n';
 
   return `${jdSection}RESUME (filename: "${doc.filename}"):\n"""\n${doc.normalizedText.slice(0, 12000)}\n"""\n\nScore this resume per the rubric. Return only valid JSON.`;
 }
 
+const checklistSchema = z.object({
+  requirements: z.array(z.object({ text: z.string().trim().min(1).max(200), must: z.boolean().catch(true) }))
+});
+
+/** The requirements in a job description, read once so every candidate is checked against the same list. */
+export async function readJobRequirements(contextText: string): Promise<JobRequirement[] | null> {
+  const user = `JOB DESCRIPTION:\n"""\n${contextText.slice(0, 12000)}\n"""\n\nReturn only valid JSON.`;
+  const validate = (raw: unknown) => {
+    const parsed = checklistSchema.safeParse(raw);
+    return parsed.success ? tidyChecklist(parsed.data.requirements).slice(0, MAX_SUGGESTED) : null;
+  };
+  if (isClaudeEnabled()) {
+    const list = await callClaudeJson<JobRequirement[]>({ system: CHECKLIST_PROMPT, user, maxTokens: 1500, timeoutMs: 15_000, deadlineMs: 30_000, validate });
+    if (list) return list;
+  }
+  const gemini = await callGeminiJsonWithModel<unknown>(`${CHECKLIST_PROMPT}\n\n${user}`);
+  return gemini && validate(gemini.data);
+}
+
 const perResumeSchema = z.object({
-  contextFitPercent: z.number().min(0).max(100).nullish(),
-  matchedKeywords: z.array(z.string()).catch([]),
-  missingKeywords: z.array(z.string()).catch([]),
+  requirements: z
+    .array(
+      z.object({
+        id: z.coerce.number(),
+        status: z.enum(["met", "partly", "missing"]),
+        evidence: z.string().nullish(),
+        note: z.string().nullish()
+      })
+    )
+    .nullish(),
   dimensions: z.array(
     z.object({
       dimension: z.string(),
@@ -168,11 +215,13 @@ const perResumeSchema = z.object({
     .catch({ verifyQuestions: [], proofRequests: [] })
 });
 
+const SAYS_NOT_NEEDED = /\birrelevant\b|\b(not|or) (relevant|required|needed|necessary)\b/i;
+
 /**
  * Accept an AI answer only if every score is really there. A missing or out-of-range score
  * rejects the answer (so it is retried) instead of being replaced by a made-up default.
  */
-export function parsePerResumeScore(raw: unknown, hasJd: boolean): AiPerResumeScore | null {
+export function parsePerResumeScore(raw: unknown, checklist: JobRequirement[]): AiPerResumeScore | null {
   const parsed = perResumeSchema.safeParse(raw);
   if (!parsed.success) return null;
   const data = parsed.data;
@@ -183,7 +232,17 @@ export function parsePerResumeScore(raw: unknown, hasJd: boolean): AiPerResumeSc
     if (!found) return null;
     dimensions.push(found);
   }
-  if (hasJd && typeof data.contextFitPercent !== "number") return null;
+  const requirements: RequirementResult[] = [];
+  for (const [i, item] of checklist.entries()) {
+    const found = data.requirements?.find((r) => r.id === i + 1);
+    if (!found) return null;
+    const evidence = found.status === "missing" ? "" : found.evidence?.trim() ?? "";
+    // Full credit needs something from the resume to point at.
+    const status = found.status === "met" && !evidence ? "partly" : found.status;
+    const note = found.note?.trim() ?? "";
+    // The recruiter decides what the job needs, so a remark that an item isn't needed is dropped.
+    requirements.push({ ...item, status, evidence, note: status === "missing" && SAYS_NOT_NEEDED.test(note) ? "" : note });
+  }
 
   const scoreOf = (name: (typeof DIMENSIONS)[number]) => dimensions[DIMENSIONS.indexOf(name)].score;
   return {
@@ -193,38 +252,37 @@ export function parsePerResumeScore(raw: unknown, hasJd: boolean): AiPerResumeSc
     total: dimensions.reduce((sum, d) => sum + d.score, 0),
     clarity: scoreOf("Clarity & Structure"),
     riskHygiene: scoreOf("Risk Signals"),
-    // Without a job description there is nothing to fit, so there is no fit score.
-    contextFitPercent: hasJd ? data.contextFitPercent ?? 0 : 0
+    requirements
   };
 }
 
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
+/** One resume's AI score, as it is saved. */
+export type SavedScore = { score: AiPerResumeScore; engine: ScoringEngine };
+
+/**
+ * Identifies the question put to the AI for one job. Any change to the job, rubric or model changes the
+ * key, so an old score is never reused. A resume's own text never changes once it has been read.
+ */
+export function jobKeyFor(contextText: string): string {
+  const question = buildUserMessageForResume({ id: "", filename: "", normalizedText: "", attributes: [] }, contextText, [{ text: contextText, must: true }]);
+  return createHash("sha256").update([MODEL, SYSTEM_PROMPT, CHECKLIST_PROMPT, question].join("\0")).digest("hex");
 }
 
-async function scoreOneResume(
-  doc: StrictDocumentInput,
-  contextText: string,
-  saved: Map<string, string>
-): Promise<{ score: AiPerResumeScore; engine: ScoringEngine; saveAs?: string } | null> {
+/**
+ * Identifies scores made with one version of the checklist. Must-have or nice-to-have is left out on
+ * purpose: it only changes the arithmetic, so changing it needs no new AI scoring.
+ */
+export function scoreKeyFor(jobKey: string, checklist: JobRequirement[]): string {
+  return createHash("sha256").update(JSON.stringify([jobKey, ...checklist.map((r) => r.text)])).digest("hex");
+}
+
+export async function scoreOneResume(doc: StrictDocumentInput, contextText: string, checklist: JobRequirement[]): Promise<SavedScore | null> {
   if (doc.normalizedText.trim().length < MIN_RESUME_TEXT_CHARS) {
     console.warn("[ai] skipped resume with too little text", { documentId: doc.id });
     return null;
   }
-  const user = buildUserMessageForResume(doc, contextText);
-  const validate = (raw: unknown) => parsePerResumeScore(raw, contextText.trim().length > 0);
-
-  // Any change to the resume, job, rubric or model changes the key, so an old score is never reused.
-  const key = createHash("sha256").update([MODEL, SYSTEM_PROMPT, user].join("\0")).digest("hex");
-  const savedAnswer = saved.get(key);
-  if (savedAnswer) {
-    const score = validate(parseJson(savedAnswer));
-    if (score) return { score, engine: "claude" };
-  }
+  const user = buildUserMessageForResume(doc, contextText, checklist);
+  const validate = (raw: unknown) => parsePerResumeScore(raw, checklist);
 
   if (isClaudeEnabled()) {
     const score = await callClaudeJson<AiPerResumeScore>({
@@ -235,7 +293,7 @@ async function scoreOneResume(
       deadlineMs: AI_DEADLINE_MS,
       validate
     });
-    if (score) return { score, engine: "claude", saveAs: key };
+    if (score) return { score, engine: "claude" };
   }
 
   // Fall through to Gemini (legacy single-prompt format)
@@ -246,61 +304,15 @@ async function scoreOneResume(
   return { score, engine: geminiResult.modelName as ScoringEngine };
 }
 
-function recommendationFor(ranked: RankedDocument[], contextUsed: boolean): { strength: RecommendationStrength; headline: string; subtext: string } {
-  if (ranked.length === 0) {
-    return { strength: "none", headline: "No candidates analyzed", subtext: "" };
-  }
-  const top = ranked[0];
-  const second = ranked[1];
-  const gap = second ? top.total - second.total : top.total;
-  const topFit = top.contextFitPercent;
-
-  if (contextUsed && topFit < 20) {
-    return {
-      strength: "none",
-      headline: "None of these resumes match the job description",
-      subtext: topFit === 0
-        ? "Zero overlap between the JD and any resume. Source candidates with relevant domain experience."
-        : `The strongest resume only overlaps ${topFit}% with the JD. Treat the #1 slot with caution.`
-    };
-  }
-  if (top.total < 18) {
-    return { strength: "none", headline: "No strong candidates found", subtext: "None of the uploaded resumes show enough quantified evidence to recommend." };
-  }
-  if (gap <= 2) {
-    return { strength: "weak", headline: "Candidates are nearly tied", subtext: `Top two within ${gap} points — interview both.` };
-  }
-  if (top.total >= 27 && gap >= 4) {
-    return { strength: "strong", headline: "Clear frontrunner identified", subtext: `${top.filename} leads by ${gap} points with strong evidence across dimensions.` };
-  }
-  if (top.total >= 23 && gap >= 3) {
-    return { strength: "moderate", headline: "One candidate shows a meaningful lead", subtext: `${top.filename} leads by ${gap} points. Prioritize them but interview the runner-up.` };
-  }
-  return { strength: "weak", headline: "Slight edge, but not decisive", subtext: `Top candidate leads by ${gap} points — consider interviewing both.` };
-}
-
-export async function aiRankDocuments(params: {
-  docs: StrictDocumentInput[];
-  contextText: string;
-  /** Saved AI answers by key (see scoreCache). */
-  saved?: Map<string, string>;
-}): Promise<AiRankingResult | null> {
-  const { docs, contextText, saved = new Map() } = params;
-  if (docs.length === 0) return null;
-
-  // Parallelize: score every resume in its own Claude call. Prompt-caching on
-  // the system prompt makes this cheap. With 25 resumes, total wall time is
-  // ~max(per-call), not sum — typically 5-8s instead of 60s+.
-  const results = await Promise.all(
-    docs.map((doc) =>
-      scoreOneResume(doc, contextText, saved).catch((err) => {
-        console.error("[ai] scoring failed", { documentId: doc.id, errorType: err instanceof Error ? err.name : "unknown" });
-        return null;
-      })
-    )
-  );
-
-  // Fewer than two AI scores can't be compared: signal failure so the route uses keyword scoring for all.
+/** Rank the resumes that have an AI score. Returns null when fewer than two do, so the caller uses the rules for all. */
+export function rankScored(params: {
+  docs: { id: string; filename: string }[];
+  scores: Map<string, SavedScore>;
+  /** The checklist as it is now, for which items are must-haves. */
+  checklist: JobRequirement[];
+}): AiRankingResult | null {
+  const { docs, scores, checklist } = params;
+  const results = docs.map((doc) => scores.get(doc.id) ?? null);
   if (results.filter((r) => r !== null).length < 2) return null;
 
   // A resume the AI couldn't score is reported by name, never given a placeholder score.
@@ -312,6 +324,7 @@ export async function aiRankDocuments(params: {
     const result = results[i];
     if (!result) return [];
     const s = result.score;
+    const requirements = s.requirements.map((q, n) => ({ ...q, must: checklist[n]?.must ?? q.must }));
     return [
       {
         id: doc.id,
@@ -320,9 +333,10 @@ export async function aiRankDocuments(params: {
         total: s.total,
         clarity: s.clarity,
         riskHygiene: s.riskHygiene,
-        contextFitPercent: s.contextFitPercent,
-        matchedKeywords: s.matchedKeywords,
-        missingKeywords: s.missingKeywords,
+        contextFitPercent: 0, // set by finishRanking
+        requirements,
+        matchedKeywords: requirements.filter((q) => q.status !== "missing").map((q) => q.text),
+        missingKeywords: requirements.filter((q) => q.status === "missing").map((q) => q.text),
         dimensions: s.dimensions,
         risks: s.risks,
         interviewKit: s.interviewKit,
@@ -331,22 +345,10 @@ export async function aiRankDocuments(params: {
     ];
   });
 
-  // Sort: Context Fit % desc → total dim score desc → quantified metrics desc
-  ranked.sort((a, b) => {
-    if (b.contextFitPercent !== a.contextFitPercent) return b.contextFitPercent - a.contextFitPercent;
-    if (b.total !== a.total) return b.total - a.total;
-    if (b.clarity !== a.clarity) return b.clarity - a.clarity;
-    return b.riskHygiene - a.riskHygiene;
-  });
-  ranked.forEach((r, i) => { r.rank = i + 1; });
+  // Among equal scores, the clearer and lower-risk resume is listed first.
+  ranked.sort((a, b) => b.total - a.total || b.clarity - a.clarity || b.riskHygiene - a.riskHygiene);
+  // Text with no requirements in it can't be matched, so those resumes are ranked on strength alone.
+  const jobUsed = results.some((r) => r !== null && r.score.requirements.length > 0);
 
-  return {
-    ranked,
-    unscored,
-    newScores: docs.flatMap((doc, i) => {
-      const result = results[i];
-      return result?.saveAs ? [{ documentId: doc.id, key: result.saveAs, value: JSON.stringify(result.score) }] : [];
-    }),
-    recommendation: recommendationFor(ranked, contextText.trim().length > 0)
-  };
+  return { ...finishRanking(ranked, jobUsed), unscored, jobUsed };
 }

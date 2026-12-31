@@ -1,3 +1,4 @@
+import type { RequirementResult } from "./overallScore";
 import {
   LENS_DIMENSIONS,
   parseLensParam,
@@ -7,6 +8,7 @@ import {
   type StrictDocumentInput,
   type SingleDocumentScore
 } from "./strictDecisionComparison";
+import { parseJob, scoreResume, type RuleDimension } from "./ruleScoring";
 import { calculateEnhancedMetadata, type EnhancedMetadata } from "./enhancedMetadata";
 
 export type RankingContext = {
@@ -30,7 +32,13 @@ export type RankedDocument = {
   total: number;
   clarity: number;
   riskHygiene: number;
+  /** Share of the job's requirements met. */
   contextFitPercent: number;
+  /** Points for the job's requirements (0-70), and those plus `total` (0-100). Only with a job description. */
+  jobPoints?: number;
+  overall?: number;
+  /** The job's checklist, the same for every candidate. Rule-based scores have none. */
+  requirements?: RequirementResult[];
   matchedKeywords: string[];
   missingKeywords: string[];
   dimensions: {
@@ -579,12 +587,30 @@ export function rankDocuments(
   const useTieBreakers = options?.useTieBreakers !== false;
   const dimensions = LENS_DIMENSIONS[lens];
   const keywords = contextText && contextText.trim().length > 0 ? extractContextKeywords({ lens, contextText }) : [];
+  const job = lens === "HIRING" && contextText && isContextMeaningful(contextText) ? parseJob(contextText) : null;
 
   const scored: (SingleDocumentScore & {
     contextFitPercent: number;
     matched: string[];
     missing: string[];
+    ruleDimensions?: RuleDimension[];
   })[] = docs.map((doc) => {
+    if (lens === "HIRING") {
+      const r = scoreResume(doc.normalizedText, job);
+      const scoreOf = (name: string) => r.dimensions.find((d) => d.dimension === name)?.score ?? 1;
+      return {
+        lens,
+        doc,
+        total: r.total,
+        clarity: scoreOf("Clarity & Structure"),
+        riskHygiene: scoreOf("Risk Signals"),
+        dimensions: r.dimensions.map((d) => ({ ...d, evidence: [d.evidenceSnippet] })),
+        ruleDimensions: r.dimensions,
+        contextFitPercent: r.fit,
+        matched: r.matched,
+        missing: r.missing
+      };
+    }
     const score = scoreSingleDocument({ lens, doc });
     const combined = `${doc.filename}\n${doc.normalizedText}\n${doc.attributes.map((a) => a.value).join("\n")}`;
     const { fit, matched, missing } = matchKeywords({ keywords, haystack: combined });
@@ -643,7 +669,7 @@ export function rankDocuments(
           dimension: d.dimension,
           score: d.score,
           evidenceSnippet: snippet,
-          scoreReason: scoreReason(d.score, d.dimension, snippet)
+          scoreReason: (!emptyDoc && s.ruleDimensions?.find((r) => r.dimension === d.dimension)?.scoreReason) || scoreReason(d.score, d.dimension, snippet)
         };
       }),
       risks,

@@ -6,7 +6,7 @@
 export function ThankYouCard({ usefulnessRating }: { usefulnessRating: number }) {
   const tipBlock = getTipBlock(usefulnessRating);
   const shareUrl = typeof window !== "undefined" ? window.location.origin + "/feedback" : "";
-  const tweetText = `I just tried HireSignal: rank 2 to 25 resumes and see the reasons behind each score.`;
+  const tweetText = `I just tried HireSignal: rank 2 to 500 resumes and see the reasons behind each score.`;
   const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}`;
 
   return (
@@ -33,7 +33,7 @@ function getTipBlock(rating: number): string {
     return "Use the scores to plan structured interview questions.";
   }
   if (rating >= 2) {
-    return "Paste a job description with your resumes. Without one there is no job fit score.";
+    return "Paste a job description with your resumes. Without one we can't check them against the job.";
   }
-  return "Sorry it wasn't useful. Paste a job description with your resumes if you didn't this time: without one there is no job fit score.";
+  return "Sorry it wasn't useful. Paste a job description with your resumes if you didn't this time: without one we can't check them against the job.";
 }

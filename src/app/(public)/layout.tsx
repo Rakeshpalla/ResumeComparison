@@ -6,7 +6,7 @@ import { buildMetadata } from "../../lib/metadata";
 export const metadata = buildMetadata({
   title: "Resume Comparison Tool",
   description:
-    "Structured resume comparison. Compare 2-25 resumes (PDF/DOCX) and get hiring insights. Make better hiring decisions, faster.",
+    "Structured resume comparison. Compare 2-500 resumes (PDF/DOCX) and get hiring insights. Make better hiring decisions, faster.",
 });
 
 export default function PublicLayout({ children }: { children: ReactNode }) {

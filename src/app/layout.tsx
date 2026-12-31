@@ -22,7 +22,7 @@ export const metadata = {
   ...buildMetadata({
     title: "HireSignal | AI Resume Screening for Recruiters",
     description:
-      "AI-powered resume screening for solo recruiters. Upload up to 25 candidates, get a structured shortlist in seconds. Free to use, no credit card required.",
+      "AI-powered resume screening for solo recruiters. Upload up to 500 candidates, get a structured shortlist in minutes. Free to use, no credit card required.",
     path: "/",
   }),
   metadataBase: new URL(getBaseUrl()),

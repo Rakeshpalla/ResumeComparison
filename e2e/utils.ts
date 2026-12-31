@@ -13,6 +13,8 @@ export function attachConsoleErrorFail(page: Page) {
     if (source.includes("/_vercel/")) return;
     // A first-time visitor is refused once, then given a guest session.
     if (/\/api\/sessions\b/.test(source) && source.includes("401")) return;
+    // Signing out clears site data, which can cut off a link Next.js was preloading. It then loads normally.
+    if (msg.text().startsWith("Failed to fetch RSC payload")) return;
     errors.push(msg.text());
   });
   page.on("pageerror", (err) => errors.push(String(err)));
@@ -23,6 +25,9 @@ export function attachConsoleErrorFail(page: Page) {
 }
 
 export async function registerAndGoToUpload(page: Page) {
+  // Sign-ups are limited per network address. Each test acts as its own visitor, so the suite can't block itself.
+  const part = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${part()}.${part()}.${part()}` });
   // Most deployments run in guest mode; /upload should be accessible.
   // If the app redirects to /login (auth-required mode), fall back to UI registration.
   await page.goto("/upload");

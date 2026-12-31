@@ -24,8 +24,7 @@ export async function GET(
       documents: {
         orderBy: { createdAt: "asc" },
         include: { extracted: { where: { name: EXTRACTION_ERROR_FIELD } } }
-      },
-      normalized: true
+      }
     }
   });
 
@@ -38,7 +37,10 @@ export async function GET(
     { key: string; displayName: string; values: Record<string, string> }
   >();
 
-  for (const attribute of session.normalized) {
+  // The side-by-side details are only useful for a small batch, and very large for a big one.
+  const normalized =
+    session.documents.length <= 25 ? await prisma.normalizedAttribute.findMany({ where: { sessionId: session.id } }) : [];
+  for (const attribute of normalized) {
     const existing = rowsMap.get(attribute.key) || {
       key: attribute.key,
       displayName: attribute.displayName,

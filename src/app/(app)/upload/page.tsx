@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { trackUpload } from "../../../lib/analytics-events";
+import { MAX_FILE_MB, MAX_RESUMES as MAX_FILES } from "../../../lib/limits";
+import { runPool } from "../../../lib/pool";
 
 type UploadStatus = "idle" | "uploading" | "processing" | "complete" | "error";
 
@@ -13,9 +15,9 @@ type Item = {
   state: "ready" | "uploading" | "uploaded" | "failed";
 };
 
-const MAX_FILES = 25;
-/** The host rejects requests over 4.5 MB, so stop larger files before they are sent. */
-const MAX_FILE_MB = 4;
+/** Files sent at the same time, and how often one is tried again after a dropped connection or a busy server. */
+const UPLOAD_LANES = 5;
+const UPLOAD_TRIES = 3;
 const TYPE_BY_EXTENSION: Record<string, string> = {
   pdf: "application/pdf",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -167,20 +169,32 @@ export default function UploadPage() {
         }
       }
 
-      setItems((prev) => prev.map((i) => (i.problem ? i : { ...i, state: "uploading" as const })));
+      setItems((prev) => prev.map((i) => (i.problem ? i : { ...i, state: "ready" as const })));
 
-      const uploadPromises = selectedFiles.map(async (file, index) => {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const uploadResponse = await fetch(
-          `/api/sessions/${currentSessionId}/documents/upload`,
-          {
+      const uploadOne = async (file: File, index: number) => {
+        setItemState(index, "uploading");
+        const uploadId = crypto.randomUUID();
+        const send = () => {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("uploadId", uploadId);
+          return fetch(`/api/sessions/${currentSessionId}/documents/upload`, {
             method: "POST",
             credentials: "include",
             body: formData
+          });
+        };
+        let uploadResponse: Response | null = null;
+        for (let attempt = 1; uploadResponse === null; attempt++) {
+          const lastTry = attempt === UPLOAD_TRIES;
+          try {
+            const response = await send();
+            if (response.status < 500 || lastTry) uploadResponse = response;
+          } catch (err) {
+            if (lastTry) throw err;
           }
-        );
+          if (uploadResponse === null) await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+        }
 
         if (uploadResponse.status === 401) {
           window.location.href = process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true" ? "/login" : "/upload";
@@ -192,16 +206,21 @@ export default function UploadPage() {
 
         const data = await uploadResponse.json();
         setItemState(index, "uploaded");
-        return { id: data.documentId, filename: file.name };
-      });
+        return { id: data.documentId as string, filename: file.name };
+      };
 
+      // A few at a time, so a large batch doesn't flood the connection.
       // One rejected file must not stop the others, as long as two are left to compare.
-      uploadPromises.forEach((upload, index) => upload.catch(() => setItemState(index, "failed")));
-      const settled = await Promise.allSettled(uploadPromises);
-      const results = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
-      const rejected = settled.flatMap((r, i) =>
-        r.status === "rejected" ? [{ filename: selectedFiles[i].name, error: r.reason as unknown }] : []
-      );
+      const results: { id: string; filename: string }[] = [];
+      const rejected: { filename: string; error: unknown }[] = [];
+      await runPool(selectedFiles, UPLOAD_LANES, async (file, index) => {
+        try {
+          results.push(await uploadOne(file, index));
+        } catch (uploadError) {
+          setItemState(index, "failed");
+          rejected.push({ filename: file.name, error: uploadError });
+        }
+      });
       if (rejected.length > 0 && results.length < 2) {
         const serverRejection = rejected.find((r) => r.error instanceof UploadServerError);
         if (!serverRejection) throw rejected[0].error;
@@ -281,6 +300,12 @@ export default function UploadPage() {
         throw new Error(body.error || "The resumes could not be read. Please try again.");
       }
       setStatus("complete");
+      try {
+        // The text now belongs to this batch's results. The next batch starts blank.
+        window.sessionStorage.removeItem("uploadContextText");
+      } catch {
+        // ignore
+      }
       window.location.replace(`/compare/${id}`);
       return true;
     } catch (err) {
@@ -313,7 +338,7 @@ export default function UploadPage() {
     status === "uploading"
       ? { title: `Uploading: ${uploadedCount} of ${usable.length} done`, detail: "Keep this page open." }
       : status === "processing" || status === "complete"
-        ? { title: `Reading ${plural(usable.length)}`, detail: "Next we score them. Usually under a minute in total." }
+        ? { title: `Reading ${plural(usable.length)}`, detail: "Next we score them. Large batches take a few minutes." }
         : usable.length === 0
           ? { title: "No resumes yet", detail: "Add at least two to rank them." }
           : usable.length === 1
@@ -322,12 +347,16 @@ export default function UploadPage() {
               ? { title: `${usable.length} resumes added`, detail: `The limit is ${MAX_FILES}. Remove ${usable.length - MAX_FILES} to continue.` }
               : { title: `${usable.length} resumes ready`, detail: "They'll be stored and sent to our AI provider for scoring." };
 
+  // Files that need attention come first, so they can't be missed in a long list.
+  const listed = [...items.filter((i) => i.problem), ...usable];
+
   function pillFor(item: Item) {
     if (item.problem) return { label: "Not added", tone: "bg-bad-soft text-bad" };
     if (item.state === "failed") return { label: "Not uploaded", tone: "bg-bad-soft text-bad" };
     if (item.state === "uploading") return { label: "Uploading", tone: "animate-pulse bg-warn-soft text-warn" };
     if (status === "processing" || status === "complete") return { label: "Reading", tone: "animate-pulse bg-warn-soft text-warn" };
     if (item.state === "uploaded") return { label: "Uploaded", tone: "bg-ok-soft text-ok" };
+    if (status === "uploading") return { label: "Waiting", tone: "bg-sand text-muted" };
     return { label: "Ready", tone: "bg-ok-soft text-ok" };
   }
 
@@ -341,10 +370,11 @@ export default function UploadPage() {
           <h2 className="subheading">
             <label htmlFor="job-description">Job description</label>
           </h2>
-          <p id="job-hint" className="text-muted">Optional, but you only get a job fit score with one.</p>
+          <p id="job-hint" className="text-muted">Optional, but only then can we check resumes against the job.</p>
           <textarea
             id="job-description"
             aria-describedby="job-hint"
+            autoComplete="off"
             className="input mt-3.5 min-h-[170px] flex-1 resize-y lg:min-h-[340px]"
             value={contextText}
             placeholder="Paste the job description or your must-haves"
@@ -399,8 +429,18 @@ export default function UploadPage() {
           </div>
 
           {items.length > 0 && (
-            <ul className="mt-3" aria-label="Added files">
-              {items.map((item) => {
+            <div className="mt-4 flex items-baseline justify-between gap-3 border-b border-rule pb-2">
+              <p className="font-bold">{items.length === 1 ? "1 file added" : `${items.length} files added`}</p>
+              {!busy && (
+                <button type="button" className="link py-2" onClick={() => changeItems(() => [])}>
+                  Remove all
+                </button>
+              )}
+            </div>
+          )}
+          {items.length > 0 && (
+            <ul className="max-h-[440px] overflow-y-auto pr-1" aria-label="Added files" tabIndex={0}>
+              {listed.map((item) => {
                 const pill = pillFor(item);
                 const ext = extension(item.file.name);
                 return (

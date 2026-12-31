@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ContactEmail } from "../../../../components/ContactEmail";
 import { trackComparison } from "../../../../lib/analytics-events";
-import { Progress } from "../../../../components/results/Progress";
+import { scoreInGroups } from "../../../../lib/scoreInGroups";
+import type { JobRequirement } from "../../../../lib/overallScore";
+import { ChecklistEditor } from "../../../../components/results/ChecklistEditor";
+import { ExportMenu } from "../../../../components/results/ExportMenu";
+import { Progress, type Scored } from "../../../../components/results/Progress";
 import { candidateName, RankedList } from "../../../../components/results/RankedList";
 import type { ComparisonResponse, FileProblem, RankResponse } from "../../../../components/results/types";
 
@@ -14,6 +18,19 @@ const signInPage = () => (process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true" ? "/l
 function firstLine(text: string) {
   const line = text.trim().split("\n")[0].trim();
   return line.length > 90 ? `${line.slice(0, 90).trimEnd()}…` : line;
+}
+
+async function postChecklist(sessionId: string, body: object, signal?: AbortSignal) {
+  const response = await fetch(`/api/sessions/${sessionId}/checklist`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+    signal
+  });
+  if (response.status === 401) window.location.href = signInPage();
+  if (!response.ok) throw new Error();
+  return (await response.json()) as { requirements: JobRequirement[] | null; confirmed: boolean };
 }
 
 function Problem({ title, message, onRetry }: { title: string; message: string; onRetry?: () => void }) {
@@ -45,9 +62,14 @@ export default function ComparePage() {
   const [error, setError] = useState<string | null>(null);
   const [rank, setRank] = useState<RankResponse | null>(null);
   const [rankFailed, setRankFailed] = useState(false);
+  const [scored, setScored] = useState<Scored | null>(null);
   const [attempt, setAttempt] = useState(0);
   // null until the saved job description has been looked up, so the first ranking already uses it.
   const [job, setJob] = useState<string | null>(null);
+  // The checklist for `job`. Scoring waits until the recruiter has approved it. Without a job
+  // description, or when the AI couldn't make a list, `items` is null and scoring goes straight ahead.
+  const [list, setList] = useState<{ job: string; items: JobRequirement[] | null; approved: boolean; version: number } | null>(null);
+  const [editingList, setEditingList] = useState(false);
   const [draft, setDraft] = useState("");
   const [editingJob, setEditingJob] = useState(false);
   const [uploadFailures, setUploadFailures] = useState<FileProblem[]>([]);
@@ -108,6 +130,31 @@ export default function ComparePage() {
 
   useEffect(() => {
     if (!ready || job === null) return;
+    if (!job) {
+      setList({ job, items: null, approved: true, version: 0 });
+      return;
+    }
+    const controller = new AbortController();
+    setRankFailed(false);
+    (async () => {
+      try {
+        const { requirements, confirmed } = await postChecklist(sessionId, { contextText: job }, controller.signal);
+        setList((prev) => {
+          const same = prev?.job === job && prev.approved && confirmed;
+          return same ? prev : { job, items: requirements, approved: confirmed || requirements === null, version: 0 };
+        });
+      } catch {
+        if (!controller.signal.aborted) setRankFailed(true);
+      }
+    })();
+    return () => controller.abort();
+  }, [sessionId, ready, job, attempt]);
+
+  const cleared = list !== null && list.job === job && list.approved;
+  const version = list?.version;
+
+  useEffect(() => {
+    if (!ready || job === null || !cleared) return;
     if (!tracked.current) {
       tracked.current = true;
       trackComparison(count ?? 0, job.length > 0);
@@ -115,19 +162,50 @@ export default function ComparePage() {
     const controller = new AbortController();
     setRank(null);
     setRankFailed(false);
+    setScored(null);
+    const post = async (path: string, body: object) => {
+      const response = await fetch(`/api/sessions/${sessionId}/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contextText: job, ...body }),
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (response.status === 401) window.location.href = signInPage();
+      return response;
+    };
     (async () => {
       try {
-        const response = await fetch(`/api/sessions/${sessionId}/rank?lens=hiring`, {
-          cache: "no-store",
-          signal: controller.signal,
-          ...(job
-            ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contextText: job }) }
-            : {})
-        });
-        if (response.status === 401) {
-          window.location.href = signInPage();
-          return;
+        // Ask which resumes still need a score, score those in small groups, then rank everyone together.
+        const check = await post("score", {});
+        if (!check.ok) throw new Error();
+        const { pending } = (await check.json()) as { pending: string[] };
+        if (pending.length > 0) {
+          const total = count ?? pending.length;
+          const before = Math.max(total - pending.length, 0);
+          const started = Date.now();
+          setScored({ done: before, total, minutesLeft: null });
+          await scoreInGroups(
+            pending,
+            async (documentIds) => {
+              if (controller.signal.aborted) return "stop";
+              try {
+                const response = await post("score", { documentIds });
+                if (response.status === 429 || response.status === 401) return "stop";
+                return response.ok ? ((await response.json()) as { pending: string[] }).pending : documentIds;
+              } catch {
+                return documentIds;
+              }
+            },
+            (done) => {
+              if (controller.signal.aborted) return;
+              const msLeft = ((Date.now() - started) / done) * (pending.length - done);
+              setScored({ done: before + done, total, minutesLeft: pending.length > 30 ? Math.ceil(msLeft / 60_000) : null });
+            }
+          );
+          if (controller.signal.aborted) return;
         }
+        const response = await post("rank", {});
         if (!response.ok) throw new Error();
         setRank((await response.json()) as RankResponse);
       } catch {
@@ -135,7 +213,14 @@ export default function ComparePage() {
       }
     })();
     return () => controller.abort();
-  }, [sessionId, ready, count, job, attempt]);
+  }, [sessionId, ready, count, job, attempt, cleared, version]);
+
+  async function saveList(items: JobRequirement[]) {
+    if (job === null) return;
+    const saved = await postChecklist(sessionId, { contextText: job, requirements: items });
+    setEditingList(false);
+    setList((prev) => ({ job, items: saved.requirements, approved: true, version: (prev?.version ?? 0) + 1 }));
+  }
 
   function applyJob(next: string) {
     const text = next.trim();
@@ -147,6 +232,7 @@ export default function ComparePage() {
     }
     setDraft(text);
     setEditingJob(false);
+    setEditingList(false);
     setJob(text);
   }
 
@@ -169,41 +255,83 @@ export default function ComparePage() {
   if (!data) return <Progress stage="loading" />;
   if (data.status !== "COMPLETED") return <Progress stage="reading" count={count} />;
   if (!ready) return <Problem title="There's nothing to rank" message="This batch has fewer than two readable resumes. Upload at least two." />;
-  if (!rank) return <Progress stage="scoring" count={count} />;
+  const problems: FileProblem[] = [...uploadFailures, ...(data.failedDocuments ?? [])];
+  const notIncluded = problems.length > 0 && (
+        <div role="alert" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
+          <p className="font-bold text-warn">
+            {problems.length === 1 ? "1 file is not included in these results" : `${problems.length} files are not included in these results`}
+          </p>
+          <ul className="mt-1 max-h-[260px] space-y-1 overflow-y-auto" tabIndex={problems.length > 8 ? 0 : undefined}>
+            {problems.map((f, i) => (
+              <li key={`${f.filename}-${i}`} className="break-words">
+                <span className="font-semibold">{f.filename}</span>: {f.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
 
-  const problems: FileProblem[] = [
-    ...uploadFailures,
-    ...(data.failedDocuments ?? []),
-    ...(rank.unscoredDocuments ?? []).map((d) => ({
-      filename: d.filename,
-      reason: "The AI could not score this resume. Reload the page to try again."
-    }))
-  ];
+  if (!list || list.job !== job) return <Progress stage="checklist" count={count} />;
+  if (!list.approved) {
+    return (
+      <section className="max-w-[860px]">
+        <h1 className="title">Check the list before we score</h1>
+        <p className="mb-6 mt-2 max-w-[65ch] text-[19px] leading-normal">
+          {list.items?.length
+            ? "We made this from your job description. Every resume is checked against it. A must-have counts double."
+            : "We couldn't find any requirements in your job description. Add what matters, and every resume is checked against it."}
+        </p>
+        {notIncluded && <div className="mb-6">{notIncluded}</div>}
+        <ChecklistEditor items={list.items ?? []} count={count ?? 0} onSave={saveList} />
+      </section>
+    );
+  }
+  if (!rank) return <Progress stage="scoring" count={count} scored={scored} />;
+
+  const unscored = rank.unscoredDocuments ?? [];
+  const tied = rank.ranked.filter((c) => c.rank === 1).length;
 
   return (
     <div>
       <h1 className="title break-words">
         {rank.recommendation.strength !== "none" && rank.ranked[0]
-          ? `Start with ${candidateName(rank.ranked[0].filename)}`
+          ? tied > 1
+            ? `${tied} candidates are tied for first`
+            : `Start with ${candidateName(rank.ranked[0].filename)}`
           : "No strong match in this batch"}
       </h1>
       <p className="mt-2 max-w-[75ch] break-words text-[19px] leading-normal">
         {rank.ranked.length} resumes ranked
-        {job ? (
+        {job && rank.contextUsed ? (
           <>
             {" "}for <strong className="font-bold">{firstLine(job)}</strong>
           </>
         ) : (
-          " on general quality, because there is no job description"
+          ` on general quality, because ${job ? "the checklist is empty" : "there is no job description"}`
         )}
         . {rank.aiPowered ? "AI scores can be wrong. " : "These scores can be wrong. "}
         <strong className="font-bold">You make the final decision.</strong>
       </p>
 
-      <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" className="btn-quiet" aria-expanded={editingJob} onClick={() => setEditingJob((v) => !v)}>
+      <div className="relative mt-5 flex flex-wrap items-start gap-3">
+        <button type="button" className="btn-quiet" aria-expanded={editingJob} onClick={() => { setEditingJob((v) => !v); setEditingList(false); }}>
           {job ? "Edit job description" : "Add a job description"}
         </button>
+        {list.items && rank.aiPowered && (
+          <button type="button" className="btn-quiet" aria-expanded={editingList} onClick={() => { setEditingList((v) => !v); setEditingJob(false); }}>
+            Edit checklist
+          </button>
+        )}
+        <ExportMenu
+          data={{
+            job: (rank.contextUsed && job) || "",
+            date: new Date().toLocaleDateString("en-CA"),
+            ranked: rank.ranked,
+            aiPowered: rank.aiPowered,
+            unscored: unscored.map((d) => d.filename),
+            nameOf: candidateName
+          }}
+        />
         <Link href="/upload" className="btn">
           Rank another batch
         </Link>
@@ -240,6 +368,12 @@ export default function ComparePage() {
         </form>
       )}
 
+      {editingList && list.items && (
+        <section aria-label="Edit checklist" className="mt-5 max-w-[860px]">
+          <ChecklistEditor items={list.items} count={count ?? 0} onSave={saveList} onCancel={() => setEditingList(false)} />
+        </section>
+      )}
+
       {rank.recommendation.strength === "none" && (
         <p className="mt-6 max-w-[760px] rounded-xl bg-bad-soft px-5 py-4">
           <strong className="text-bad">{rank.recommendation.headline}.</strong> {rank.recommendation.subtext}
@@ -252,20 +386,30 @@ export default function ComparePage() {
         </p>
       )}
 
-      {problems.length > 0 && (
+      {unscored.length > 0 && (
         <div role="alert" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
           <p className="font-bold text-warn">
-            {problems.length === 1 ? "1 file is not included in these results" : `${problems.length} files are not included in these results`}
+            {unscored.length === 1 ? "1 resume has no score yet" : `${unscored.length} resumes have no score yet`}
           </p>
-          <ul className="mt-1 space-y-1">
-            {problems.map((f, i) => (
-              <li key={`${f.filename}-${i}`} className="break-words">
-                <span className="font-semibold">{f.filename}</span>: {f.reason}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-1">
+            The AI didn&apos;t score {unscored.length === 1 ? "it" : "them"}, so {unscored.length === 1 ? "it is" : "they are"} not in
+            this ranking. The scores already made are saved.
+          </p>
+          <details className="mt-1">
+            <summary className="cursor-pointer font-semibold">Show {unscored.length === 1 ? "the file name" : "file names"}</summary>
+            <ul className="mt-1 max-h-[260px] overflow-y-auto" tabIndex={0}>
+              {unscored.map((d) => (
+                <li key={d.id} className="break-words">{d.filename}</li>
+              ))}
+            </ul>
+          </details>
+          <button type="button" className="btn-quiet mt-3" onClick={retry}>
+            Score the rest
+          </button>
         </div>
       )}
+
+      {notIncluded}
 
       <div className="mt-8">
         <RankedList ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} />
@@ -275,13 +419,20 @@ export default function ComparePage() {
         <summary className="cursor-pointer font-bold text-pine">How the ranking works</summary>
         <div className="mt-3 max-w-[75ch] space-y-3">
           <p>
-            Each resume gets up to 5 points for six things: role fit, scope and seniority, evidence and metrics, ownership
-            and leadership, clarity and structure, and risk signals. A higher risk score means fewer concerns.
+            With a job description, each score is out of 100. Up to 70 points come from the job requirements: the AI
+            suggests a checklist from your job description, you approve or change it, and every resume is checked against that
+            same list. A must-have counts double, and
+            partly met earns half.
           </p>
           <p>
-            Resumes are ordered by job fit when there is a job description, then by total score, clarity and risk. If AI
-            scoring is unavailable, we use keyword scoring. Close results are then separated by must-have skills,
-            experience, measurable achievements, education and career progression.
+            The other 30 points are for resume strength. Each resume gets up to 5 for six things: role fit, scope and
+            seniority, evidence and metrics, ownership and leadership, clarity and structure, and risk signals. A higher risk
+            score means fewer concerns. Without a job description, only these 30 points are used.
+          </p>
+          <p>
+            The highest score comes first, and equal scores share a rank. If AI scoring is unavailable, we use fixed rules
+            instead. They look for each job requirement in the work history, count skills that are only listed for less, and
+            take relevant years into account.
           </p>
           <p>
             <mark className="marked">Highlighted text</mark> is in the resume word for word. Text marked &ldquo;AI summary&rdquo; is

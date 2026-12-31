@@ -89,7 +89,7 @@ export default function HomePage() {
                 Know which resumes to read first.
               </h1>
               <p className="mt-5 max-w-[31ch] text-[19px] leading-normal md:text-[21px]">
-                Add a job description and up to 25 resumes. Get them ranked, with the reason behind every score.
+                Add a job description and up to 500 resumes. Get them ranked, with the reason behind every score.
               </p>
               <Link href="/upload" className="btn mt-7 min-h-[52px] px-6 text-lg">Rank your resumes</Link>
               <p className="mt-4 text-muted">Free, with no account needed.</p>
@@ -118,7 +118,7 @@ export default function HomePage() {
                         <span className="block font-bold">{c.name}</span>
                         <span className="text-sm text-muted">{c.note}</span>
                       </span>
-                      <span className={`pill tabular-nums ${c.pill}`}>{c.fit}% fit</span>
+                      <span className={`pill tabular-nums ${c.pill}`}>{c.fit} of 100</span>
                     </li>
                   ))}
                 </ol>
@@ -148,7 +148,7 @@ export default function HomePage() {
               <ul className="space-y-3">
                 {SAMPLE.map((c) => (
                   <li key={c.name}>
-                    <span className="flex justify-between font-bold">{c.name}<span className="tabular-nums">{c.fit}%</span></span>
+                    <span className="flex justify-between font-bold">{c.name}<span className="tabular-nums">{c.fit}/100</span></span>
                     <span className="mt-1 block h-2 overflow-hidden rounded-full bg-sand-dark">
                       <span className={`block h-full rounded-full ${c.bar}`} style={{ width: `${c.fit}%` }} />
                     </span>

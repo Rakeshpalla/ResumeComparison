@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { aiRankDocuments, parsePerResumeScore } from "../../src/lib/ai/aiRanking";
+import { jobKeyFor, scoreKeyFor, parsePerResumeScore, rankScored, scoreOneResume, type SavedScore } from "../../src/lib/ai/aiRanking";
 import { callClaudeJson } from "../../src/lib/ai/claudeClient";
 
 // The AI client is created once per process, so these tests share one stand-in AI server.
@@ -15,9 +15,13 @@ const NAMES = [
   "Clarity & Structure",
   "Risk Signals"
 ];
+const CHECKLIST = [{ text: "Nursing", must: true }, { text: "Spanish", must: false }];
 const answer = (score = 4) => ({
   total: 999,
-  contextFitPercent: 70,
+  requirements: [
+    { id: 1, status: "met", evidence: "Ran a ward", note: "n" },
+    { id: 2, status: "missing", evidence: "made up", note: "n" }
+  ],
   dimensions: NAMES.map((dimension) => ({ dimension, score, evidenceSnippet: "e", scoreReason: "r" })),
   risks: [],
   interviewKit: { verifyQuestions: [], proofRequests: [] }
@@ -90,27 +94,72 @@ test("a slow AI is cut off at the time limit", async () => {
 test("missing scores are rejected, not filled in", () => {
   const missing = answer();
   missing.dimensions.pop();
-  expect(parsePerResumeScore(missing, true)).toBeNull();
-  expect(parsePerResumeScore({ ...answer(), contextFitPercent: undefined }, true)).toBeNull();
-  expect(parsePerResumeScore(answer(9), true)).toBeNull();
+  expect(parsePerResumeScore(missing, CHECKLIST)).toBeNull();
+  expect(parsePerResumeScore({ ...answer(), requirements: answer().requirements.slice(1) }, CHECKLIST)).toBeNull();
+  expect(parsePerResumeScore(answer(9), CHECKLIST)).toBeNull();
 });
 
-test("total is the real sum, a 0% fit stays 0%, and no JD means no fit score", () => {
-  expect(parsePerResumeScore(answer(4), true)?.total).toBe(24);
-  expect(parsePerResumeScore({ ...answer(), contextFitPercent: 0 }, true)?.contextFitPercent).toBe(0);
-  expect(parsePerResumeScore(answer(), false)?.contextFitPercent).toBe(0);
+test("total is the real sum, and results follow the checklist, not the AI's own list", () => {
+  const score = parsePerResumeScore(answer(4), CHECKLIST);
+  expect(score?.total).toBe(24);
+  expect(score?.requirements.map((r) => [r.text, r.must, r.status, r.evidence])).toEqual([
+    ["Nursing", true, "met", "Ran a ward"],
+    ["Spanish", false, "missing", ""]
+  ]);
+  expect(parsePerResumeScore(answer(), [])?.requirements).toEqual([]);
+  const noProof = { ...answer(), requirements: [{ id: 1, status: "met", evidence: "" }, { id: 2, status: "missing" }] };
+  expect(parsePerResumeScore(noProof, CHECKLIST)?.requirements[0].status).toBe("partly");
 });
 
 const doc = (id: string) => ({ id, filename: `${id}.pdf`, attributes: [], normalizedText: `${id} fictional resume text `.repeat(5) });
 
+async function scoreAndRank(ids: string[]) {
+  const docs = ids.map(doc);
+  const scores = new Map<string, SavedScore>();
+  for (const d of docs) {
+    const score = await scoreOneResume(d, "", []);
+    if (score) scores.set(d.id, score);
+  }
+  return rankScored({ docs, scores, checklist: [] });
+}
+
 test("a resume the AI cannot score is named, never given a placeholder score", async () => {
   reply = (body) => (body.includes("bad fictional") ? { status: 400 } : { text: JSON.stringify(answer()) });
-  const result = await aiRankDocuments({ docs: ["one", "bad", "two"].map(doc), contextText: "" });
+  const result = await scoreAndRank(["one", "bad", "two"]);
   expect(result?.ranked.map((r) => r.id).sort()).toEqual(["one", "two"]);
   expect(result?.unscored).toEqual([{ id: "bad", filename: "bad.pdf" }]);
 });
 
 test("reports AI failure when nothing could be scored", async () => {
   reply = () => ({ status: 401 });
-  expect(await aiRankDocuments({ docs: ["one", "two"].map(doc), contextText: "" })).toBeNull();
+  expect(await scoreAndRank(["one", "two"])).toBeNull();
+});
+
+test("saved scores are kept apart for each job description", () => {
+  expect(jobKeyFor("Nurse")).toBe(jobKeyFor("Nurse"));
+  expect(jobKeyFor("Nurse")).not.toBe(jobKeyFor("Teacher"));
+  expect(jobKeyFor("")).not.toBe(jobKeyFor("Nurse"));
+});
+
+test("editing the checklist needs new scores, but changing what is a must-have doesn't", () => {
+  const key = scoreKeyFor("job", CHECKLIST);
+  expect(scoreKeyFor("job", CHECKLIST.map((r) => ({ ...r, must: !r.must })))).toBe(key);
+  expect(scoreKeyFor("job", CHECKLIST.slice(1))).not.toBe(key);
+  expect(scoreKeyFor("job", [{ text: "Nursing in a hospital", must: true }, CHECKLIST[1]])).not.toBe(key);
+
+  const score = parsePerResumeScore(answer(4), CHECKLIST)!;
+  const scores = new Map<string, SavedScore>(["one", "two"].map((id) => [id, { score, engine: "claude" }]));
+  const percent = (checklist: typeof CHECKLIST) => rankScored({ docs: ["one", "two"].map(doc), scores, checklist })!.ranked[0].contextFitPercent;
+  expect(percent(CHECKLIST)).toBe(67); // the must-have is met, the nice-to-have isn't
+  expect(percent(CHECKLIST.map((r) => ({ ...r, must: !r.must })))).toBe(33);
+});
+
+test("an AI remark that a requirement isn't needed is not shown, because the recruiter decides that", () => {
+  const noteFor = (note: string) => {
+    const raw = answer(4);
+    return parsePerResumeScore({ ...raw, requirements: CHECKLIST.map((_, i) => ({ id: i + 1, status: "missing", evidence: "", note })) }, CHECKLIST)!.requirements[0].note;
+  };
+  expect(noteFor("No language skills listed; not required by job")).toBe("");
+  expect(noteFor("No forklift licence mentioned or relevant to role.")).toBe("");
+  expect(noteFor("Sales background, no hospital work")).toBe("Sales background, no hospital work");
 });

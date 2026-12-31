@@ -23,7 +23,7 @@ export default defineConfig({
           command: "node scripts/portal-test-auth.mjs",
           url: "http://localhost:3100/login",
           reuseExistingServer: false,
-          timeout: 180_000
+          timeout: 420_000
         }
       }
     : {}),

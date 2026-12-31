@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserFromRequest } from "../../../../../../lib/auth";
 import { completeUploadSchema } from "../../../../../../lib/validation";
 import { prisma } from "../../../../../../lib/db";
+import { MAX_RESUMES } from "../../../../../../lib/limits";
 import { upsertDocumentMetadata } from "../../../../../../services/documentService";
 
 export const runtime = "nodejs";
@@ -17,14 +18,14 @@ export async function POST(
 
   const session = await prisma.comparisonSession.findFirst({
     where: { id: params.sessionId, userId: user.id },
-    include: { documents: true }
+    include: { _count: { select: { documents: true } } }
   });
   if (!session) {
     return NextResponse.json({ error: "Session not found." }, { status: 404 });
   }
-  if (session.documents.length >= 25) {
+  if (session._count.documents >= MAX_RESUMES) {
     return NextResponse.json(
-      { error: "Session already has 25 documents." },
+      { error: `This batch already has ${MAX_RESUMES} resumes.` },
       { status: 400 }
     );
   }

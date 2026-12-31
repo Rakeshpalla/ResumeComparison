@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 
 const SITE_NAME = "HireSignal";
 const DEFAULT_DESCRIPTION =
-  "AI-powered resume screening for solo recruiters. Upload up to 25 candidates, get a structured shortlist in seconds. Free to use, no credit card required.";
+  "AI-powered resume screening for solo recruiters. Upload up to 500 candidates, get a structured shortlist in minutes. Free to use, no credit card required.";
 const TWITTER_HANDLE = process.env.NEXT_PUBLIC_TWITTER_HANDLE || "";
 const KEYWORDS = [
   "resume comparison",

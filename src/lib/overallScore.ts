@@ -6,6 +6,8 @@ import type { RankedDocument, RecommendationStrength } from "./multiDocRanking";
  */
 export const JOB_POINTS = 70;
 export const STRENGTH_POINTS = 30;
+/** Must-haves carry at least this much of the job points when there are nice-to-haves too. */
+export const MUST_POINTS = 50;
 export const GOOD_SCORE = 60;
 export const PARTIAL_SCORE = 40;
 
@@ -20,14 +22,33 @@ export type RequirementResult = JobRequirement & {
 };
 
 const CREDIT: Record<RequirementStatus, number> = { met: 1, partly: 0.5, missing: 0 };
-/** A must-have counts double. */
-const weight = (r: JobRequirement) => (r.must ? 2 : 1);
+export type JobPart = { name: string; points: number; of: number };
 
-/** Share of the checklist met, 0 to 1. */
-export function requirementShare(results: RequirementResult[]): number {
-  const total = results.reduce((sum, r) => sum + weight(r), 0);
-  return total === 0 ? 0 : results.reduce((sum, r) => sum + weight(r) * CREDIT[r.status], 0) / total;
+/**
+ * The job points, split so that a missing must-have always shows. Must-haves share at least 50 of the 70,
+ * and more when there are many of them, so one is never worth less than two nice-to-haves.
+ */
+export function jobParts(results: RequirementResult[]): JobPart[] {
+  const musts = results.filter((r) => r.must);
+  const nices = results.filter((r) => !r.must);
+  const mustOf =
+    nices.length === 0 ? JOB_POINTS
+    : musts.length === 0 ? 0
+    : Math.max(MUST_POINTS, Math.round((JOB_POINTS * 2 * musts.length) / (2 * musts.length + nices.length)));
+  const part = (name: string, items: RequirementResult[], of: number): JobPart[] =>
+    items.length === 0 ? [] : [{ name, of, points: Math.round((of * items.reduce((sum, r) => sum + CREDIT[r.status], 0)) / items.length) }];
+  return [...part("Must-haves", musts, mustOf), ...part("Nice-to-haves", nices, JOB_POINTS - mustOf)];
 }
+
+export const missingMusts = (results: RequirementResult[] = []) => results.filter((r) => r.must && r.status === "missing").map((r) => r.text);
+
+/** Must-haves that no candidate's resume shows, even partly. */
+export function mustsNobodyShows(ranked: { requirements?: RequirementResult[] }[]): string[] {
+  const [first, ...rest] = ranked.map((c) => new Set(missingMusts(c.requirements)));
+  return first ? [...first].filter((text) => rest.every((s) => s.has(text))) : [];
+}
+
+export const SCORE_RULE = `Must-haves carry at least ${MUST_POINTS} of the ${JOB_POINTS} points for the job, and partly met earns half.`;
 
 export type Recommendation = { strength: RecommendationStrength; headline: string; subtext: string };
 
@@ -38,16 +59,23 @@ export type Recommendation = { strength: RecommendationStrength; headline: strin
 export function finishRanking(documents: RankedDocument[], hasJob: boolean): { ranked: RankedDocument[]; recommendation: Recommendation } {
   const ranked = documents.map((d) => {
     if (!hasJob) return { ...d, jobPoints: undefined, overall: undefined };
-    const share = d.requirements ? requirementShare(d.requirements) : d.contextFitPercent / 100;
-    const jobPoints = Math.round(share * JOB_POINTS);
-    return { ...d, contextFitPercent: Math.round(share * 100), jobPoints, overall: jobPoints + d.total };
+    const jobPoints = d.requirements
+      ? jobParts(d.requirements).reduce((sum, p) => sum + p.points, 0)
+      : Math.round((d.contextFitPercent / 100) * JOB_POINTS);
+    return { ...d, contextFitPercent: Math.round((jobPoints / JOB_POINTS) * 100), jobPoints, overall: jobPoints + d.total };
   });
   const scoreOf = (d: RankedDocument) => d.overall ?? d.total;
   ranked.sort((a, b) => scoreOf(b) - scoreOf(a) || (b.jobPoints ?? 0) - (a.jobPoints ?? 0));
   ranked.forEach((d, i) => {
     d.rank = i > 0 && scoreOf(ranked[i - 1]) === scoreOf(d) ? ranked[i - 1].rank : i + 1;
   });
-  return { ranked, recommendation: recommend(ranked.map(scoreOf), hasJob) };
+  const recommendation = recommend(ranked.map(scoreOf), hasJob);
+  const noMusts = hasJob && ranked.length > 0 && ranked.every((d) => d.requirements?.some((r) => r.must) && d.requirements.every((r) => !r.must || r.status === "missing"));
+  if (!noMusts) return { ranked, recommendation };
+  return {
+    ranked,
+    recommendation: { strength: "none", headline: "None of these resumes shows a must-have", subtext: "They are still ranked on everything else, so you can compare them." }
+  };
 }
 
 function recommend(scores: number[], hasJob: boolean): Recommendation {

@@ -37,6 +37,8 @@ export function ChecklistEditor({
   // Wording, additions and removals need new AI scores. Must-have or nice-to-have only changes the sums.
   const rescoring = JSON.stringify(list.map((r) => r.text)) !== JSON.stringify(items.map((r) => r.text));
 
+  const changed = rescoring || JSON.stringify(list.map((r) => r.must)) !== JSON.stringify(items.map((r) => r.must));
+
   async function save() {
     setBusy(true);
     setFailed(false);
@@ -124,7 +126,7 @@ export function ChecklistEditor({
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="submit" className="btn" disabled={busy}>
+        <button type="submit" className="btn" disabled={busy || (Boolean(onCancel) && !changed)}>
           {busy ? "Saving" : onCancel ? "Rank again" : `Score ${count} resumes`}
         </button>
         {onCancel && (
@@ -132,7 +134,7 @@ export function ChecklistEditor({
             Cancel
           </button>
         )}
-        {onCancel && <p className="text-muted">{rescoring ? `All ${count} resumes will be scored again.` : "No new scoring needed."}</p>}
+        {onCancel && <p className="text-muted">{!changed ? "Nothing changed yet." : rescoring ? `The AI will read all ${count} resumes again.` : "Scores will be worked out again. The AI doesn't need to read the resumes again."}</p>}
       </div>
     </form>
   );

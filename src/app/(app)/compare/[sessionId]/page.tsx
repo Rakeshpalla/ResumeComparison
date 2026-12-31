@@ -6,11 +6,11 @@ import { useParams } from "next/navigation";
 import { ContactEmail } from "../../../../components/ContactEmail";
 import { trackComparison } from "../../../../lib/analytics-events";
 import { scoreInGroups } from "../../../../lib/scoreInGroups";
-import type { JobRequirement } from "../../../../lib/overallScore";
+import { SCORE_RULE, mustsNobodyShows, type JobRequirement } from "../../../../lib/overallScore";
 import { ChecklistEditor } from "../../../../components/results/ChecklistEditor";
 import { ExportMenu } from "../../../../components/results/ExportMenu";
 import { Progress, type Scored } from "../../../../components/results/Progress";
-import { candidateName, RankedList } from "../../../../components/results/RankedList";
+import { candidateName, RankedList, type Before } from "../../../../components/results/RankedList";
 import type { ComparisonResponse, FileProblem, RankResponse } from "../../../../components/results/types";
 
 const signInPage = () => (process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true" ? "/login" : "/upload");
@@ -69,6 +69,8 @@ export default function ComparePage() {
   // The checklist for `job`. Scoring waits until the recruiter has approved it. Without a job
   // description, or when the AI couldn't make a list, `items` is null and scoring goes straight ahead.
   const [list, setList] = useState<{ job: string; items: JobRequirement[] | null; approved: boolean; version: number } | null>(null);
+  // What the scores were before the last edit, so the page can show what changed.
+  const [before, setBefore] = useState<Before | undefined>();
   const [editingList, setEditingList] = useState(false);
   const [draft, setDraft] = useState("");
   const [editingJob, setEditingJob] = useState(false);
@@ -215,9 +217,16 @@ export default function ComparePage() {
     return () => controller.abort();
   }, [sessionId, ready, count, job, attempt, cleared, version]);
 
+  /** Take the old results off the page while the new ones are worked out, but keep their scores to compare. */
+  function startAgain() {
+    if (rank) setBefore(new Map(rank.ranked.flatMap((c) => (c.overall === undefined ? [] : [[c.id, c.overall] as const]))));
+    setRank(null);
+  }
+
   async function saveList(items: JobRequirement[]) {
     if (job === null) return;
     const saved = await postChecklist(sessionId, { contextText: job, requirements: items });
+    startAgain();
     setEditingList(false);
     setList((prev) => ({ job, items: saved.requirements, approved: true, version: (prev?.version ?? 0) + 1 }));
   }
@@ -230,6 +239,7 @@ export default function ComparePage() {
     } catch {
       // Storage can be blocked; the ranking still uses the new text.
     }
+    startAgain();
     setDraft(text);
     setEditingJob(false);
     setEditingList(false);
@@ -278,7 +288,7 @@ export default function ComparePage() {
         <h1 className="title">Check the list before we score</h1>
         <p className="mb-6 mt-2 max-w-[65ch] text-[19px] leading-normal">
           {list.items?.length
-            ? "We made this from your job description. Every resume is checked against it. A must-have counts double."
+            ? "We made this from your job description. Every resume is checked against it. Missing a must-have costs the most points."
             : "We couldn't find any requirements in your job description. Add what matters, and every resume is checked against it."}
         </p>
         {notIncluded && <div className="mb-6">{notIncluded}</div>}
@@ -289,6 +299,9 @@ export default function ComparePage() {
   if (!rank) return <Progress stage="scoring" count={count} scored={scored} />;
 
   const unscored = rank.unscoredDocuments ?? [];
+  const compared = rank.ranked.filter((c) => c.overall !== undefined && before?.has(c.id));
+  const changed = compared.filter((c) => before?.get(c.id) !== c.overall).length;
+  const nobodyShows = mustsNobodyShows(rank.ranked);
   const tied = rank.ranked.filter((c) => c.rank === 1).length;
 
   return (
@@ -374,7 +387,21 @@ export default function ComparePage() {
         </section>
       )}
 
-      {rank.recommendation.strength === "none" && (
+      {compared.length > 0 && (
+        <p role="status" className="mt-6 max-w-[760px] rounded-xl bg-mint px-5 py-4">
+          <strong className="text-ok">Ranked again with your changes.</strong>{" "}
+          {changed === 0 ? "No scores changed." : `${changed} of ${compared.length} scores changed. The old score is shown under the new one.`}
+        </p>
+      )}
+
+      {nobodyShows.length > 0 && (
+        <p className="mt-6 max-w-[760px] break-words rounded-xl bg-bad-soft px-5 py-4">
+          <strong className="text-bad">{nobodyShows.length === 1 ? "No resume shows this must-have:" : "No resume shows these must-haves:"}</strong>{" "}
+          {nobodyShows.join("; ")}. Candidates are still ranked on everything else.
+        </p>
+      )}
+
+      {rank.recommendation.strength === "none" && nobodyShows.length === 0 && (
         <p className="mt-6 max-w-[760px] rounded-xl bg-bad-soft px-5 py-4">
           <strong className="text-bad">{rank.recommendation.headline}.</strong> {rank.recommendation.subtext}
         </p>
@@ -412,7 +439,7 @@ export default function ComparePage() {
       {notIncluded}
 
       <div className="mt-8">
-        <RankedList ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} />
+        <RankedList ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} before={before} />
       </div>
 
       <details className="mt-8 rounded-2xl bg-white px-5 py-4 md:px-7">
@@ -421,8 +448,7 @@ export default function ComparePage() {
           <p>
             With a job description, each score is out of 100. Up to 70 points come from the job requirements: the AI
             suggests a checklist from your job description, you approve or change it, and every resume is checked against that
-            same list. A must-have counts double, and
-            partly met earns half.
+            same list. {SCORE_RULE}
           </p>
           <p>
             The other 30 points are for resume strength. Each resume gets up to 5 for six things: role fit, scope and

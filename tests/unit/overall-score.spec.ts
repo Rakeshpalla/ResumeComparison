@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import JSZip from "jszip";
 import { PDFDocument } from "pdf-lib";
 import type { RankedDocument } from "../../src/lib/multiDocRanking";
-import { finishRanking, requirementShare, requirementSummary, resultLabel, tidyChecklist, type RequirementStatus } from "../../src/lib/overallScore";
+import { finishRanking, jobParts, mustsNobodyShows, requirementSummary, resultLabel, tidyChecklist, type RequirementStatus } from "../../src/lib/overallScore";
 import { toCsv, toPdf, toXlsx } from "../../src/lib/exportResults";
 
 const NAMES = ["Role Fit", "Scope & Seniority", "Evidence & Metrics", "Ownership & Leadership", "Clarity & Structure", "Risk Signals"];
@@ -15,10 +15,48 @@ const doc = (id: string, total: number, statuses?: RequirementStatus[]): RankedD
   risks: [], interviewKit: { verifyQuestions: [], proofRequests: [] }, scoringEngine: "claude"
 });
 
-test("a must-have counts double and partly met earns half", () => {
-  // Four must-haves (2 each) and one nice-to-have (1): 9 in all.
-  expect(requirementShare(checks(["met", "partly", "missing", "missing", "met"]))).toBeCloseTo((2 + 1 + 1) / 9);
-  expect(requirementShare(checks(["met", "met", "met", "met", "met"]))).toBe(1);
+const points = (statuses: RequirementStatus[], musts: number) => {
+  const parts = jobParts(statuses.map((status, i) => ({ text: `R${i}`, must: i < musts, status, evidence: "", note: "" })));
+  return parts.map((p) => `${p.name} ${p.points}/${p.of}`).join(", ");
+};
+
+test("must-haves carry at least 50 of the 70 job points, and partly met earns half", () => {
+  expect(points(["met", "partly", "missing", "missing", "met"], 4)).toBe("Must-haves 23/62, Nice-to-haves 8/8");
+  expect(points(["met", "partly"], 2)).toBe("Must-haves 53/70");
+  expect(points(["met", "partly"], 0)).toBe("Nice-to-haves 53/70");
+  // One must-have is never worth less than two nice-to-haves, however the list is split.
+  for (let musts = 1; musts < 20; musts++) {
+    for (let nices = 1; musts + nices <= 20; nices++) {
+      const [m, n] = jobParts(Array.from({ length: musts + nices }, (_, i) => ({ text: "", must: i < musts, status: "met", evidence: "", note: "" })));
+      expect(m.of + n.of).toBe(70);
+      expect(m.of / musts).toBeGreaterThanOrEqual((2 * n.of) / nices - 1);
+    }
+  }
+});
+
+test("making a requirement nobody shows the only must-have changes every score", () => {
+  // The reported case: procurement is on none of the five resumes. These are the AI's real results for them.
+  const batch = (onlyProcurement: boolean) => {
+    const row = (id: string, total: number, statuses: RequirementStatus[]) => ({
+      ...doc(id, total),
+      requirements: ["Digital", "Deadlines", "Delivery", "Vision", "Procurement"].map((text, i) => ({ text, must: onlyProcurement ? i === 4 : i !== 2 && i !== 3, status: statuses[i], evidence: "", note: "" }))
+    });
+    return finishRanking([
+      row("nikhil", 17, ["partly", "partly", "met", "met", "missing"]),
+      row("avnish", 22, ["met", "met", "met", "partly", "missing"]),
+      row("niranjan", 19, ["partly", "partly", "met", "partly", "missing"]),
+      row("sharan", 18, ["partly", "partly", "met", "met", "missing"]),
+      row("ramesh", 17, ["partly", "partly", "met", "partly", "missing"])
+    ], true);
+  };
+  const first = batch(false).ranked;
+  const { ranked, recommendation } = batch(true);
+  for (const c of ranked) {
+    expect(c.overall).toBeLessThan(first.find((f) => f.id === c.id)!.overall!);
+    expect(resultLabel(c).tone).not.toBe("ok");
+  }
+  expect(recommendation).toMatchObject({ strength: "none", headline: "None of these resumes shows a must-have" });
+  expect(mustsNobodyShows(ranked)).toEqual(["Procurement"]);
 });
 
 test("the two parts always add up to the score, and order and rank follow it", () => {

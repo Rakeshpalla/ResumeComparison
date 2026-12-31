@@ -34,16 +34,18 @@ test("the recruiter approves the checklist before scoring, and can change it aft
 
   // Must-have or nice-to-have only changes the sums.
   await page.getByRole("button", { name: "Edit checklist" }).click();
+  await expect(page.getByRole("button", { name: "Rank again" })).toBeDisabled(); // nothing changed yet
   await page.getByRole("group", { name: `Importance of requirement ${suggested + 1}` }).getByRole("button", { name: "Nice to have" }).click();
-  await expect(page.getByText("No new scoring needed.")).toBeVisible();
+  await expect(page.getByText("Scores will be worked out again.")).toBeVisible();
   await page.getByRole("button", { name: "Rank again" }).click();
   await expect(page.locator("#candidate-detail").getByText("Contract negotiation (nice to have)")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Ranked again with your changes.")).toBeVisible();
   expect(scoring).toHaveLength(afterFirst);
 
   // Removing one changes what is checked, so everyone is scored again.
   await page.getByRole("button", { name: "Edit checklist" }).click();
   await page.getByRole("button", { name: `Remove requirement ${suggested + 1}` }).click();
-  await expect(page.getByText("All 2 resumes will be scored again.")).toBeVisible();
+  await expect(page.getByText("The AI will read all 2 resumes again.")).toBeVisible();
   await page.getByRole("button", { name: "Rank again" }).click();
   await expect(page.getByText(new RegExp(`of ${suggested} requirements met`)).first()).toBeVisible({ timeout: 60_000 });
   expect(scoring.length).toBeGreaterThan(afterFirst);

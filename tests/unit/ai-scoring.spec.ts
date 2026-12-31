@@ -150,8 +150,8 @@ test("editing the checklist needs new scores, but changing what is a must-have d
   const score = parsePerResumeScore(answer(4), CHECKLIST)!;
   const scores = new Map<string, SavedScore>(["one", "two"].map((id) => [id, { score, engine: "claude" }]));
   const percent = (checklist: typeof CHECKLIST) => rankScored({ docs: ["one", "two"].map(doc), scores, checklist })!.ranked[0].contextFitPercent;
-  expect(percent(CHECKLIST)).toBe(67); // the must-have is met, the nice-to-have isn't
-  expect(percent(CHECKLIST.map((r) => ({ ...r, must: !r.must })))).toBe(33);
+  expect(percent(CHECKLIST)).toBe(71); // the must-have is met (50 of 70), the nice-to-have isn't
+  expect(percent(CHECKLIST.map((r) => ({ ...r, must: !r.must })))).toBe(29);
 });
 
 test("an AI remark that a requirement isn't needed is not shown, because the recruiter decides that", () => {

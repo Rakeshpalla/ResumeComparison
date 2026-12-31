@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { RankedCandidate } from "./types";
-import { GOOD_SCORE, JOB_POINTS, PARTIAL_SCORE, STATUS_LABEL, STRENGTH_POINTS, requirementSummary, resultLabel, type RequirementResult, type RequirementStatus, type Tone } from "../../lib/overallScore";
+import { GOOD_SCORE, JOB_POINTS, PARTIAL_SCORE, STATUS_LABEL, STRENGTH_POINTS, jobParts, missingMusts, requirementSummary, resultLabel, type RequirementResult, type RequirementStatus, type Tone } from "../../lib/overallScore";
 
 const TONE: Record<Tone, string> = { ok: "bg-ok-soft text-ok", warn: "bg-warn-soft text-warn", bad: "bg-bad-soft text-bad" };
 const AVATARS = ["bg-[#BFE3D2] text-[#0B4A39]", "bg-[#FFD9A8] text-[#6B3F00]", "bg-[#F9C4B6] text-[#7C2413]", "bg-[#C9DDF2] text-[#1E4468]"];
@@ -124,7 +124,7 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
             <h3 className="subheading">How the {c.overall} adds up</h3>
             <dl className="mt-3 tabular-nums">
               {[
-                { name: "Job requirements", points: c.jobPoints ?? 0, of: JOB_POINTS },
+                ...(c.requirements?.length ? jobParts(c.requirements) : [{ name: "Job requirements", points: c.jobPoints ?? 0, of: JOB_POINTS }]),
                 { name: "Resume strength", points: c.total, of: STRENGTH_POINTS }
               ].map((row) => (
                 <div key={row.name} className="flex justify-between gap-4 border-t border-rule py-3">
@@ -223,8 +223,17 @@ const SCORE_GROUPS: Group[] = [
   { label: "Under 18", tone: "bg-bad-soft text-bad", has: (c) => c.total < 18 }
 ];
 
+/** Scores before the last change to the job or checklist, by candidate. */
+export type Before = Map<string, number>;
+
+function missingLine(c: RankedCandidate): string | null {
+  const missing = missingMusts(c.requirements);
+  if (missing.length === 0) return null;
+  return missing.length === 1 ? `Must-have not found: ${missing[0]}` : `${missing.length} must-haves not found`;
+}
+
 /** Search and filters for a long list, above the ranking itself. */
-export function RankedList({ ranked, hasJob, aiPowered }: { ranked: RankedCandidate[]; hasJob: boolean; aiPowered: boolean }) {
+export function RankedList({ ranked, hasJob, aiPowered, before }: { ranked: RankedCandidate[]; hasJob: boolean; aiPowered: boolean; before?: Before }) {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<number | null>(null);
   const groups = hasJob ? JOB_GROUPS : SCORE_GROUPS;
@@ -234,7 +243,7 @@ export function RankedList({ ranked, hasJob, aiPowered }: { ranked: RankedCandid
     const text = [candidateName(c.filename), c.filename, ...c.matchedKeywords, ...(c.requirements ?? []).map((q) => q.evidence)].join(" ").toLowerCase();
     return words.every((w) => text.includes(w));
   });
-  if (ranked.length <= 10) return <Ranking ranked={ranked} hasJob={hasJob} aiPowered={aiPowered} />;
+  if (ranked.length <= 10) return <Ranking ranked={ranked} hasJob={hasJob} aiPowered={aiPowered} before={before} />;
 
   const chip = "min-h-[44px] rounded-full border-2 px-4 font-bold tabular-nums";
   return (
@@ -264,7 +273,7 @@ export function RankedList({ ranked, hasJob, aiPowered }: { ranked: RankedCandid
       </p>
       {matches.length > 0 ? (
         // A new search or filter starts again from the top of the list.
-        <Ranking key={`${group}-${query}`} ranked={matches} hasJob={hasJob} aiPowered={aiPowered} />
+        <Ranking key={`${group}-${query}`} ranked={matches} hasJob={hasJob} aiPowered={aiPowered} before={before} />
       ) : (
         <p className="rounded-2xl bg-white px-5 py-6">
           Nobody matches that.{" "}
@@ -281,7 +290,7 @@ export function RankedList({ ranked, hasJob, aiPowered }: { ranked: RankedCandid
  * Wide screens show the list beside the chosen candidate. Phones open the details under the name,
  * which is why cards and details share one ordered column there.
  */
-function Ranking({ ranked, hasJob, aiPowered }: { ranked: RankedCandidate[]; hasJob: boolean; aiPowered: boolean }) {
+function Ranking({ ranked, hasJob, aiPowered, before }: { ranked: RankedCandidate[]; hasJob: boolean; aiPowered: boolean; before?: Before }) {
   const [limit, setLimit] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(ranked[0]?.id ?? null);
   const openIndex = ranked.findIndex((c) => c.id === openId);
@@ -302,6 +311,7 @@ function Ranking({ ranked, hasJob, aiPowered }: { ranked: RankedCandidate[]; has
         {ranked.slice(0, limit).map((c, i) => {
           const name = candidateName(c.filename);
           const open = c.id === openId;
+          const old = before?.get(c.id);
           const percent = c.overall ?? Math.round((c.total / STRENGTH_POINTS) * 100);
           return (
             <li key={c.id} style={{ order: i * 2 }}>
@@ -319,6 +329,7 @@ function Ranking({ ranked, hasJob, aiPowered }: { ranked: RankedCandidate[]; has
                 <span className="min-w-0 leading-snug">
                   <span className="block break-words font-bold">{name}</span>
                   <span className="block break-words text-[15px] text-muted">{c.requirements?.length ? requirementSummary(c.requirements) : `Gap: ${mainGap(c)}`}</span>
+                  {missingLine(c) && <span className="block break-words text-[15px] font-semibold text-bad">{missingLine(c)}</span>}
                   <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-sand-dark">
                     <span className={`block h-full rounded-full ${scoreColour(percent)}`} style={{ width: `${percent}%` }} />
                   </span>
@@ -326,6 +337,7 @@ function Ranking({ ranked, hasJob, aiPowered }: { ranked: RankedCandidate[]; has
                 <span className="text-right leading-snug tabular-nums">
                   <span className="text-xl font-bold">{c.overall ?? c.total}</span>
                   <span className="text-[15px] text-muted">/{c.overall !== undefined ? 100 : STRENGTH_POINTS}</span>
+                  {old !== undefined && c.overall !== undefined && old !== c.overall && <span className="block text-[15px] text-muted">was {old}</span>}
                 </span>
               </button>
             </li>

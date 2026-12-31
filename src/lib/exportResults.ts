@@ -1,5 +1,5 @@
 import type { RankedCandidate } from "../components/results/types";
-import { JOB_POINTS, STATUS_LABEL, STRENGTH_POINTS, requirementSummary, resultLabel, type RequirementStatus } from "./overallScore";
+import { JOB_POINTS, STATUS_LABEL, SCORE_RULE, STRENGTH_POINTS, jobParts, requirementSummary, resultLabel, type RequirementStatus } from "./overallScore";
 
 /** Everything here runs in the visitor's browser, so exporting sends no candidate data anywhere. */
 export type ExportData = { job: string; date: string; ranked: RankedCandidate[]; aiPowered: boolean; unscored: string[]; nameOf: (filename: string) => string };
@@ -108,7 +108,7 @@ export async function toXlsx(d: ExportData): Promise<Uint8Array> {
     ["Date", d.date],
     ["Resumes ranked", d.ranked.length],
     ["Scored by", d.aiPowered ? "AI" : "Fixed rules (AI was unavailable)"],
-    ["How the score works", checklistOf(d).length ? `Up to ${JOB_POINTS} points for the job requirements, plus up to ${STRENGTH_POINTS} for resume strength. A must-have counts double. Partly met earns half.` : `Resume strength is six scores of up to 5 points each.`],
+    ["How the score works", checklistOf(d).length ? `Up to ${JOB_POINTS} points for the job requirements, plus up to ${STRENGTH_POINTS} for resume strength. ${SCORE_RULE}` : `Resume strength is six scores of up to 5 points each.`],
     ["Not scored", d.unscored.join(", ") || "None"],
     ["Please note", NOTE]
   ];
@@ -196,7 +196,7 @@ export async function toPdf(d: ExportData): Promise<Uint8Array> {
   write(d.job ? d.job.split("\n").find((l) => l.trim())!.slice(0, 200) : "No job description", { size: 12, font: bold });
   write(`${d.ranked.length} resumes ranked on ${d.date}. ${NOTE}`, { color: muted, gap: 6 });
   if (hasChecklist) {
-    write(`How the score works: up to ${JOB_POINTS} points for the job requirements, plus up to ${STRENGTH_POINTS} for resume strength. Everyone is checked against the same list. A must-have counts double, and partly met earns half.`, { color: muted, gap: 8 });
+    write(`How the score works: up to ${JOB_POINTS} points for the job requirements, plus up to ${STRENGTH_POINTS} for resume strength. Everyone is checked against the same list. ${SCORE_RULE}`, { color: muted, gap: 8 });
   }
   if (!d.aiPowered) write("AI scoring was unavailable, so these are simpler rule-based scores.", { color: tone.warn, gap: 8 });
   if (d.unscored.length) write(`${d.unscored.length} more resumes have no score and are not in this ranking.`, { color: tone.warn, gap: 8 });
@@ -219,7 +219,7 @@ export async function toPdf(d: ExportData): Promise<Uint8Array> {
     y = H - 24;
     right(scoreOf(c), H - 48, { size: 18, color: pine });
     write(`${c.rank}. ${d.nameOf(c.filename)}`, { size: 16, font: bold, color: pine, max: 370 });
-    write(c.jobPoints !== undefined ? `Job requirements ${c.jobPoints} of ${JOB_POINTS}, plus resume strength ${c.total} of ${STRENGTH_POINTS}` : `Resume strength ${c.total} of ${STRENGTH_POINTS}`, { max: 370 });
+    write(c.jobPoints !== undefined ? `${c.requirements?.length ? jobParts(c.requirements).map((p) => `${p.name} ${p.points} of ${p.of}`).join(", ") : `Job requirements ${c.jobPoints} of ${JOB_POINTS}`}, resume strength ${c.total} of ${STRENGTH_POINTS}` : `Resume strength ${c.total} of ${STRENGTH_POINTS}`, { max: 370 });
     y = Math.min(y, H - 86) - 10;
     const item = (title: string, result: string, color: typeof ink, evidence: string, exact: boolean | undefined, why: string) => {
       room(44);

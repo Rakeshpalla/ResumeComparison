@@ -1,0 +1,49 @@
+/*
+ * One 10 second loop: highlight, tick, score, rank.
+ * Every element's resting style is the finished picture, so people who ask for
+ * less motion (see globals.css) get a complete still image.
+ */
+.scene * {
+  animation-duration: 10s;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+.paused * {
+  animation-play-state: paused;
+}
+
+.sheet { transform: rotate(-2deg); animation-name: sheet; }
+.mark { transform-origin: left; }
+.mark1 { animation-name: mark1; }
+.mark2 { animation-name: mark2; }
+.mark3 { animation-name: mark3; }
+.tick1 { animation-name: tick1; }
+.tick2 { animation-name: tick2; }
+.tick3 { animation-name: tick3; }
+.fill { transform-origin: left; animation-name: fill; }
+.first { z-index: 1; animation-name: first; }
+.second { top: 44px; animation-name: second; }
+.third { top: 88px; animation-name: third; }
+.say1, .say2 { opacity: 0; }
+.say1 { animation-name: say1; }
+.say2 { animation-name: say2; }
+.say3 { animation-name: say3; }
+
+@keyframes sheet {
+  0% { opacity: 0; transform: translate(10px, 14px) rotate(3deg); }
+  6%, 94% { opacity: 1; transform: rotate(-2deg); }
+  100% { opacity: 0; transform: translate(-36px, -6px) rotate(-7deg); }
+}
+@keyframes mark1 { 0%, 8% { transform: scaleX(0); } 16%, 100% { transform: scaleX(1); } }
+@keyframes mark2 { 0%, 18% { transform: scaleX(0); } 26%, 100% { transform: scaleX(1); } }
+@keyframes mark3 { 0%, 28% { transform: scaleX(0); } 36%, 100% { transform: scaleX(1); } }
+@keyframes tick1 { 0%, 15% { opacity: 0; transform: scale(0.4); } 19%, 96% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes tick2 { 0%, 25% { opacity: 0; transform: scale(0.4); } 29%, 96% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes tick3 { 0%, 35% { opacity: 0; transform: scale(0.4); } 39%, 96% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes fill { 0%, 42% { transform: scaleX(0); } 58%, 95% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes first { 0%, 64% { transform: translateY(88px); } 74%, 95% { transform: none; } 100% { transform: translateY(88px); } }
+@keyframes second { 0%, 64% { transform: translateY(-44px); } 74%, 95% { transform: none; } 100% { transform: translateY(-44px); } }
+@keyframes third { 0%, 64% { transform: translateY(-44px); } 74%, 95% { transform: none; } 100% { transform: translateY(-44px); } }
+@keyframes say1 { 0% { opacity: 0; } 4%, 37% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes say2 { 0%, 40% { opacity: 0; } 43%, 60% { opacity: 1; } 63%, 100% { opacity: 0; } }
+@keyframes say3 { 0%, 63% { opacity: 0; } 66%, 96% { opacity: 1; } 100% { opacity: 0; } }

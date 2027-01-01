@@ -32,10 +32,8 @@ export const metadata = {
     title: "HireSignal",
     statusBarStyle: "default",
   },
-  icons: {
-    icon: "/icon.png",
-    apple: "/icon.png",
-  },
+  // No `icons` here: Next.js links app/icon.png and app/apple-icon.png itself, with a hash in the
+  // address. Browsers keep /icon.png for a year, so a fixed address would go on showing an old logo.
 };
 
 const figtree = Figtree({ subsets: ["latin"], display: "swap", variable: "--font-sans" });

@@ -103,19 +103,27 @@ function recommend(scores: number[], hasJob: boolean): Recommendation {
 
 export type Tone = "ok" | "warn" | "bad";
 
+/** Each band starts at `from`, best first. */
+export type Band = { from: number; label: string; tone: Tone };
+export const JOB_BANDS: Band[] = [
+  { from: 75, label: "Strong match", tone: "ok" },
+  { from: GOOD_SCORE, label: "Good match", tone: "ok" },
+  { from: PARTIAL_SCORE, label: "Partial match", tone: "warn" },
+  { from: 0, label: "Weak match", tone: "bad" }
+];
+export const STRENGTH_BANDS: Band[] = [
+  { from: 27, label: "Strong", tone: "ok" },
+  { from: 23, label: "Good", tone: "ok" },
+  { from: 18, label: "Fair", tone: "warn" },
+  { from: 13, label: "Weak", tone: "bad" },
+  { from: 0, label: "Very weak", tone: "bad" }
+];
+
 /** A word for the score, so the number is never read on its own. */
 export function resultLabel(c: { total: number; overall?: number }): { label: string; tone: Tone } {
-  if (c.overall !== undefined) {
-    if (c.overall >= 75) return { label: "Strong match", tone: "ok" };
-    if (c.overall >= GOOD_SCORE) return { label: "Good match", tone: "ok" };
-    if (c.overall >= PARTIAL_SCORE) return { label: "Partial match", tone: "warn" };
-    return { label: "Weak match", tone: "bad" };
-  }
-  if (c.total >= 27) return { label: "Strong", tone: "ok" };
-  if (c.total >= 23) return { label: "Good", tone: "ok" };
-  if (c.total >= 18) return { label: "Fair", tone: "warn" };
-  if (c.total >= 13) return { label: "Weak", tone: "bad" };
-  return { label: "Very weak", tone: "bad" };
+  const bands = c.overall === undefined ? STRENGTH_BANDS : JOB_BANDS;
+  const { label, tone } = bands.find((b) => (c.overall ?? c.total) >= b.from) ?? bands[bands.length - 1];
+  return { label, tone };
 }
 
 export const STATUS_LABEL: Record<RequirementStatus, string> = { met: "Met", partly: "Partly met", missing: "Not found" };

@@ -124,3 +124,9 @@ test("blank and repeated requirements are dropped", () => {
   const item = (text: string, must = true) => ({ text, must });
   expect(tidyChecklist([item(" SQL  skills "), item(""), item("sql skills", false), item("Python", false)])).toEqual([item("SQL skills"), item("Python", false)]);
 });
+
+test("score labels change exactly where the explanation on the results page says they do", () => {
+  const label = (overall: number) => resultLabel({ total: 0, overall }).label;
+  expect([100, 75, 74, 60, 59, 40, 39, 0].map(label)).toEqual(["Strong match", "Strong match", "Good match", "Good match", "Partial match", "Partial match", "Weak match", "Weak match"]);
+  expect([30, 27, 26, 23, 22, 18, 17, 13, 12, 0].map((total) => resultLabel({ total }).label)).toEqual(["Strong", "Strong", "Good", "Good", "Fair", "Fair", "Weak", "Weak", "Very weak", "Very weak"]);
+});

@@ -109,7 +109,7 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
         </span>
         <div className="min-w-0 flex-1 basis-52">
           <h2 className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em] text-pine md:text-[30px]">{name}</h2>
-          <p className="break-all text-muted">{c.filename}</p>
+          <p className="break-words text-muted">{c.filename}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <span className={`pill !px-4 !py-1.5 !text-base tabular-nums ${result.tone === "ok" ? "bg-white text-ok" : TONE[result.tone]}`}>
@@ -320,10 +320,10 @@ function Ranking({ ranked, hasJob, aiPowered, before }: { ranked: RankedCandidat
                 aria-expanded={open}
                 aria-controls="candidate-detail"
                 onClick={(e) => choose(c.id, e.currentTarget)}
-                className={`grid w-full grid-cols-[minmax(18px,auto)_42px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left ${open ? "border-brand" : "border-transparent hover:border-rule"}`}
+                className={`grid w-full grid-cols-[minmax(18px,auto)_42px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left max-[359px]:grid-cols-[minmax(18px,auto)_minmax(0,1fr)_auto] ${open ? "border-brand" : "border-transparent hover:border-rule"}`}
               >
                 <span className="font-bold tabular-nums">{c.rank}</span>
-                <span aria-hidden="true" className={`grid h-[42px] w-[42px] place-items-center rounded-full text-[15px] font-bold ${AVATARS[(c.rank - 1) % AVATARS.length]}`}>
+                <span aria-hidden="true" className={`grid h-[42px] w-[42px] place-items-center rounded-full text-[15px] max-[359px]:hidden font-bold ${AVATARS[(c.rank - 1) % AVATARS.length]}`}>
                   {initials(name)}
                 </span>
                 <span className="min-w-0 leading-snug">

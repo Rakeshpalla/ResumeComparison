@@ -6,11 +6,12 @@ import { useParams } from "next/navigation";
 import { ContactEmail } from "../../../../components/ContactEmail";
 import { trackComparison } from "../../../../lib/analytics-events";
 import { scoreInGroups } from "../../../../lib/scoreInGroups";
-import { SCORE_RULE, mustsNobodyShows, type JobRequirement } from "../../../../lib/overallScore";
+import { mustsNobodyShows, type JobRequirement } from "../../../../lib/overallScore";
 import { ChecklistEditor } from "../../../../components/results/ChecklistEditor";
 import { ExportMenu } from "../../../../components/results/ExportMenu";
 import { Progress, type Scored } from "../../../../components/results/Progress";
 import { candidateName, RankedList, type Before } from "../../../../components/results/RankedList";
+import { RankingExplainer } from "../../../../components/results/RankingExplainer";
 import type { ComparisonResponse, FileProblem, RankResponse } from "../../../../components/results/types";
 
 const signInPage = () => (process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true" ? "/login" : "/upload");
@@ -442,30 +443,7 @@ export default function ComparePage() {
         <RankedList ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} before={before} />
       </div>
 
-      <details className="mt-8 rounded-2xl bg-white px-5 py-4 md:px-7">
-        <summary className="cursor-pointer font-bold text-pine">How the ranking works</summary>
-        <div className="mt-3 max-w-[75ch] space-y-3">
-          <p>
-            With a job description, each score is out of 100. Up to 70 points come from the job requirements: the AI
-            suggests a checklist from your job description, you approve or change it, and every resume is checked against that
-            same list. {SCORE_RULE}
-          </p>
-          <p>
-            The other 30 points are for resume strength. Each resume gets up to 5 for six things: role fit, scope and
-            seniority, evidence and metrics, ownership and leadership, clarity and structure, and risk signals. A higher risk
-            score means fewer concerns. Without a job description, only these 30 points are used.
-          </p>
-          <p>
-            The highest score comes first, and equal scores share a rank. If AI scoring is unavailable, we use fixed rules
-            instead. They look for each job requirement in the work history, count skills that are only listed for less, and
-            take relevant years into account.
-          </p>
-          <p>
-            <mark className="marked">Highlighted text</mark> is in the resume word for word. Text marked &ldquo;AI summary&rdquo; is
-            the AI&apos;s own wording, so check it against the resume.
-          </p>
-        </div>
-      </details>
+      <RankingExplainer ranked={rank.ranked} hasJob={rank.contextUsed} aiPowered={rank.aiPowered} />
 
       {data.documents.length === 2 && data.rows.length > 0 && (
         <details className="mt-2.5 rounded-2xl bg-white px-5 py-4 md:px-7">

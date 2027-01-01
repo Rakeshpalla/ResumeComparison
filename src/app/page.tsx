@@ -48,7 +48,7 @@ function Step({ title, body, tone, children }: { title: string; body: string; to
     <li className={`flex flex-col overflow-hidden rounded-2xl px-6 pt-6 md:px-7 md:pt-7 ${tone}`}>
       <h3 className="subheading">{title}</h3>
       <p className="mb-6 mt-1.5">{body}</p>
-      <div className="mt-auto min-h-[158px] rounded-t-xl bg-white p-[18px] text-[15px]">{children}</div>
+      <div className="mt-auto min-h-[9.875rem] rounded-t-xl bg-white p-[1.125rem] text-[0.9375rem]">{children}</div>
     </li>
   );
 }
@@ -58,7 +58,7 @@ function List({ items }: { items: { title: string; body: string }[] }) {
     <dl>
       {items.map((item) => (
         <div key={item.title} className="border-b border-rule pb-6 pt-6 first:pt-0 last:border-0 last:pb-0">
-          <dt className="text-[19px] font-bold text-pine">{item.title}</dt>
+          <dt className="text-[1.1875rem] font-bold text-pine">{item.title}</dt>
           <dd className="mt-1 max-w-[62ch] leading-relaxed">{item.body}</dd>
         </div>
       ))}
@@ -76,7 +76,7 @@ export default function HomePage() {
             <a className="hidden underline-offset-4 hover:text-brand hover:underline md:inline" href="#how-it-works">How it works</a>
             <a className="hidden underline-offset-4 hover:text-brand hover:underline lg:inline" href="#chatgpt">HireSignal or ChatGPT?</a>
             <a className="hidden underline-offset-4 hover:text-brand hover:underline md:inline" href="#pricing">Pricing</a>
-            <Link className="btn whitespace-nowrap max-[359px]:px-2.5 max-[359px]:text-[15px]" href="/upload">Rank resumes</Link>
+            <Link className="btn whitespace-nowrap max-[359px]:px-2.5 max-[359px]:text-[0.9375rem]" href="/upload">Rank resumes</Link>
           </nav>
         </div>
       </header>
@@ -85,19 +85,19 @@ export default function HomePage() {
         <section className="overflow-hidden bg-sand">
           <div className="page grid grid-cols-1 gap-9 pb-14 pt-8 md:pb-20 md:pt-14 lg:grid-cols-[1fr_1.08fr] lg:items-center lg:gap-14">
             <div>
-              <h1 className="text-[44px] font-extrabold leading-[1.01] tracking-[-0.025em] text-pine md:text-[68px]">
+              <h1 className="text-[2.75rem] font-extrabold leading-[1.01] tracking-[-0.025em] text-pine md:text-[4.25rem]">
                 Know which resumes to read first.
               </h1>
-              <p className="mt-5 max-w-[31ch] text-[19px] leading-normal md:text-[21px]">
+              <p className="mt-5 max-w-[31ch] text-[1.1875rem] leading-normal md:text-[1.3125rem]">
                 Add a job description and up to 500 resumes. Get them ranked, with the reason behind every score.
               </p>
-              <Link href="/upload" className="btn mt-7 min-h-[52px] px-6 text-lg">Rank your resumes</Link>
+              <Link href="/upload" className="btn mt-7 min-h-[3.25rem] px-6 text-lg">Rank your resumes</Link>
               <p className="mt-4 text-muted">Free, with no account needed.</p>
             </div>
 
-            <div className="relative rounded-[22px] bg-pine p-4 md:min-h-[590px] md:p-8 md:pt-9">
-              <div className="rounded-md bg-white p-5 pb-20 text-[14.5px] leading-normal md:w-[78%] md:p-7 md:pb-44">
-                <p className="text-[23px] font-bold text-pine">Dana Example</p>
+            <div className="relative rounded-[22px] bg-pine p-4 md:min-h-[36.875rem] md:p-8 md:pt-9">
+              <div className="rounded-md bg-white p-5 pb-20 text-[0.9063rem] leading-normal md:w-[78%] md:p-7 md:pb-44">
+                <p className="text-[1.4375rem] font-bold text-pine">Dana Example</p>
                 <p>Senior Product Manager</p>
                 <p className="mt-4 font-bold text-pine">Northwind, 2019 to 2025</p>
                 <p className="mt-1">Raised checkout completion from 71% to 79% in nine months across 4 markets.</p>
@@ -113,7 +113,7 @@ export default function HomePage() {
                 <ol>
                   {SAMPLE.map((c) => (
                     <li key={c.name} className="flex items-center gap-3 border-t border-rule py-3">
-                      <span aria-hidden="true" className={`grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full text-[15px] font-bold ${c.avatar}`}>{c.initials}</span>
+                      <span aria-hidden="true" className={`grid h-[2.625rem] w-[2.625rem] shrink-0 place-items-center rounded-full text-[0.9375rem] font-bold ${c.avatar}`}>{c.initials}</span>
                       <span className="min-w-0 flex-1 leading-tight">
                         <span className="block font-bold">{c.name}</span>
                         <span className="text-sm text-muted">{c.note}</span>
@@ -127,7 +127,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="page py-14 md:py-[88px]">
+        <section id="how-it-works" className="page py-14 md:py-[5.5rem]">
           <h2 className="heading">From a full inbox to a reading order</h2>
           <ol className="mt-8 grid gap-5 md:mt-10 lg:grid-cols-[1.15fr_1fr_1fr]">
             <Step title="Paste the job" body="Use the advert or your own notes." tone="bg-sand">
@@ -169,15 +169,15 @@ export default function HomePage() {
               </div>
               <div className="p-6 md:p-8">
                 <dt className="font-semibold text-muted">The resume says</dt>
-                <dd className="mt-2 pr-2 text-[23px] font-medium leading-normal md:text-[26px]">
+                <dd className="mt-2 pr-2 text-[1.4375rem] font-medium leading-normal md:text-[1.625rem]">
                   <mark className="marked">Led a team of 6 engineers and 2 designers on card and wallet payments.</mark>
                 </dd>
               </div>
               <div className="p-6 md:p-8">
                 <dt className="font-semibold text-muted">The score</dt>
                 <dd className="mt-2">
-                  <span className="text-[44px] font-extrabold leading-none text-brand">4</span>{" "}
-                  <span className="text-[22px] font-semibold text-muted">of 5</span>
+                  <span className="text-[2.75rem] font-extrabold leading-none text-brand">4</span>{" "}
+                  <span className="text-[1.375rem] font-semibold text-muted">of 5</span>
                   <span className="mt-1 block">Scope and seniority</span>
                 </dd>
               </div>
@@ -189,7 +189,7 @@ export default function HomePage() {
         <section id="chatgpt" className="bg-pine py-14 text-mint md:py-20">
           <div className="page">
             <h2 className="heading !text-white">Should you just use ChatGPT?</h2>
-            <p className="mt-3 max-w-[58ch] text-[19px] leading-normal">
+            <p className="mt-3 max-w-[58ch] text-[1.1875rem] leading-normal">
               For one or two resumes, it&apos;s a good choice. HireSignal is for ranking a whole batch against the same checklist.
             </p>
             <table className="mt-8 block w-full text-left md:table">
@@ -217,7 +217,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="page grid gap-7 py-14 md:grid-cols-[0.85fr_1.3fr] md:gap-16 md:py-[88px]">
+        <section className="page grid gap-7 py-14 md:grid-cols-[0.85fr_1.3fr] md:gap-16 md:py-[5.5rem]">
           <div>
             <h2 className="heading">What happens to resumes you upload</h2>
             <p className="mt-4 text-muted">
@@ -240,14 +240,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="pricing" className="page py-14 md:py-[88px]">
+        <section id="pricing" className="page py-14 md:py-[5.5rem]">
           <div className="flex flex-col items-start gap-7 rounded-[22px] bg-peach px-6 py-8 md:flex-row md:items-center md:justify-between md:px-14 md:py-12">
             <div>
-              <h2 className="text-[26px] font-bold text-pine">Pricing</h2>
-              <p className="text-[72px] font-extrabold leading-none tracking-[-0.04em] text-pine md:text-[84px]">Free</p>
-              <p className="mt-3 text-[19px]">There is no paid plan. No card, no account.</p>
+              <h2 className="text-[1.625rem] font-bold text-pine">Pricing</h2>
+              <p className="text-[4.5rem] font-extrabold leading-none tracking-[-0.04em] text-pine md:text-[5.25rem]">Free</p>
+              <p className="mt-3 text-[1.1875rem]">There is no paid plan. No card, no account.</p>
             </div>
-            <Link href="/upload" className="btn min-h-[52px] px-6 text-lg">Rank your resumes</Link>
+            <Link href="/upload" className="btn min-h-[3.25rem] px-6 text-lg">Rank your resumes</Link>
           </div>
         </section>
       </main>

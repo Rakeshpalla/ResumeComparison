@@ -74,7 +74,7 @@ export function ChecklistEditor({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.preventDefault();
                 }}
-                className="input min-w-0 flex-1 basis-[260px] resize-none !px-3 !py-2.5 [field-sizing:content]"
+                className="input min-w-0 flex-1 basis-[16.25rem] resize-none !px-3 !py-2.5 [field-sizing:content]"
               />
               <div role="group" aria-label={`Importance of requirement ${i + 1}`} className="flex overflow-hidden rounded-[10px] border border-field">
                 {[true, false].map((must) => (
@@ -83,7 +83,7 @@ export function ChecklistEditor({
                     type="button"
                     aria-pressed={r.must === must}
                     onClick={() => change(r.id, { must })}
-                    className={`min-h-[44px] px-3 text-[15px] font-bold ${r.must === must ? "bg-pine text-white" : "bg-white text-pine hover:bg-mint-light"}`}
+                    className={`min-h-[2.75rem] px-3 text-[0.9375rem] font-bold ${r.must === must ? "bg-pine text-white" : "bg-white text-pine hover:bg-mint-light"}`}
                   >
                     {must ? "Must have" : "Nice to have"}
                   </button>
@@ -96,7 +96,7 @@ export function ChecklistEditor({
                   setRows((prev) => prev.filter((x) => x.id !== r.id));
                   addButton.current?.focus();
                 }}
-                className="min-h-[44px] px-2 font-semibold text-bad underline underline-offset-4"
+                className="min-h-[2.75rem] px-2 font-semibold text-bad underline underline-offset-4"
               >
                 Remove
               </button>
@@ -106,7 +106,7 @@ export function ChecklistEditor({
             <button
               ref={addButton}
               type="button"
-              className="link min-h-[44px]"
+              className="link min-h-[2.75rem]"
               onClick={() => {
                 if (rows.length >= MAX_REQUIREMENTS) return;
                 focusId.current = nextId.current++;

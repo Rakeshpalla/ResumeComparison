@@ -363,7 +363,7 @@ export default function UploadPage() {
   return (
     <div>
       <h1 className="title">Rank resumes</h1>
-      <p className="mt-2 text-[19px] text-muted">Paste the job, add the resumes, and see who to read first.</p>
+      <p className="mt-2 text-[1.1875rem] text-muted">Paste the job, add the resumes, and see who to read first.</p>
 
       <div className="mt-7 grid gap-5 lg:grid-cols-[1fr_1.15fr] lg:gap-6">
         <section className="flex flex-col rounded-2xl bg-white p-5 md:p-7">
@@ -375,7 +375,7 @@ export default function UploadPage() {
             id="job-description"
             aria-describedby="job-hint"
             autoComplete="off"
-            className="input mt-3.5 min-h-[170px] flex-1 resize-y lg:min-h-[340px]"
+            className="input mt-3.5 min-h-[10.625rem] flex-1 resize-y lg:min-h-[21.25rem]"
             value={contextText}
             placeholder="Paste the job description or your must-haves"
             onChange={(e) => setContextText(e.target.value)}
@@ -422,7 +422,7 @@ export default function UploadPage() {
               addFiles(Array.from(e.dataTransfer?.files ?? []));
             }}
           >
-            <p className="text-[19px] font-bold text-pine">{isDragging ? "Drop them now" : "Drop resumes here"}</p>
+            <p className="text-[1.1875rem] font-bold text-pine">{isDragging ? "Drop them now" : "Drop resumes here"}</p>
             <button type="button" className="btn-quiet mt-3" onClick={() => openFilePicker()} disabled={busy}>
               Choose files
             </button>
@@ -439,7 +439,7 @@ export default function UploadPage() {
             </div>
           )}
           {items.length > 0 && (
-            <ul className="max-h-[440px] overflow-y-auto pr-1" aria-label="Added files" tabIndex={0}>
+            <ul className="max-h-[27.5rem] overflow-y-auto pr-1" aria-label="Added files" tabIndex={0}>
               {listed.map((item) => {
                 const pill = pillFor(item);
                 const ext = extension(item.file.name);
@@ -447,7 +447,7 @@ export default function UploadPage() {
                   <li key={item.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-1 border-b border-rule py-3 last:border-0">
                     <span
                       aria-hidden="true"
-                      className={`grid h-[46px] w-[38px] shrink-0 place-items-center rounded text-[11px] font-extrabold ${item.problem ? "bg-sand-dark text-muted" : ext === "DOCX" ? "bg-[#D9E6F5] text-[#1E4468]" : "bg-peach text-bad"}`}
+                      className={`grid h-[2.875rem] w-[2.375rem] shrink-0 place-items-center rounded text-[11px] font-extrabold ${item.problem ? "bg-sand-dark text-muted" : ext === "DOCX" ? "bg-[#D9E6F5] text-[#1E4468]" : "bg-peach text-bad"}`}
                     >
                       {ext}
                     </span>
@@ -492,7 +492,7 @@ export default function UploadPage() {
         </div>
         <button
           type="button"
-          className="btn min-h-[52px] !bg-mark px-7 text-lg !text-pine enabled:hover:!bg-white"
+          className="btn min-h-[3.25rem] !bg-mark px-7 text-lg !text-pine enabled:hover:!bg-white"
           onClick={() => void runGenerateInsights()}
           disabled={busy || usable.length < 2 || usable.length > MAX_FILES}
         >

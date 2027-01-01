@@ -12,7 +12,7 @@ export function LegalPage({ title, updated, sections }: { title: string; updated
           <p className="mt-2 text-muted">Last updated: {updated}</p>
         </div>
       </div>
-      <div className="page grid gap-9 py-10 md:grid-cols-[250px_1fr] md:gap-16 md:py-14">
+      <div className="page grid gap-9 py-10 md:grid-cols-[15.625rem_1fr] md:gap-16 md:py-14">
         <nav aria-label="On this page" className="self-start md:sticky md:top-6">
           <ul className="border-t border-rule">
             {sections.map((s) => (

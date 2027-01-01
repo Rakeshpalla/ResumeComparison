@@ -34,7 +34,7 @@ export function PillCheckbox<T extends string>({
             type="button"
             disabled={disabled}
             onClick={() => toggle(option)}
-            className={`min-h-[44px] rounded-[10px] border px-4 py-2 text-left font-medium disabled:opacity-60 ${
+            className={`min-h-[2.75rem] rounded-[10px] border px-4 py-2 text-left font-medium disabled:opacity-60 ${
               selected
                 ? "border-brand bg-brand text-white"
                 : "border-field bg-white text-ink hover:bg-mint-light"

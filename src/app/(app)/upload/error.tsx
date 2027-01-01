@@ -10,9 +10,9 @@ export default function UploadError({ error, reset }: { error: Error & { digest?
 
   const requireLogin = process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true";
   return (
-    <section role="alert" className="max-w-[640px]">
+    <section role="alert" className="max-w-[40rem]">
       <h1 className="title">This page stopped working</h1>
-      <p className="mt-3 text-[17px]">Try again. You may need to add your resumes once more.</p>
+      <p className="mt-3 text-[1.0625rem]">Try again. You may need to add your resumes once more.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" className="btn" onClick={reset}>
           Try again

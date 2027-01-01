@@ -118,9 +118,9 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="max-w-[680px]">
+    <div className="max-w-[42.5rem]">
       <h1 className="title">Send feedback</h1>
-      <p className="mb-7 mt-2 text-[19px] text-muted">Five short steps. Tell us what works and what doesn&apos;t.</p>
+      <p className="mb-7 mt-2 text-[1.1875rem] text-muted">Five short steps. Tell us what works and what doesn&apos;t.</p>
 
       <ProgressBar step={step} total={TOTAL_STEPS} />
 

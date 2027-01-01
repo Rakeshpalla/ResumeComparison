@@ -24,7 +24,7 @@ export function StepThree({ control, errors }: Props) {
         <label className="mb-2 block font-semibold">
           Overall, how useful was the comparison output? <span className="text-bad">*</span>
         </label>
-        <p className="mb-2 text-[15px] text-muted">1 = Not useful at all, 5 = Extremely useful</p>
+        <p className="mb-2 text-[0.9375rem] text-muted">1 = Not useful at all, 5 = Extremely useful</p>
         <Controller
           name="usefulness_rating"
           control={control}

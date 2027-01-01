@@ -4,7 +4,7 @@ import { prisma } from "../../../../../lib/db";
 import { buildVerdict } from "../../../../../lib/verdict";
 import { buildDecisionSummary } from "../../../../../lib/decisionEngine";
 import { aiEnhanceVerdict } from "../../../../../lib/ai/aiVerdict";
-import { isAiEnabled } from "../../../../../lib/ai/geminiClient";
+import { isClaudeEnabled } from "../../../../../lib/ai/claudeClient";
 import { batchFailureMessage, EXTRACTION_ERROR_FIELD, toFailedDocument } from "../../../../../lib/extractionErrors";
 
 export const runtime = "nodejs";
@@ -80,7 +80,7 @@ export async function GET(
   let decision = baseDecision;
 
   // The results page passes ai=0: it shows the /rank scores, so it should not wait for this summary.
-  if (isAiEnabled() && request.nextUrl.searchParams.get("ai") !== "0") {
+  if (isClaudeEnabled() && request.nextUrl.searchParams.get("ai") !== "0") {
     try {
       // Race AI against a 16s budget so the dashboard never blocks longer than that.
       const aiPromise = aiEnhanceVerdict(documents, rows, baseVerdict, baseDecision);

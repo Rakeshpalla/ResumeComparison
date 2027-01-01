@@ -39,7 +39,7 @@ const COMPARISON = [
 
 const HANDLING = [
   { title: "We don't keep your files", body: "We read the text and save it, with the scores, in our database at Neon. The file itself is not stored." },
-  { title: "The text goes to an AI provider", body: "We send the resume text, file name and job description to Anthropic, the company behind Claude, for scoring. If Claude is unavailable, we may send them to Google's Gemini instead." },
+  { title: "The text goes to an AI provider", body: "We send the resume text, file name and job description to Anthropic, the company behind Claude, for scoring." },
   { title: "Nothing is deleted automatically yet", body: "The saved text and scores stay until we remove them. Email us to have yours deleted." }
 ];
 

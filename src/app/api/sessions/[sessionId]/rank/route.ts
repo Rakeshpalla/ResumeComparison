@@ -9,7 +9,7 @@ import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { finishRanking } from "../../../../../lib/overallScore";
 import { rankDocuments } from "../../../../../lib/multiDocRanking";
 import { jobKeyFor, rankScored, scoreKeyFor } from "../../../../../lib/ai/aiRanking";
-import { isAiEnabled } from "../../../../../lib/ai/geminiClient";
+import { isClaudeEnabled } from "../../../../../lib/ai/claudeClient";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -59,7 +59,7 @@ async function handler(params: {
   const context = contextText ?? "";
   const jobKey = jobKeyFor(context);
   const checklist = context ? (await savedChecklist(session.id, jobKey))?.requirements : [];
-  const scores = isAiEnabled() && checklist ? await loadScores(session.id, scoreKeyFor(jobKey, checklist)) : new Map();
+  const scores = isClaudeEnabled() && checklist ? await loadScores(session.id, scoreKeyFor(jobKey, checklist)) : new Map();
   const aiResult = rankScored({ docs, scores, checklist: checklist ?? [] });
 
   const usedAi = aiResult !== null;

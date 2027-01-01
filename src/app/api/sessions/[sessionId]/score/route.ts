@@ -5,7 +5,7 @@ import { prisma } from "../../../../../lib/db";
 import { checkRateLimit } from "../../../../../lib/rate-limit";
 import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { SCORE_GROUP_SIZE } from "../../../../../lib/limits";
-import { isAiEnabled } from "../../../../../lib/ai/geminiClient";
+import { isClaudeEnabled } from "../../../../../lib/ai/claudeClient";
 import { AI_DEADLINE_MS, jobKeyFor, scoreKeyFor, scoreOneResume } from "../../../../../lib/ai/aiRanking";
 import { findScored, getChecklist, saveScore } from "../../../../../services/scoreCache";
 import { loadResumeTexts } from "../../../../../services/resumeText";
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest, { params }: { params: { session
   });
   if (!session) return NextResponse.json({ error: "Session not found." }, { status: 404 });
   // Without an AI key there is nothing to wait for: the ranking uses the rules.
-  if (!isAiEnabled()) return NextResponse.json({ pending: [] });
+  if (!isClaudeEnabled()) return NextResponse.json({ pending: [] });
 
   const contextText = sanitizePlainText(parsed.data.contextText, 50000);
   const jobKey = jobKeyFor(contextText);

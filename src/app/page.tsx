@@ -70,20 +70,20 @@ export default function HomePage() {
   return (
     <>
       <header className="bg-sand">
-        <div className="page flex items-center justify-between gap-4 py-4">
+        <div className="page flex items-center justify-between gap-2 py-4">
           <Wordmark />
           <nav aria-label="Main" className="flex items-center gap-7 font-medium">
             <a className="hidden underline-offset-4 hover:text-brand hover:underline md:inline" href="#how-it-works">How it works</a>
             <a className="hidden underline-offset-4 hover:text-brand hover:underline lg:inline" href="#chatgpt">HireSignal or ChatGPT?</a>
             <a className="hidden underline-offset-4 hover:text-brand hover:underline md:inline" href="#pricing">Pricing</a>
-            <Link className="btn" href="/upload">Rank resumes</Link>
+            <Link className="btn whitespace-nowrap max-[359px]:px-2.5 max-[359px]:text-[15px]" href="/upload">Rank resumes</Link>
           </nav>
         </div>
       </header>
 
       <main>
         <section className="overflow-hidden bg-sand">
-          <div className="page grid gap-9 pb-14 pt-8 md:pb-20 md:pt-14 lg:grid-cols-[1fr_1.08fr] lg:items-center lg:gap-14">
+          <div className="page grid grid-cols-1 gap-9 pb-14 pt-8 md:pb-20 md:pt-14 lg:grid-cols-[1fr_1.08fr] lg:items-center lg:gap-14">
             <div>
               <h1 className="text-[44px] font-extrabold leading-[1.01] tracking-[-0.025em] text-pine md:text-[68px]">
                 Know which resumes to read first.

@@ -10,6 +10,14 @@
   @apply border-rule;
 }
 
+/* Laptop-size windows: shrink everything together so more fits on a short screen.
+   Sizes are in rem, so this one line scales text, spacing and page width. */
+@media (min-width: 1024px) and (max-width: 1535px) {
+  html {
+    font-size: 87.5%;
+  }
+}
+
 body {
   @apply bg-white font-sans text-ink antialiased;
 }
@@ -27,26 +35,26 @@ textarea:disabled {
 
 @layer components {
   .page {
-    width: min(100% - 2.5rem, 1180px);
+    width: min(100% - 2.5rem, 73.75rem);
     margin-inline: auto;
   }
   .btn {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2.5 text-center font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[2.75rem] items-center justify-center rounded-[10px] bg-brand px-5 py-2.5 text-center font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-quiet {
-    @apply inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-field bg-white px-4 py-2 text-center font-bold text-pine hover:bg-mint-light disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[2.75rem] items-center justify-center rounded-[10px] border border-field bg-white px-4 py-2 text-center font-bold text-pine hover:bg-mint-light disabled:cursor-not-allowed disabled:opacity-60;
   }
   .link {
     @apply font-semibold text-brand underline underline-offset-4 hover:text-brand-dark;
   }
   .title {
-    @apply text-[34px] font-extrabold leading-[1.08] tracking-[-0.025em] text-pine md:text-[42px];
+    @apply text-[2.125rem] font-extrabold leading-[1.08] tracking-[-0.025em] text-pine md:text-[2.625rem];
   }
   .heading {
-    @apply text-[30px] font-bold leading-[1.1] tracking-[-0.022em] text-pine md:text-[40px];
+    @apply text-[1.875rem] font-bold leading-[1.1] tracking-[-0.022em] text-pine md:text-[2.5rem];
   }
   .subheading {
-    @apply text-[21px] font-bold leading-tight tracking-[-0.01em] text-pine;
+    @apply text-[1.3125rem] font-bold leading-tight tracking-[-0.01em] text-pine;
   }
   .input {
     @apply block w-full rounded-[10px] border border-field bg-white px-4 py-3 text-base text-ink placeholder:text-muted;

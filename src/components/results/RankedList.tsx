@@ -88,7 +88,7 @@ function Checklist({ items, aiPowered }: { items: RequirementResult[]; aiPowered
               {!r.must && <span className="font-normal text-muted"> (nice to have)</span>}
             </p>
             <Evidence text={r.evidence} exact={r.evidenceInResume} aiPowered={aiPowered} />
-            {r.note && <p className="text-[15px] text-muted">{r.note}</p>}
+            {r.note && <p className="text-[0.9375rem] text-muted">{r.note}</p>}
           </div>
           <span className={`pill ${TONE[STATUS_TONE[r.status]]}`}>{STATUS_LABEL[r.status]}</span>
         </li>
@@ -104,11 +104,11 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-mint px-5 py-6 md:px-8 md:py-7">
-        <span aria-hidden="true" className={`hidden h-[60px] w-[60px] shrink-0 place-items-center rounded-full text-[21px] font-bold sm:grid ${AVATARS[index % AVATARS.length]}`}>
+        <span aria-hidden="true" className={`hidden h-[3.75rem] w-[3.75rem] shrink-0 place-items-center rounded-full text-[1.3125rem] font-bold sm:grid ${AVATARS[index % AVATARS.length]}`}>
           {initials(name)}
         </span>
         <div className="min-w-0 flex-1 basis-52">
-          <h2 className="break-words text-[26px] font-bold leading-tight tracking-[-0.02em] text-pine md:text-[30px]">{name}</h2>
+          <h2 className="break-words text-[1.625rem] font-bold leading-tight tracking-[-0.02em] text-pine md:text-[1.875rem]">{name}</h2>
           <p className="break-words text-muted">{c.filename}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -141,7 +141,7 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
             <h3 className="subheading">Job requirements</h3>
             <p className="mt-1 text-muted">{requirementSummary(c.requirements)}. Every candidate is checked against this same list.</p>
             <Checklist items={c.requirements} aiPowered={aiPowered} />
-            {c.missingKeywords.length > 0 && <p className="border-t border-rule pt-4 text-[15px] text-muted">The person may still have what wasn&apos;t found. Ask.</p>}
+            {c.missingKeywords.length > 0 && <p className="border-t border-rule pt-4 text-[0.9375rem] text-muted">The person may still have what wasn&apos;t found. Ask.</p>}
           </section>
         ) : (
         <div className="grid gap-8 md:grid-cols-2">
@@ -152,7 +152,7 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
           <section>
             <h3 className="subheading">Not on the resume</h3>
             <Items found={false} items={c.missingKeywords} empty={hasJob ? "None listed." : noJob} />
-            {c.missingKeywords.length > 0 && <p className="mt-3 text-[15px] text-muted">The person may still have these. Ask.</p>}
+            {c.missingKeywords.length > 0 && <p className="mt-3 text-[0.9375rem] text-muted">The person may still have these. Ask.</p>}
           </section>
         </div>
         )}
@@ -161,7 +161,7 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
           <h3 className="subheading">Resume strength</h3>
           <dl className="mt-3">
             {c.dimensions.map((d) => (
-              <div key={d.dimension} className="grid gap-x-6 gap-y-3 border-t border-rule py-5 md:grid-cols-[170px_1fr]">
+              <div key={d.dimension} className="grid gap-x-6 gap-y-3 border-t border-rule py-5 md:grid-cols-[10.625rem_1fr]">
                 <dt className="font-bold">
                   {d.dimension}
                   <span aria-hidden="true" className="mt-1.5 flex gap-1">
@@ -169,7 +169,7 @@ function CandidateDetail({ c, index, hasJob, aiPowered }: { c: RankedCandidate; 
                       <span key={n} className={`h-2 w-5 rounded-[3px] ${n <= d.score ? "bg-brand" : "bg-sand-dark"}`} />
                     ))}
                   </span>
-                  <span className="mt-1 block text-[15px] font-normal tabular-nums text-muted">{d.score} of 5</span>
+                  <span className="mt-1 block text-[0.9375rem] font-normal tabular-nums text-muted">{d.score} of 5</span>
                 </dt>
                 <dd className="min-w-0 space-y-2 break-words pr-2">
                   {d.scoreReason && <p>{d.scoreReason}</p>}
@@ -245,7 +245,7 @@ export function RankedList({ ranked, hasJob, aiPowered, before }: { ranked: Rank
   });
   if (ranked.length <= 10) return <Ranking ranked={ranked} hasJob={hasJob} aiPowered={aiPowered} before={before} />;
 
-  const chip = "min-h-[44px] rounded-full border-2 px-4 font-bold tabular-nums";
+  const chip = "min-h-[2.75rem] rounded-full border-2 px-4 font-bold tabular-nums";
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2.5">
@@ -255,7 +255,7 @@ export function RankedList({ ranked, hasJob, aiPowered, before }: { ranked: Rank
           placeholder="Search by name or skill"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="input !w-full !py-2.5 sm:!w-[290px]"
+          className="input !w-full !py-2.5 sm:!w-[18.125rem]"
         />
         <div role="group" aria-label="Filter by score" className="flex flex-wrap gap-2.5">
           <button type="button" aria-pressed={group === null} onClick={() => setGroup(null)} className={`${chip} bg-white text-pine ${group === null ? "border-brand" : "border-transparent hover:border-rule"}`}>
@@ -306,7 +306,7 @@ function Ranking({ ranked, hasJob, aiPowered, before }: { ranked: RankedCandidat
   }
 
   return (
-    <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-6">
+    <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-[25rem_minmax(0,1fr)] lg:items-start lg:gap-6">
       <ol className="contents lg:block lg:space-y-2.5" aria-label="Candidates in ranked order">
         {ranked.slice(0, limit).map((c, i) => {
           const name = candidateName(c.filename);
@@ -320,24 +320,24 @@ function Ranking({ ranked, hasJob, aiPowered, before }: { ranked: RankedCandidat
                 aria-expanded={open}
                 aria-controls="candidate-detail"
                 onClick={(e) => choose(c.id, e.currentTarget)}
-                className={`grid w-full grid-cols-[minmax(18px,auto)_42px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left max-[359px]:grid-cols-[minmax(18px,auto)_minmax(0,1fr)_auto] ${open ? "border-brand" : "border-transparent hover:border-rule"}`}
+                className={`grid w-full grid-cols-[minmax(1.125rem,auto)_2.625rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left max-[359px]:grid-cols-[minmax(1.125rem,auto)_minmax(0,1fr)_auto] ${open ? "border-brand" : "border-transparent hover:border-rule"}`}
               >
                 <span className="font-bold tabular-nums">{c.rank}</span>
-                <span aria-hidden="true" className={`grid h-[42px] w-[42px] place-items-center rounded-full text-[15px] max-[359px]:hidden font-bold ${AVATARS[(c.rank - 1) % AVATARS.length]}`}>
+                <span aria-hidden="true" className={`grid h-[2.625rem] w-[2.625rem] place-items-center rounded-full text-[0.9375rem] max-[359px]:hidden font-bold ${AVATARS[(c.rank - 1) % AVATARS.length]}`}>
                   {initials(name)}
                 </span>
                 <span className="min-w-0 leading-snug">
                   <span className="block break-words font-bold">{name}</span>
-                  <span className="block break-words text-[15px] text-muted">{c.requirements?.length ? requirementSummary(c.requirements) : `Gap: ${mainGap(c)}`}</span>
-                  {missingLine(c) && <span className="block break-words text-[15px] font-semibold text-bad">{missingLine(c)}</span>}
+                  <span className="block break-words text-[0.9375rem] text-muted">{c.requirements?.length ? requirementSummary(c.requirements) : `Gap: ${mainGap(c)}`}</span>
+                  {missingLine(c) && <span className="block break-words text-[0.9375rem] font-semibold text-bad">{missingLine(c)}</span>}
                   <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-sand-dark">
                     <span className={`block h-full rounded-full ${scoreColour(percent)}`} style={{ width: `${percent}%` }} />
                   </span>
                 </span>
                 <span className="text-right leading-snug tabular-nums">
                   <span className="text-xl font-bold">{c.overall ?? c.total}</span>
-                  <span className="text-[15px] text-muted">/{c.overall !== undefined ? 100 : STRENGTH_POINTS}</span>
-                  {old !== undefined && c.overall !== undefined && old !== c.overall && <span className="block text-[15px] text-muted">was {old}</span>}
+                  <span className="text-[0.9375rem] text-muted">/{c.overall !== undefined ? 100 : STRENGTH_POINTS}</span>
+                  {old !== undefined && c.overall !== undefined && old !== c.overall && <span className="block text-[0.9375rem] text-muted">was {old}</span>}
                 </span>
               </button>
             </li>

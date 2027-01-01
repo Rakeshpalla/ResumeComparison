@@ -19,7 +19,7 @@ export function HeaderActions() {
   const requireLogin = process.env.NEXT_PUBLIC_REQUIRE_LOGIN === "true";
 
   return (
-    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px]">
+    <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.9375rem]">
       {!pathname.startsWith("/upload") && (
         <Link className="py-2 font-medium text-ink underline-offset-4 hover:text-brand hover:underline" href="/upload">
           New batch

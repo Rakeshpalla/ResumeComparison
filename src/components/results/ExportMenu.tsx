@@ -60,18 +60,18 @@ export function ExportMenu({ data }: { data: ExportData }) {
         {busy ? "Making the file" : "Export results"}
       </button>
       {open && (
-        <ul id="export-formats" className="absolute left-0 top-full z-20 mt-2 w-[290px] max-w-[calc(100vw-40px)] overflow-hidden rounded-xl border border-field bg-white">
+        <ul id="export-formats" className="absolute left-0 top-full z-20 mt-2 w-[18.125rem] max-w-[calc(100vw-40px)] overflow-hidden rounded-xl border border-field bg-white">
           {FORMATS.map((f) => (
             <li key={f.type} className="border-b border-rule last:border-0">
               <button type="button" className="block w-full px-4 py-3 text-left hover:bg-mint-light focus-visible:bg-mint-light" onClick={() => void save(f)}>
                 <span className="block font-bold text-pine">{f.label}</span>
-                <span className="block text-[15px] text-muted">{f.hint}</span>
+                <span className="block text-[0.9375rem] text-muted">{f.hint}</span>
               </button>
             </li>
           ))}
         </ul>
       )}
-      <p role="status" className={message ? "mt-1 text-[15px] text-muted" : "sr-only"}>{message}</p>
+      <p role="status" className={message ? "mt-1 text-[0.9375rem] text-muted" : "sr-only"}>{message}</p>
     </div>
   );
 }

@@ -36,9 +36,9 @@ async function postChecklist(sessionId: string, body: object, signal?: AbortSign
 
 function Problem({ title, message, onRetry }: { title: string; message: string; onRetry?: () => void }) {
   return (
-    <section role="alert" className="max-w-[640px]">
+    <section role="alert" className="max-w-[40rem]">
       <h1 className="title">{title}</h1>
-      <p className="mt-3 text-[17px] leading-relaxed text-ink">{message}</p>
+      <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink">{message}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         {onRetry && (
           <button type="button" className="btn" onClick={onRetry}>
@@ -268,11 +268,11 @@ export default function ComparePage() {
   if (!ready) return <Problem title="There's nothing to rank" message="This batch has fewer than two readable resumes. Upload at least two." />;
   const problems: FileProblem[] = [...uploadFailures, ...(data.failedDocuments ?? [])];
   const notIncluded = problems.length > 0 && (
-        <div role="alert" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
+        <div role="alert" className="mt-6 max-w-[47.5rem] rounded-xl bg-warn-soft px-5 py-4">
           <p className="font-bold text-warn">
             {problems.length === 1 ? "1 file is not included in these results" : `${problems.length} files are not included in these results`}
           </p>
-          <ul className="mt-1 max-h-[260px] space-y-1 overflow-y-auto" tabIndex={problems.length > 8 ? 0 : undefined}>
+          <ul className="mt-1 max-h-[16.25rem] space-y-1 overflow-y-auto" tabIndex={problems.length > 8 ? 0 : undefined}>
             {problems.map((f, i) => (
               <li key={`${f.filename}-${i}`} className="break-words">
                 <span className="font-semibold">{f.filename}</span>: {f.reason}
@@ -285,9 +285,9 @@ export default function ComparePage() {
   if (!list || list.job !== job) return <Progress stage="checklist" count={count} />;
   if (!list.approved) {
     return (
-      <section className="max-w-[860px]">
+      <section className="max-w-[53.75rem]">
         <h1 className="title">Check the list before we score</h1>
-        <p className="mb-6 mt-2 max-w-[65ch] text-[19px] leading-normal">
+        <p className="mb-6 mt-2 max-w-[65ch] text-[1.1875rem] leading-normal">
           {list.items?.length
             ? "We made this from your job description. Every resume is checked against it. Missing a must-have costs the most points."
             : "We couldn't find any requirements in your job description. Add what matters, and every resume is checked against it."}
@@ -314,7 +314,7 @@ export default function ComparePage() {
             : `Start with ${candidateName(rank.ranked[0].filename)}`
           : "No strong match in this batch"}
       </h1>
-      <p className="mt-2 max-w-[75ch] break-words text-[19px] leading-normal">
+      <p className="mt-2 max-w-[75ch] break-words text-[1.1875rem] leading-normal">
         {rank.ranked.length} resumes ranked
         {job && rank.contextUsed ? (
           <>
@@ -353,7 +353,7 @@ export default function ComparePage() {
 
       {editingJob && (
         <form
-          className="mt-5 max-w-[760px] rounded-2xl bg-white p-5 md:p-7"
+          className="mt-5 max-w-[47.5rem] rounded-2xl bg-white p-5 md:p-7"
           onSubmit={(e) => {
             e.preventDefault();
             applyJob(draft);
@@ -383,39 +383,39 @@ export default function ComparePage() {
       )}
 
       {editingList && list.items && (
-        <section aria-label="Edit checklist" className="mt-5 max-w-[860px]">
+        <section aria-label="Edit checklist" className="mt-5 max-w-[53.75rem]">
           <ChecklistEditor items={list.items} count={count ?? 0} onSave={saveList} onCancel={() => setEditingList(false)} />
         </section>
       )}
 
       {compared.length > 0 && (
-        <p role="status" className="mt-6 max-w-[760px] rounded-xl bg-mint px-5 py-4">
+        <p role="status" className="mt-6 max-w-[47.5rem] rounded-xl bg-mint px-5 py-4">
           <strong className="text-ok">Ranked again with your changes.</strong>{" "}
           {changed === 0 ? "No scores changed." : `${changed} of ${compared.length} scores changed. The old score is shown under the new one.`}
         </p>
       )}
 
       {nobodyShows.length > 0 && (
-        <p className="mt-6 max-w-[760px] break-words rounded-xl bg-bad-soft px-5 py-4">
+        <p className="mt-6 max-w-[47.5rem] break-words rounded-xl bg-bad-soft px-5 py-4">
           <strong className="text-bad">{nobodyShows.length === 1 ? "No resume shows this must-have:" : "No resume shows these must-haves:"}</strong>{" "}
           {nobodyShows.join("; ")}. Candidates are still ranked on everything else.
         </p>
       )}
 
       {rank.recommendation.strength === "none" && nobodyShows.length === 0 && (
-        <p className="mt-6 max-w-[760px] rounded-xl bg-bad-soft px-5 py-4">
+        <p className="mt-6 max-w-[47.5rem] rounded-xl bg-bad-soft px-5 py-4">
           <strong className="text-bad">{rank.recommendation.headline}.</strong> {rank.recommendation.subtext}
         </p>
       )}
 
       {rank.scoringNotice && (
-        <p role="status" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
+        <p role="status" className="mt-6 max-w-[47.5rem] rounded-xl bg-warn-soft px-5 py-4">
           <strong className="text-warn">Simpler scoring used.</strong> {rank.scoringNotice}
         </p>
       )}
 
       {unscored.length > 0 && (
-        <div role="alert" className="mt-6 max-w-[760px] rounded-xl bg-warn-soft px-5 py-4">
+        <div role="alert" className="mt-6 max-w-[47.5rem] rounded-xl bg-warn-soft px-5 py-4">
           <p className="font-bold text-warn">
             {unscored.length === 1 ? "1 resume has no score yet" : `${unscored.length} resumes have no score yet`}
           </p>
@@ -425,7 +425,7 @@ export default function ComparePage() {
           </p>
           <details className="mt-1">
             <summary className="cursor-pointer font-semibold">Show {unscored.length === 1 ? "the file name" : "file names"}</summary>
-            <ul className="mt-1 max-h-[260px] overflow-y-auto" tabIndex={0}>
+            <ul className="mt-1 max-h-[16.25rem] overflow-y-auto" tabIndex={0}>
               {unscored.map((d) => (
                 <li key={d.id} className="break-words">{d.filename}</li>
               ))}
@@ -449,7 +449,7 @@ export default function ComparePage() {
         <details className="mt-2.5 rounded-2xl bg-white px-5 py-4 md:px-7">
           <summary className="cursor-pointer font-bold text-pine">Details found in both resumes</summary>
           <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Details found in both resumes">
-            <table className="w-full min-w-[560px] text-left text-[15px]">
+            <table className="w-full min-w-[35rem] text-left text-[0.9375rem]">
               <thead>
                 <tr className="border-b border-rule">
                   <th scope="col" className="py-2 pr-4 font-medium text-muted">Detail</th>

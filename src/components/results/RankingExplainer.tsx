@@ -110,7 +110,7 @@ export function RankingExplainer({ ranked, hasJob, aiPowered }: { ranked: Ranked
           </section>
         </div>
 
-        <p className="mt-7 border-t border-rule pt-5 text-[15px] text-muted">
+        <p className="mt-7 border-t border-rule pt-5 text-[0.9375rem] text-muted">
           The highest score comes first, and equal scores share a rank.{" "}
           {aiPowered
             ? "If the AI is ever unavailable, simpler fixed rules do the scoring and a notice says so."

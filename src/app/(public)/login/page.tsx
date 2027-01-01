@@ -54,7 +54,7 @@ export default function LoginPage() {
   const isLogin = mode === "login";
   return (
     <div className="bg-sand py-10 md:py-14">
-      <div className="mx-auto w-[min(100%-2.5rem,440px)]">
+      <div className="mx-auto w-[min(100%-2.5rem,27.5rem)]">
         <h1 className="title">{isLogin ? "Sign in" : "Create an account"}</h1>
         {dbUnavailable && (
           <div role="alert" className="mt-5 rounded-xl bg-warn-soft px-5 py-4">
@@ -79,7 +79,7 @@ export default function LoginPage() {
               required
               minLength={8}
             />
-            {!isLogin && <p className="mt-1.5 text-[15px] text-muted">Use at least 8 characters.</p>}
+            {!isLogin && <p className="mt-1.5 text-[0.9375rem] text-muted">Use at least 8 characters.</p>}
           </div>
           {error && <p role="alert" className="rounded-xl bg-bad-soft px-4 py-3 text-bad">{error}</p>}
           <button className="btn w-full" disabled={loading} type="submit">

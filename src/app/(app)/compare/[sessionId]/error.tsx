@@ -9,9 +9,9 @@ export default function CompareError({ error, reset }: { error: Error & { digest
   }, [error]);
 
   return (
-    <section role="alert" className="max-w-[640px]">
+    <section role="alert" className="max-w-[40rem]">
       <h1 className="title">This page stopped working</h1>
-      <p className="mt-3 text-[17px] text-ink">Your resumes are still saved. Try again, or start a new batch.</p>
+      <p className="mt-3 text-[1.0625rem] text-ink">Your resumes are still saved. Try again, or start a new batch.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <button type="button" className="btn" onClick={reset}>
           Try again

@@ -15,7 +15,7 @@ export function Progress({ stage, count, scored }: { stage: Stage; count?: numbe
   const bar = stage === "scoring" && scored && scored.total > 0 ? scored : null;
   const left = !bar?.minutesLeft ? null : bar.minutesLeft <= 1 ? "About a minute left." : `About ${bar.minutesLeft} minutes left.`;
   return (
-    <section className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-14">
+    <section className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,31.25rem)] lg:gap-14">
       <div>
         <p role="status" className="sr-only">
           {stage === "scoring" ? `Scoring ${resumes}` : stage === "checklist" ? "Reading the job description" : stage === "reading" ? `Reading ${resumes}` : "Loading your results"}

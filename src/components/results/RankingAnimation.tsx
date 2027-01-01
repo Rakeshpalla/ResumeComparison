@@ -25,10 +25,10 @@ function Marked({ cls, width }: { cls: string; width: string }) {
 export function RankingAnimation() {
   return (
     <div className={`overflow-hidden rounded-3xl bg-pine p-5 md:p-7 ${s.scene}`}>
-      <div aria-hidden="true" className="relative mx-auto h-[392px] max-w-[460px]">
-        <div className="absolute left-[7%] top-4 h-[270px] w-[58%] rotate-[5deg] rounded-md bg-pine-line" />
-        <div className="absolute left-[5%] top-3 h-[270px] w-[58%] rotate-[1.5deg] rounded-md bg-mint" />
-        <div className={`absolute left-[3%] top-2 h-[270px] w-[58%] rounded-md bg-white p-5 ${s.sheet}`}>
+      <div aria-hidden="true" className="relative mx-auto h-[24.5rem] max-w-[28.75rem]">
+        <div className="absolute left-[7%] top-4 h-[16.875rem] w-[58%] rotate-[5deg] rounded-md bg-pine-line" />
+        <div className="absolute left-[5%] top-3 h-[16.875rem] w-[58%] rotate-[1.5deg] rounded-md bg-mint" />
+        <div className={`absolute left-[3%] top-2 h-[16.875rem] w-[58%] rounded-md bg-white p-5 ${s.sheet}`}>
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 shrink-0 rounded-full bg-peach" />
             <div className="flex-1 space-y-2">
@@ -61,9 +61,9 @@ export function RankingAnimation() {
         </div>
 
         <div className="absolute bottom-0 right-0 w-[86%] rounded-xl bg-white px-4 py-3 shadow-medium">
-          <div className="relative h-[132px]">
+          <div className="relative h-[8.25rem]">
             {ROWS.map((r, i) => (
-              <span key={i} className="absolute left-0 flex h-11 items-center text-sm font-bold text-pine" style={{ top: i * 44 }}>{i + 1}</span>
+              <span key={i} className="absolute left-0 flex h-11 items-center text-sm font-bold text-pine" style={{ top: `${i * 2.75}rem` }}>{i + 1}</span>
             ))}
             {ROWS.map((r) => (
               <div key={r.cls} className={`absolute left-6 right-0 top-0 flex h-11 items-center gap-3 bg-white ${r.cls}`}>
@@ -78,7 +78,7 @@ export function RankingAnimation() {
         </div>
       </div>
 
-      <div className="mx-auto mt-5 max-w-[460px]">
+      <div className="mx-auto mt-5 max-w-[28.75rem]">
         <p className="text-sm text-mint">How your ranking is made</p>
         <div aria-hidden="true" className="mt-0.5 grid text-lg font-bold leading-snug text-white [&>p]:col-start-1 [&>p]:row-start-1">
           <p className={s.say1}>Finding the evidence</p>

@@ -60,7 +60,7 @@ const SECTIONS = [
         protect our rights and safety.
         <span className="mt-3 block">
           To score resumes, we send the resume text, file name and job description to Anthropic, the company behind
-          Claude. If Claude is unavailable, we may send them to Google&apos;s Gemini instead.
+          Claude.
         </span>
       </>
     )

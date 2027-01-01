@@ -1,8 +1,7 @@
 import { createHash } from "crypto";
 import { z } from "zod";
 import { MIN_RESUME_TEXT_CHARS } from "../extractionErrors";
-import { callClaudeJson, isClaudeEnabled, MODEL } from "./claudeClient";
-import { callGeminiJsonWithModel } from "./geminiClient";
+import { callClaudeJson, MODEL } from "./claudeClient";
 import type { StrictDocumentInput } from "../strictDecisionComparison";
 import type { RankedDocument, ScoringEngine } from "../multiDocRanking";
 import { finishRanking, tidyChecklist, type JobRequirement, type Recommendation, type RequirementResult } from "../overallScore";
@@ -174,12 +173,7 @@ export async function readJobRequirements(contextText: string): Promise<JobRequi
     const parsed = checklistSchema.safeParse(raw);
     return parsed.success ? tidyChecklist(parsed.data.requirements).slice(0, MAX_SUGGESTED) : null;
   };
-  if (isClaudeEnabled()) {
-    const list = await callClaudeJson<JobRequirement[]>({ system: CHECKLIST_PROMPT, user, maxTokens: 1500, timeoutMs: 15_000, deadlineMs: 30_000, validate });
-    if (list) return list;
-  }
-  const gemini = await callGeminiJsonWithModel<unknown>(`${CHECKLIST_PROMPT}\n\n${user}`);
-  return gemini && validate(gemini.data);
+  return callClaudeJson<JobRequirement[]>({ system: CHECKLIST_PROMPT, user, maxTokens: 1500, timeoutMs: 15_000, deadlineMs: 30_000, validate });
 }
 
 const perResumeSchema = z.object({
@@ -281,28 +275,18 @@ export async function scoreOneResume(doc: StrictDocumentInput, contextText: stri
     console.warn("[ai] skipped resume with too little text", { documentId: doc.id });
     return null;
   }
-  const started = Date.now();
   const user = buildUserMessageForResume(doc, contextText, checklist);
   const validate = (raw: unknown) => parsePerResumeScore(raw, checklist);
 
-  if (isClaudeEnabled()) {
-    const score = await callClaudeJson<AiPerResumeScore>({
-      system: SYSTEM_PROMPT,
-      user,
-      maxTokens: 4096,
-      timeoutMs: AI_ATTEMPT_TIMEOUT_MS,
-      deadlineMs: AI_DEADLINE_MS,
-      validate
-    });
-    if (score) return { score, engine: "claude" };
-  }
-
-  // Fall through to Gemini (legacy single-prompt format)
-  const legacyPrompt = `${SYSTEM_PROMPT}\n\n${user}`;
-  const geminiResult = await callGeminiJsonWithModel<unknown>(legacyPrompt, AI_ATTEMPT_TIMEOUT_MS, AI_DEADLINE_MS - (Date.now() - started));
-  const score = geminiResult && validate(geminiResult.data);
-  if (!score) return null;
-  return { score, engine: geminiResult.modelName };
+  const score = await callClaudeJson<AiPerResumeScore>({
+    system: SYSTEM_PROMPT,
+    user,
+    maxTokens: 4096,
+    timeoutMs: AI_ATTEMPT_TIMEOUT_MS,
+    deadlineMs: AI_DEADLINE_MS,
+    validate
+  });
+  return score && { score, engine: "claude" };
 }
 
 /** Rank the resumes that have an AI score. Returns null when fewer than two do, so the caller uses the rules for all. */

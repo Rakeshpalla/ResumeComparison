@@ -9,7 +9,6 @@ import {
   type SingleDocumentScore
 } from "./strictDecisionComparison";
 import { parseJob, scoreResume, type RuleDimension } from "./ruleScoring";
-import type { GeminiModel } from "./ai/geminiClient";
 import { calculateEnhancedMetadata, type EnhancedMetadata } from "./enhancedMetadata";
 
 export type RankingContext = {
@@ -20,7 +19,6 @@ export type RankingContext = {
 
 export type ScoringEngine =
   | "claude"
-  | GeminiModel
   | "rule_based";
 
 export type RankedDocument = {

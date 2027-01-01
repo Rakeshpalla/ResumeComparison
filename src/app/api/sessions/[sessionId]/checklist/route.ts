@@ -6,7 +6,7 @@ import { checkRateLimit } from "../../../../../lib/rate-limit";
 import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { MAX_REQUIREMENTS, MAX_REQUIREMENT_CHARS } from "../../../../../lib/limits";
 import { tidyChecklist } from "../../../../../lib/overallScore";
-import { isAiEnabled } from "../../../../../lib/ai/geminiClient";
+import { isClaudeEnabled } from "../../../../../lib/ai/claudeClient";
 import { jobKeyFor } from "../../../../../lib/ai/aiRanking";
 import { confirmChecklist, getChecklist } from "../../../../../services/scoreCache";
 
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest, { params }: { params: { session
 
   const contextText = sanitizePlainText(parsed.data.contextText, 50000);
   // The rules make their own list, so without AI there is nothing to review.
-  if (!contextText || !isAiEnabled()) return NextResponse.json({ requirements: null, confirmed: false });
+  if (!contextText || !isClaudeEnabled()) return NextResponse.json({ requirements: null, confirmed: false });
   const jobKey = jobKeyFor(contextText);
 
   if (parsed.data.requirements) {

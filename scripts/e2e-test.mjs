@@ -584,7 +584,7 @@ async function runTests() {
   // ── 9. Rule-based fallback ──────────────────────────────────────────────────
   section("9. Rule-Based Fallback (AI disabled)");
   {
-    // Temporarily override GEMINI_API_KEY via env patch in the test node process
+    // Temporarily override ANTHROPIC_API_KEY via env patch in the test node process
     // We test the fallback by hitting the API directly with a bad key header isn't possible,
     // so instead we test the library functions directly
     const { buildVerdict } = await import("../src/lib/verdict.js").catch(() => null) ?? {};
@@ -610,7 +610,7 @@ async function runTests() {
       warn("Could not import buildVerdict for direct unit test (TypeScript module)");
     }
 
-    // Test the API endpoint fallback by calling with no-op — the server has GEMINI_API_KEY
+    // Test the API endpoint fallback by calling with no-op — the server has ANTHROPIC_API_KEY
     // so we test fallback path by checking aiPowered: false doesn't crash
     // Instead, verify the rank endpoint still returns valid shape regardless of AI path
     const r = await api("GET", `/api/sessions/${sessionId}/rank`, { cookie });

@@ -53,7 +53,6 @@ test.beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   process.env.ANTHROPIC_API_KEY = "test";
-  delete process.env.GEMINI_API_KEY;
 });
 test.afterAll(() => void server.close());
 test.beforeEach(() => void (calls = 0));
@@ -164,26 +163,8 @@ test("an AI remark that a requirement isn't needed is not shown, because the rec
   expect(noteFor("Sales background, no hospital work")).toBe("Sales background, no hospital work");
 });
 
-test("when Claude fails, the backup scores the resume, even if its first model was retired", async () => {
+test("when Claude rejects the key, no AI score is made up, so the rules rank the batch", async () => {
   reply = () => ({ status: 401 });
-  const realFetch = globalThis.fetch;
-  const tried: string[] = [];
-  process.env.GEMINI_API_KEY = "test";
-  globalThis.fetch = async (input, init) => {
-    const model = String(input).match(/googleapis\.com\/.*\/models\/([^:]+):/)?.[1];
-    if (!model) return realFetch(input, init);
-    tried.push(model);
-    return tried.length === 1
-      ? Response.json({ error: { message: "This model is no longer available." } }, { status: 404 })
-      : Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer()) }] }, finishReason: "STOP" }] });
-  };
-  try {
-    const result = await scoreOneResume(doc("one"), "", []);
-    expect(result?.score.total).toBe(24);
-    expect(tried).toHaveLength(2);
-    expect(result?.engine).toBe(tried[1]);
-  } finally {
-    globalThis.fetch = realFetch;
-    delete process.env.GEMINI_API_KEY;
-  }
+  expect(await scoreOneResume(doc("one"), "", [])).toBeNull();
+  expect(await scoreAndRank(["one", "two"])).toBeNull();
 });

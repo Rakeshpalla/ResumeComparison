@@ -58,6 +58,10 @@ const SECTIONS = [
         We may share data with service providers that help us operate the Service (e.g. hosting,
         databases, visitor statistics). We may disclose data when required by law or to
         protect our rights and safety.
+        <span className="mt-3 block">
+          To score resumes, we send the resume text, file name and job description to Anthropic, the company behind
+          Claude. If Claude is unavailable, we may send them to Google&apos;s Gemini instead.
+        </span>
       </>
     )
   },
@@ -118,5 +122,5 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" updated="December 31, 2026" sections={SECTIONS} />;
+  return <LegalPage title="Privacy Policy" updated="January 1, 2027" sections={SECTIONS} />;
 }

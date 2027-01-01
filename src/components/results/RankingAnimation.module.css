@@ -8,9 +8,6 @@
   animation-iteration-count: infinite;
   animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
 }
-.paused * {
-  animation-play-state: paused;
-}
 
 .sheet { transform: rotate(-2deg); animation-name: sheet; }
 .mark { transform-origin: left; }

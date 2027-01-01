@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import s from "./RankingAnimation.module.css";
 
 const line = "h-2 rounded-full bg-sand-dark";
@@ -26,9 +23,8 @@ function Marked({ cls, width }: { cls: string; width: string }) {
 
 /** Shows how a ranking is made. It has no names or numbers, so it can't be taken for real results. */
 export function RankingAnimation() {
-  const [paused, setPaused] = useState(false);
   return (
-    <div className={`overflow-hidden rounded-3xl bg-pine p-5 md:p-7 ${s.scene} ${paused ? s.paused : ""}`}>
+    <div className={`overflow-hidden rounded-3xl bg-pine p-5 md:p-7 ${s.scene}`}>
       <div aria-hidden="true" className="relative mx-auto h-[392px] max-w-[460px]">
         <div className="absolute left-[7%] top-4 h-[270px] w-[58%] rotate-[5deg] rounded-md bg-pine-line" />
         <div className="absolute left-[5%] top-3 h-[270px] w-[58%] rotate-[1.5deg] rounded-md bg-mint" />
@@ -82,23 +78,13 @@ export function RankingAnimation() {
         </div>
       </div>
 
-      <div className="mx-auto mt-5 flex max-w-[460px] items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-mint">How your ranking is made</p>
-          <div aria-hidden="true" className="mt-0.5 grid text-lg font-bold leading-snug text-white [&>p]:col-start-1 [&>p]:row-start-1">
-            <p className={s.say1}>Finding the evidence</p>
-            <p className={s.say2}>Scoring each resume</p>
-            <p className={s.say3}>Strongest match first</p>
-          </div>
+      <div className="mx-auto mt-5 max-w-[460px]">
+        <p className="text-sm text-mint">How your ranking is made</p>
+        <div aria-hidden="true" className="mt-0.5 grid text-lg font-bold leading-snug text-white [&>p]:col-start-1 [&>p]:row-start-1">
+          <p className={s.say1}>Finding the evidence</p>
+          <p className={s.say2}>Scoring each resume</p>
+          <p className={s.say3}>Strongest match first</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Play animation" : "Pause animation"}
-          className="min-h-[44px] shrink-0 rounded-[10px] px-3 font-bold text-white underline underline-offset-4 hover:bg-pine-light focus-visible:outline-white motion-reduce:hidden"
-        >
-          {paused ? "Play" : "Pause"}
-        </button>
       </div>
     </div>
   );

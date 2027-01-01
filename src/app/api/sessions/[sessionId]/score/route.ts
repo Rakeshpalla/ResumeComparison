@@ -71,7 +71,7 @@ export async function POST(request: NextRequest, { params }: { params: { session
       }
     })
   );
-  // Backstop: each AI call enforces its own deadline, but the second provider can add to it.
+  // Backstop: scoring enforces its own deadline, but loading the resumes and saving the scores can add to it.
   await Promise.race([work, new Promise((resolve) => setTimeout(resolve, AI_DEADLINE_MS + 3_000 - (Date.now() - started)))]);
   return NextResponse.json({ pending: [...left] });
 }

@@ -1,12 +1,13 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-// Model preference order: try each in sequence until one succeeds
+// Tried in order until one works. Google retires models, so the last one is an alias that always
+// points at the current Flash-Lite. Flash-Lite answers fast enough to fit the request time limit.
 const MODEL_CANDIDATES = [
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
-  "gemini-1.5-flash-latest",
-  "gemini-1.5-flash-8b",
-];
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-lite-latest"
+] as const;
+export type GeminiModel = (typeof MODEL_CANDIDATES)[number];
 
 let _client: GoogleGenerativeAI | null = null;
 
@@ -37,7 +38,7 @@ function retryDelaySecs(err: unknown): number {
 }
 
 /** Calls Gemini and returns parsed JSON, or null on any failure. Tries model candidates in order. */
-export async function callGeminiJson<T>(prompt: string, timeoutMs = 8_000): Promise<T | null> {
+export async function callGeminiJson<T>(prompt: string, timeoutMs?: number): Promise<T | null> {
   const result = await callGeminiJsonWithModel<T>(prompt, timeoutMs);
   return result?.data ?? null;
 }
@@ -45,15 +46,20 @@ export async function callGeminiJson<T>(prompt: string, timeoutMs = 8_000): Prom
 /**
  * Like callGeminiJson but also returns the model name that succeeded.
  * Used by callers that need to tag scoringEngine on the result.
+ * `timeoutMs` limits each model and `deadlineMs` limits all of them together.
  */
 export async function callGeminiJsonWithModel<T>(
   prompt: string,
-  timeoutMs = 8_000
-): Promise<{ data: T; modelName: string } | null> {
+  timeoutMs = 8_000,
+  deadlineMs = Infinity
+): Promise<{ data: T; modelName: GeminiModel } | null> {
   const client = getGeminiClient();
   if (!client) return null;
 
+  const started = Date.now();
   for (const modelName of MODEL_CANDIDATES) {
+    const limit = Math.min(timeoutMs, deadlineMs - (Date.now() - started));
+    if (limit <= 0) break;
     try {
       const model = client.getGenerativeModel({
         model: modelName,
@@ -67,7 +73,7 @@ export async function callGeminiJsonWithModel<T>(
       // Race the Gemini call against a timeout
       const callPromise = model.generateContent(prompt);
       const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("Gemini timeout")), timeoutMs)
+        setTimeout(() => reject(new Error("Gemini timeout")), limit)
       );
 
       const result = await Promise.race([callPromise, timeoutPromise]);
@@ -83,6 +89,7 @@ export async function callGeminiJsonWithModel<T>(
       }
       // 404 = model not found, try next
       if (msg.includes("404") || msg.includes("not found")) {
+        console.error(`[AI] ${modelName} is no longer available. Update MODEL_CANDIDATES in geminiClient.ts`);
         continue;
       }
       console.error(`[AI] ${modelName} failed:`, msg.slice(0, 200));

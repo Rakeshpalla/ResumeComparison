@@ -281,6 +281,7 @@ export async function scoreOneResume(doc: StrictDocumentInput, contextText: stri
     console.warn("[ai] skipped resume with too little text", { documentId: doc.id });
     return null;
   }
+  const started = Date.now();
   const user = buildUserMessageForResume(doc, contextText, checklist);
   const validate = (raw: unknown) => parsePerResumeScore(raw, checklist);
 
@@ -298,10 +299,10 @@ export async function scoreOneResume(doc: StrictDocumentInput, contextText: stri
 
   // Fall through to Gemini (legacy single-prompt format)
   const legacyPrompt = `${SYSTEM_PROMPT}\n\n${user}`;
-  const geminiResult = await callGeminiJsonWithModel<unknown>(legacyPrompt);
+  const geminiResult = await callGeminiJsonWithModel<unknown>(legacyPrompt, AI_ATTEMPT_TIMEOUT_MS, AI_DEADLINE_MS - (Date.now() - started));
   const score = geminiResult && validate(geminiResult.data);
   if (!score) return null;
-  return { score, engine: geminiResult.modelName as ScoringEngine };
+  return { score, engine: geminiResult.modelName };
 }
 
 /** Rank the resumes that have an AI score. Returns null when fewer than two do, so the caller uses the rules for all. */

@@ -104,7 +104,9 @@ Key variables (see `.env.example` for full list):
 - `DATABASE_URL` - PostgreSQL connection string
 - `JWT_SECRET` - Secret key for session tokens (generate securely for production)
 - `S3_ENDPOINT` - S3-compatible storage endpoint (MinIO for local)
-- `DOCUMENT_TTL_HOURS` - Expiry date saved with each document, in hours (default: 24). Nothing is deleted automatically yet.
+- `DOCUMENT_TTL_HOURS` - Expiry date saved with each document, in hours (default: 24). Not used for deletion: batches are deleted after 30 days (`RETENTION_DAYS` in `src/lib/limits.ts`).
+- `CRON_SECRET` - Optional. Lets only Vercel start the daily cleanup.
+- `AI_DAILY_RESUME_LIMIT` - Resumes the whole site may score with AI per day (default: 2000).
 
 ## Documentation
 

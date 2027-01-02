@@ -125,3 +125,13 @@ model FeedbackResponse {
 
   @@map("feedback_responses")
 }
+
+/// How often each visitor used something recently. Shared by all servers, so limits really hold.
+model RateLimit {
+  key     String   @id @db.VarChar(128)
+  count   Int
+  resetAt DateTime @map("reset_at") @db.Timestamptz(3)
+
+  @@index([resetAt])
+  @@map("rate_limits")
+}

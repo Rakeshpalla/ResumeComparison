@@ -20,7 +20,7 @@ async function handler(params: {
   contextText?: string;
 }) {
   const { request, sessionId, contextText } = params;
-  const rateLimitRes = checkRateLimit(request, "rank");
+  const rateLimitRes = await checkRateLimit(request, "rank");
   if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) {

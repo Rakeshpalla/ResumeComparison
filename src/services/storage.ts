@@ -37,6 +37,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -165,6 +166,17 @@ export async function putObjectBuffer(
     }
   }
   throw lastErr;
+}
+
+/** Delete stored files. Files that are already gone are not an error. */
+export async function deleteObjects(keys: string[]): Promise<void> {
+  if (keys.length === 0) return;
+  if (useVercelBlob()) {
+    const { del } = await import("@vercel/blob");
+    await del(keys);
+    return;
+  }
+  for (const key of keys) await s3Client.send(new DeleteObjectCommand({ Bucket: getBucket(), Key: key }));
 }
 
 export function getMaxProxyUploadBytes(): number {

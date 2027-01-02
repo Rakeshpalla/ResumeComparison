@@ -1,6 +1,7 @@
 import { ConsentChoice } from "../../../components/ConsentChoice";
 import { ContactEmail } from "../../../components/ContactEmail";
 import { LegalPage } from "../../../components/LegalPage";
+import { RETENTION_DAYS } from "../../../lib/limits";
 import { buildMetadata } from "../../../lib/metadata";
 
 export const metadata = buildMetadata({
@@ -46,8 +47,14 @@ const SECTIONS = [
       <>
         We read the text of each resume and save it in our database at Neon, together with the file name and the
         scores. The file itself is not stored. Files uploaded before December 31, 2026 were stored with our hosting
-        provider, Vercel, at web addresses that open without a login. Nothing is deleted automatically yet. To have
-        your data deleted, email <ContactEmail />.
+        provider, Vercel, at web addresses that open without a login. They are deleted together
+        with their batch.
+        <span className="mt-3 block">
+          We delete each batch automatically {RETENTION_DAYS} days after you create it, including the resume text,
+          file names, checklist and scores. You can delete a batch sooner from its results page. Our database provider
+          can keep backups for a short time after that. To have an account or anything else deleted, email{" "}
+          <ContactEmail />.
+        </span>
       </>
     )
   },
@@ -59,8 +66,9 @@ const SECTIONS = [
         databases, visitor statistics). We may disclose data when required by law or to
         protect our rights and safety.
         <span className="mt-3 block">
-          To score resumes, we send the resume text, file name and job description to Anthropic, the company behind
-          Claude.
+          To score resumes, we send the resume text and job description to Anthropic, the company behind Claude. Before
+          that, we hide the names, contact details and similar personal details we can find. This is automatic and can
+          miss some. We don't send the file name.
         </span>
       </>
     )
@@ -69,7 +77,8 @@ const SECTIONS = [
     title: "Security",
     body: (
       <>
-        Data is sent over HTTPS and passwords are hashed. You are responsible for keeping your password secure.
+        Data is sent over HTTPS and passwords are hashed. To stop misuse, we count requests using a scrambled form of
+        your IP address, which is deleted within about two days. You are responsible for keeping your password secure.
       </>
     )
   },
@@ -122,5 +131,5 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" updated="January 1, 2027" sections={SECTIONS} />;
+  return <LegalPage title="Privacy Policy" updated="January 2, 2027" sections={SECTIONS} />;
 }

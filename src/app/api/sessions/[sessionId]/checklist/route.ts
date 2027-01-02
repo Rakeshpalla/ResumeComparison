@@ -29,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: { session
   if (!parsed.success) {
     return NextResponse.json({ error: `Use up to ${MAX_REQUIREMENTS} requirements of up to ${MAX_REQUIREMENT_CHARS} characters each.` }, { status: 400 });
   }
-  const rateLimitRes = checkRateLimit(request, "score");
+  const rateLimitRes = await checkRateLimit(request, "score");
   if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });

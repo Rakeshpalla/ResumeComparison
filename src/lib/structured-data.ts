@@ -16,7 +16,7 @@ export function organizationSchema() {
     name: SITE_NAME,
     alternateName: ["Hire Signal", "Resume Comparison Tool"],
     url: baseUrl,
-    logo: `${baseUrl}/icon.png`,
+    logo: `${baseUrl}/icon.png?v=2`,
     description: "Free resume comparison tool. Compare 2-500 resumes (PDF/DOCX) side-by-side in minutes. Built for hiring managers and recruiters to shortlist candidates.",
     sameAs: [
       process.env.NEXT_PUBLIC_TWITTER_URL,

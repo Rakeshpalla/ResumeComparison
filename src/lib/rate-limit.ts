@@ -1,159 +1,114 @@
 /**
- * In-memory rate limiter for API routes.
- * Production: can be replaced with Redis-backed store (Phase 6).
- * Disabled when RATE_LIMIT_ENABLED=false (e.g. local dev).
+ * Usage limits for API routes. Counts are kept in the database, because on Vercel each server has its
+ * own memory and a limit kept there could be passed by reaching another server.
+ * Disabled when RATE_LIMIT_ENABLED=false, and by default in development.
  */
 
+import { createHmac } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "./db";
 import { MAX_FILE_MB, MAX_RESUMES } from "./limits";
 
 export type RateLimitBucket = "auth" | "guest" | "upload" | "process" | "rank" | "score" | "api";
 
-const BUCKET_CONFIG: Record<
-  RateLimitBucket,
-  { max: number; windowMs: number }
-> = {
-  auth: { max: 5, windowMs: 15 * 60 * 1000 },
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const BUCKET_CONFIG: Record<RateLimitBucket, { max: number; windowMs: number }> = {
+  auth: { max: 5, windowMs: 15 * MINUTE },
   // Limits are per IP address, so a whole office on one network shares them.
-  guest: { max: 60, windowMs: 15 * 60 * 1000 },
+  guest: { max: 60, windowMs: 15 * MINUTE },
   // One request per file, so this allows about three full batches an hour.
-  upload: { max: 3 * MAX_RESUMES, windowMs: 60 * 60 * 1000 },
-  process: { max: 60, windowMs: 60 * 60 * 1000 },
-  rank: { max: 200, windowMs: 60 * 60 * 1000 },
+  upload: { max: 3 * MAX_RESUMES, windowMs: HOUR },
+  process: { max: 60, windowMs: HOUR },
+  rank: { max: 200, windowMs: HOUR },
   // Each request scores a small group. This caps what one network can spend on AI in an hour.
-  score: { max: 400, windowMs: 60 * 60 * 1000 },
-  api: { max: 200, windowMs: 15 * 60 * 1000 }
+  score: { max: 400, windowMs: HOUR },
+  api: { max: 200, windowMs: 15 * MINUTE }
 };
 
-type WindowEntry = { count: number; resetAt: number };
+/** One full batch of the largest files, per user and hour. */
+const UPLOAD_KB_MAX = MAX_RESUMES * MAX_FILE_MB * 1024;
+/** Resumes the whole site may score with AI in one day, about four full batches. */
+const DEFAULT_DAILY_AI_RESUMES = 2000;
 
-const store = new Map<string, WindowEntry>();
+type Usage = { count: number; resetAt: Date };
+/** Used only while the database can't be reached. */
+const memory = new Map<string, Usage>();
+
+function countInMemory(key: string, amount: number, windowMs: number): Usage {
+  const now = Date.now();
+  for (const [k, entry] of memory) if (entry.resetAt.getTime() <= now) memory.delete(k);
+  const entry = memory.get(key) ?? { count: 0, resetAt: new Date(now + windowMs) };
+  entry.count += amount;
+  memory.set(key, entry);
+  return entry;
+}
+
+/** Add to a count and return the new total. One statement, so simultaneous requests can't miss each other. */
+async function countUse(key: string, amount: number, windowMs: number): Promise<Usage> {
+  const now = new Date();
+  const resetAt = new Date(now.getTime() + windowMs);
+  try {
+    const rows = await prisma.$queryRaw<Usage[]>`
+      INSERT INTO "rate_limits" AS r ("key", "count", "reset_at") VALUES (${key}, ${amount}, ${resetAt})
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE WHEN r."reset_at" <= ${now} THEN EXCLUDED."count" ELSE r."count" + EXCLUDED."count" END,
+        "reset_at" = CASE WHEN r."reset_at" <= ${now} THEN EXCLUDED."reset_at" ELSE r."reset_at" END
+      RETURNING "count", "reset_at" AS "resetAt"`;
+    return rows[0];
+  } catch (err) {
+    console.error("[rate-limit] using memory instead of the database", { errorType: err instanceof Error ? err.name : "unknown" });
+    return countInMemory(key, amount, windowMs);
+  }
+}
 
 function getClientId(request: NextRequest): string | null {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
-  }
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
-  // No identifiable IP (e.g. local/direct requests) — skip rate limiting
-  return null;
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip")?.trim();
+  // No identifiable IP (e.g. local/direct requests): skip rate limiting.
+  if (!ip) return null;
+  // Saved scrambled, so the table holds no readable IP addresses.
+  return createHmac("sha256", process.env.JWT_SECRET ?? "").update(ip).digest("hex").slice(0, 32);
 }
 
 function isRateLimitEnabled(): boolean {
   const v = process.env.RATE_LIMIT_ENABLED;
   if (v === "false" || v === "0") return false;
-  if (process.env.NODE_ENV === "development" && (v === undefined || v === "")) {
-    return false;
-  }
-  return true;
+  return !(process.env.NODE_ENV === "development" && !v);
 }
 
-function cleanup(): void {
-  const now = Date.now();
-  for (const [key, entry] of store.entries()) {
-    if (entry.resetAt < now) store.delete(key);
-  }
+function tooMany(error: string, resetAt: Date) {
+  const retryAfter = Math.max(1, Math.ceil((resetAt.getTime() - Date.now()) / 1000));
+  return NextResponse.json({ error, retryAfter }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
 }
 
-const UPLOAD_BYTES_WINDOW_MS = 60 * 60 * 1000;
-const UPLOAD_BYTES_MAX = MAX_RESUMES * MAX_FILE_MB * 1024 * 1024; // one full batch of the largest files
-type BytesEntry = { bytes: number; resetAt: number };
-const uploadBytesStore = new Map<string, BytesEntry>();
-
-function uploadBytesCleanup(): void {
-  const now = Date.now();
-  for (const [key, entry] of uploadBytesStore.entries()) {
-    if (entry.resetAt < now) uploadBytesStore.delete(key);
-  }
-}
-
-if (typeof setInterval !== "undefined") {
-  setInterval(cleanup, 60 * 1000);
-  setInterval(uploadBytesCleanup, 60 * 1000);
-}
-
-/**
- * Check and consume upload quota (per user, per hour). Returns 429 Response if over the hourly limit, else null.
- * Call after auth, before writing to S3; then call recordUploadBytes after success.
- */
-export function checkUploadBytesQuota(
-  userId: string,
-  additionalBytes: number
-): NextResponse | null {
+/** Count this request. Returns a 429 response when over the limit, else null. */
+export async function checkRateLimit(request: NextRequest, bucket: RateLimitBucket): Promise<NextResponse | null> {
   if (!isRateLimitEnabled()) return null;
-  const now = Date.now();
-  const windowStart = Math.floor(now / UPLOAD_BYTES_WINDOW_MS) * UPLOAD_BYTES_WINDOW_MS;
-  const key = `upload_bytes:${userId}:${windowStart}`;
-  let entry = uploadBytesStore.get(key);
-  if (!entry) {
-    entry = { bytes: 0, resetAt: windowStart + UPLOAD_BYTES_WINDOW_MS };
-    uploadBytesStore.set(key, entry);
-  }
-  if (entry.bytes + additionalBytes > UPLOAD_BYTES_MAX) {
-    return NextResponse.json(
-      {
-        error: "You have reached the hourly upload limit. Try again later.",
-        retryAfter: Math.ceil((entry.resetAt - now) / 1000)
-      },
-      { status: 429, headers: { "Retry-After": String(Math.ceil((entry.resetAt - now) / 1000)) } }
-    );
-  }
-  return null;
-}
-
-/** Record successful upload size (call after S3 put). */
-export function recordUploadBytes(userId: string, bytes: number): void {
-  if (!isRateLimitEnabled()) return;
-  const now = Date.now();
-  const windowStart = Math.floor(now / UPLOAD_BYTES_WINDOW_MS) * UPLOAD_BYTES_WINDOW_MS;
-  const key = `upload_bytes:${userId}:${windowStart}`;
-  let entry = uploadBytesStore.get(key);
-  if (!entry) {
-    entry = { bytes: 0, resetAt: windowStart + UPLOAD_BYTES_WINDOW_MS };
-    uploadBytesStore.set(key, entry);
-  }
-  entry.bytes += bytes;
-}
-
-/**
- * Check rate limit for this request. Returns 429 Response if over limit, else null.
- * Call at the start of API route handlers.
- */
-export function checkRateLimit(
-  request: NextRequest,
-  bucket: RateLimitBucket
-): NextResponse | null {
-  if (!isRateLimitEnabled()) return null;
-
-  const config = BUCKET_CONFIG[bucket];
   const id = getClientId(request);
-  if (!id) return null; // no identifiable client — skip
-  const key = `${bucket}:${id}`;
-  const now = Date.now();
-
-  let entry = store.get(key);
-  if (!entry || entry.resetAt < now) {
-    entry = { count: 1, resetAt: now + config.windowMs };
-    store.set(key, entry);
-    return null;
-  }
-  entry.count += 1;
-  if (entry.count > config.max) {
-    return NextResponse.json(
-      {
-        error: "Too many requests. Please try again later.",
-        retryAfter: Math.ceil((entry.resetAt - now) / 1000)
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(Math.ceil((entry.resetAt - now) / 1000)),
-          "X-RateLimit-Limit": String(config.max),
-          "X-RateLimit-Remaining": "0"
-        }
-      }
-    );
-  }
-  return null;
+  if (!id) return null;
+  const { max, windowMs } = BUCKET_CONFIG[bucket];
+  const { count, resetAt } = await countUse(`${bucket}:${id}`, 1, windowMs);
+  return count > max ? tooMany("Too many requests. Please try again later.", resetAt) : null;
 }
+
+/** Count an accepted file against the user's hourly upload size. Returns a 429 response when over it, else null. */
+export async function checkUploadSize(userId: string, bytes: number): Promise<NextResponse | null> {
+  if (!isRateLimitEnabled()) return null;
+  const { count, resetAt } = await countUse(`upload_kb:${userId}`, Math.ceil(bytes / 1024), HOUR);
+  return count > UPLOAD_KB_MAX ? tooMany("You have reached the hourly upload limit. Try again later.", resetAt) : null;
+}
+
+/** Count resumes about to be scored against the whole site's daily limit, which caps the AI bill. */
+export async function checkDailyAiLimit(resumes: number): Promise<NextResponse | null> {
+  if (!isRateLimitEnabled()) return null;
+  const set = Number(process.env.AI_DAILY_RESUME_LIMIT);
+  const max = Number.isFinite(set) && set > 0 ? set : DEFAULT_DAILY_AI_RESUMES;
+  const { count, resetAt } = await countUse("ai_resumes", resumes, DAY);
+  if (count <= max) return null;
+  console.error("[rate-limit] daily AI limit reached", { max });
+  return tooMany("AI scoring has reached today's limit. Please try again tomorrow.", resetAt);
+}
+
+export const deleteOldCounts = () => prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });

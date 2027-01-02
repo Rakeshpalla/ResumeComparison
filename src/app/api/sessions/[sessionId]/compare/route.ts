@@ -3,8 +3,6 @@ import { getUserFromRequest } from "../../../../../lib/auth";
 import { prisma } from "../../../../../lib/db";
 import { buildVerdict } from "../../../../../lib/verdict";
 import { buildDecisionSummary } from "../../../../../lib/decisionEngine";
-import { aiEnhanceVerdict } from "../../../../../lib/ai/aiVerdict";
-import { isClaudeEnabled } from "../../../../../lib/ai/claudeClient";
 import { batchFailureMessage, EXTRACTION_ERROR_FIELD, toFailedDocument } from "../../../../../lib/extractionErrors";
 
 export const runtime = "nodejs";
@@ -69,37 +67,14 @@ export async function GET(
     .filter((d) => d.status !== "FAILED")
     .map((doc) => ({ id: doc.id, filename: doc.filename }));
 
-  // Rule-based baseline (always computed — used as fallback)
-  const baseVerdict = buildVerdict(documents, rows);
-  const baseDecision = buildDecisionSummary(documents, rows);
-
-  // AI enhancement: enriches metric details and recommendation text
-  // Gracefully falls back to rule-based if AI fails or key is missing
-  let aiRan = false;
-  let verdict = baseVerdict;
-  let decision = baseDecision;
-
-  // The results page passes ai=0: it shows the /rank scores, so it should not wait for this summary.
-  if (isClaudeEnabled() && request.nextUrl.searchParams.get("ai") !== "0") {
-    try {
-      // Race AI against a 16s budget so the dashboard never blocks longer than that.
-      const aiPromise = aiEnhanceVerdict(documents, rows, baseVerdict, baseDecision);
-      const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 12_000));
-      const aiResult = await Promise.race([aiPromise, deadline]);
-      if (aiResult && aiResult.verdict.recommendation.detail !== baseVerdict.recommendation.detail) {
-        verdict = aiResult.verdict;
-        decision = aiResult.decision;
-        aiRan = true;
-      }
-    } catch (err) {
-      console.error("[compare] AI enhance threw, using rule-based verdict:", err instanceof Error ? err.message : err);
-    }
-  }
+  // Rules only. The AI scores come from /rank.
+  const verdict = buildVerdict(documents, rows);
+  const decision = buildDecisionSummary(documents, rows);
 
   return NextResponse.json({
     status: session.status,
     failedDocuments,
-    aiPowered: aiRan,
+    aiPowered: false,
     documents,
     rows,
     verdict,

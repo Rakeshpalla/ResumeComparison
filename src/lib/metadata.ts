@@ -58,6 +58,12 @@ export function getBaseUrl(): string {
   return "https://hiresignal11.vercel.app";
 }
 
+/** Accepts the code alone or the whole tag Google shows, and ignores anything that isn't a real code. */
+export function verificationCode(value: string | undefined): string | undefined {
+  const code = (value?.match(/content=["']([^"']*)/)?.[1] ?? value)?.trim();
+  return code && /^[\w-]{30,}$/.test(code) ? code : undefined;
+}
+
 /**
  * Build SEO metadata for a page. Accepts title, description, path, imagePath, noIndex, keywords.
  * Ensures title 50-60 chars, description 150-160 chars, canonical, OG, Twitter, robots, verification.
@@ -73,7 +79,7 @@ export function buildMetadata(params: {
   const { title, description = DEFAULT_DESCRIPTION, path = "", imagePath, noIndex = false, keywords = KEYWORDS } = params;
   const baseUrl = getBaseUrl();
   const url = path ? `${baseUrl}${path.startsWith("/") ? path : `/${path}`}` : baseUrl;
-  const fullTitle = path ? `${title} | ${SITE_NAME}` : `${title} - ${SITE_NAME}`;
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const metaTitle = fullTitle.slice(0, TITLE_MAX_LENGTH);
   const metaDescription = description.slice(0, DESCRIPTION_MAX_LENGTH);
   const ogImage = imagePath
@@ -81,9 +87,8 @@ export function buildMetadata(params: {
     : `${baseUrl}/api/og?title=${encodeURIComponent(title)}`;
 
   const verification: Metadata["verification"] = {};
-  if (process.env.GOOGLE_VERIFICATION_CODE) {
-    verification.google = process.env.GOOGLE_VERIFICATION_CODE;
-  }
+  const googleCode = verificationCode(process.env.GOOGLE_VERIFICATION_CODE);
+  if (googleCode) verification.google = googleCode;
   if (process.env.YANDEX_VERIFICATION_CODE) {
     verification.yandex = process.env.YANDEX_VERIFICATION_CODE;
   }

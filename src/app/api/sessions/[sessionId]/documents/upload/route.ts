@@ -5,7 +5,7 @@ import { prisma } from "../../../../../../lib/db";
 import { MAX_RESUMES } from "../../../../../../lib/limits";
 import { upsertDocumentMetadata } from "../../../../../../services/documentService";
 import { readAndSaveText } from "../../../../../../services/extractionService";
-import { checkRateLimit, checkUploadBytesQuota, recordUploadBytes } from "../../../../../../lib/rate-limit";
+import { checkRateLimit, checkUploadSize } from "../../../../../../lib/rate-limit";
 import {
   validateFileBuffer,
   getMaxUploadSizeBytes
@@ -34,7 +34,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: { sessionId: string } }
 ) {
-  const rateLimitRes = checkRateLimit(request, "upload");
+  const rateLimitRes = await checkRateLimit(request, "upload");
   if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) {
@@ -81,8 +81,6 @@ export async function POST(
     }
 
     const sizeBytes = file.size;
-    const quotaRes = checkUploadBytesQuota(user.id, sizeBytes);
-    if (quotaRes) return quotaRes;
     const maxBytes = getMaxUploadSizeBytes();
     if (sizeBytes > maxBytes) {
       return NextResponse.json(
@@ -97,12 +95,14 @@ export async function POST(
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
+    const sizeRes = await checkUploadSize(user.id, sizeBytes);
+    if (sizeRes) return sizeRes;
+
     // The page sends the same id when it retries a file, so a retry never adds the resume twice.
     const sentId = formData.get("uploadId");
     const uploadId = typeof sentId === "string" && /^[a-z0-9-]{8,64}$/i.test(sentId) ? sentId : randomUUID();
     // A unique reference only: the file itself is read here and never stored.
     const s3Key = `not-stored/${session.id}/${uploadId}.${ext}`;
-    recordUploadBytes(user.id, sizeBytes);
 
     const document = await upsertDocumentMetadata({
       userId: user.id,

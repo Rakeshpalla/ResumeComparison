@@ -4,6 +4,7 @@ import { ContactEmail } from "../components/ContactEmail";
 import { Footer } from "@/components/Footer";
 import { Wordmark } from "@/components/Wordmark";
 import { FAQ } from "@/lib/faq";
+import { RETENTION_DAYS } from "@/lib/limits";
 
 // Fictional resumes, scored by HireSignal itself. The page labels them "Sample data".
 const SAMPLE = [
@@ -39,8 +40,8 @@ const COMPARISON = [
 
 const HANDLING = [
   { title: "We don't keep your files", body: "We read the text and save it, with the scores, in our database at Neon. The file itself is not stored." },
-  { title: "The text goes to an AI provider", body: "We send the resume text, file name and job description to Anthropic, the company behind Claude, for scoring." },
-  { title: "Nothing is deleted automatically yet", body: "The saved text and scores stay until we remove them. Email us to have yours deleted." }
+  { title: "The text goes to an AI provider", body: "We send the resume text and job description to Anthropic, the company behind Claude, for scoring. First we hide the names and contact details we find." },
+  { title: `Deleted after ${RETENTION_DAYS} days`, body: "The saved text and scores are then removed automatically. You can also delete a batch yourself from its results page." }
 ];
 
 function Step({ title, body, tone, children }: { title: string; body: string; tone: string; children: ReactNode }) {

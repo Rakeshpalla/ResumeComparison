@@ -168,3 +168,13 @@ test("when Claude rejects the key, no AI score is made up, so the rules rank the
   expect(await scoreOneResume(doc("one"), "", [])).toBeNull();
   expect(await scoreAndRank(["one", "two"])).toBeNull();
 });
+
+test("the AI is never sent the candidate's name or the file name", async () => {
+  const sent: string[] = [];
+  reply = (body) => (sent.push(body), { text: JSON.stringify(answer()) });
+  const history = "\nProduct Manager\nLed a team of 6 engineers and raised checkout completion from 71% to 79% in nine months.";
+  await scoreOneResume({ id: "a", filename: "Emily_Walsh.pdf", attributes: [], normalizedText: `Emily Walsh${history}` }, "", []);
+  await scoreOneResume({ id: "b", filename: "Lakisha_Jones.pdf", attributes: [], normalizedText: `Lakisha Jones${history}` }, "", []);
+  expect(sent[0]).toBe(sent[1]);
+  expect(sent[0]).not.toMatch(/Emily|Walsh/);
+});

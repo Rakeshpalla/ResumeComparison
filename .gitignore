@@ -41,9 +41,6 @@ yarn-error.log*
 # OS
 Thumbs.db
 
-# Prisma
-/prisma/migrations/
-
 # Logs
 *.log
 

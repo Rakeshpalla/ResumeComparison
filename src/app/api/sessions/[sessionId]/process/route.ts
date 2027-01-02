@@ -33,7 +33,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: { sessionId: string } }
 ) {
-  const rateLimitRes = checkRateLimit(request, "process");
+  const rateLimitRes = await checkRateLimit(request, "process");
   if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) {

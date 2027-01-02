@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getUserFromRequest } from "../../../../../lib/auth";
 import { prisma } from "../../../../../lib/db";
-import { checkRateLimit } from "../../../../../lib/rate-limit";
+import { checkDailyAiLimit, checkRateLimit } from "../../../../../lib/rate-limit";
 import { sanitizePlainText } from "../../../../../lib/sanitize";
 import { SCORE_GROUP_SIZE } from "../../../../../lib/limits";
 import { isClaudeEnabled } from "../../../../../lib/ai/claudeClient";
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: { session
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const { documentIds } = parsed.data;
-  const rateLimitRes = checkRateLimit(request, "score");
+  const rateLimitRes = await checkRateLimit(request, "score");
   if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
@@ -57,6 +57,9 @@ export async function POST(request: NextRequest, { params }: { params: { session
   const scored = await findScored(session.id, scoreKey);
   const pending = session.documents.filter((d) => !scored.has(d.id));
   if (!documentIds || pending.length === 0) return NextResponse.json({ pending: pending.map((d) => d.id) });
+
+  const dailyLimitRes = await checkDailyAiLimit(pending.length);
+  if (dailyLimitRes) return dailyLimitRes;
 
   const left = new Set(pending.map((d) => d.id));
   const work = Promise.all(

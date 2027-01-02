@@ -8,6 +8,7 @@ import { trackComparison } from "../../../../lib/analytics-events";
 import { scoreInGroups } from "../../../../lib/scoreInGroups";
 import { mustsNobodyShows, type JobRequirement } from "../../../../lib/overallScore";
 import { ChecklistEditor } from "../../../../components/results/ChecklistEditor";
+import { DeleteBatch } from "../../../../components/results/DeleteBatch";
 import { ExportMenu } from "../../../../components/results/ExportMenu";
 import { Progress, type Scored } from "../../../../components/results/Progress";
 import { candidateName, RankedList, type Before } from "../../../../components/results/RankedList";
@@ -99,7 +100,7 @@ export default function ComparePage() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     async function poll() {
       try {
-        const response = await fetch(`/api/sessions/${sessionId}/compare?ai=0`, { cache: "no-store" });
+        const response = await fetch(`/api/sessions/${sessionId}/compare`, { cache: "no-store" });
         if (response.status === 401) {
           window.location.href = signInPage();
           return;
@@ -472,6 +473,8 @@ export default function ComparePage() {
           </div>
         </details>
       )}
+
+      <DeleteBatch sessionId={sessionId} />
     </div>
   );
 }

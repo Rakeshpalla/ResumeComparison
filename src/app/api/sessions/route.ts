@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const rateLimitRes = checkRateLimit(request, "api");
+  const rateLimitRes = await checkRateLimit(request, "api");
   if (rateLimitRes) return rateLimitRes;
   const user = await getUserFromRequest(request);
   if (!user) {

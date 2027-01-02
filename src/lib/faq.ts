@@ -3,7 +3,7 @@ export const FAQ = [
   {
     question: "What can it get wrong?",
     answer:
-      "The AI can misread a line, miss relevant experience, or score a well-written resume too kindly. In our own tests, changing only the name on a resume changed its score for some names. Read the resume yourself before you reject anyone."
+      "The AI can misread a line, miss relevant experience, or score a well-written resume too kindly. We hide the names and contact details we find before the AI reads a resume, because in our own tests the name alone could change a score. We can miss some, and a school or club can still hint at who someone is. Read the resume yourself before you reject anyone."
   },
   {
     question: "Who makes the decision?",

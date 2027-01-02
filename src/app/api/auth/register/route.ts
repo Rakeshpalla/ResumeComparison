@@ -15,7 +15,7 @@ function isDbConnectionError(error: unknown): boolean {
 }
 
 export async function POST(request: NextRequest) {
-  const rateLimitRes = checkRateLimit(request, "auth");
+  const rateLimitRes = await checkRateLimit(request, "auth");
   if (rateLimitRes) return rateLimitRes;
   try {
     const body = await request.json();

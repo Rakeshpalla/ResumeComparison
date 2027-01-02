@@ -10,6 +10,7 @@ export const metadata = buildMetadata({
   description:
     "Sign in to HireSignal. Compare 2-500 resumes (PDF/DOCX) and get structured analysis.",
   path: "/login",
+  noIndex: true,
 });
 
 export default function LoginLayout({ children }: { children: ReactNode }) {

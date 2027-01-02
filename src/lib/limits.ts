@@ -7,3 +7,5 @@ export const SCORE_GROUP_SIZE = 10;
 /** A longer checklist makes the AI's answers less careful, and slower. */
 export const MAX_REQUIREMENTS = 20;
 export const MAX_REQUIREMENT_CHARS = 200;
+/** Batches are deleted this many days after upload. The privacy policy and homepage state it too. */
+export const RETENTION_DAYS = 30;

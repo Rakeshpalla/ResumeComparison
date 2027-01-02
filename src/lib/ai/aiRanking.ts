@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { z } from "zod";
 import { MIN_RESUME_TEXT_CHARS } from "../extractionErrors";
+import { hidePersonalDetails } from "../hidePersonalDetails";
 import { callClaudeJson, MODEL } from "./claudeClient";
 import type { StrictDocumentInput } from "../strictDecisionComparison";
 import type { RankedDocument, ScoringEngine } from "../multiDocRanking";
@@ -127,6 +128,7 @@ CRITICAL RULES:
 - A polished resume for an unrelated role gets HIGH Clarity but LOW Role Fit
 - Keep it short: evidenceSnippet max 15 words, scoreReason max 20 words, evidence max 15 words, at most 3 risks with 1 bullet each, 3 verifyQuestions and 2 proofRequests (max 25 words each)
 - Do not add, skip or reword checklist items
+- We hid the candidate's name and contact details on purpose, using marks such as [name] and [email]. Never count them as missing or unclear, never mention or quote the marks, and never guess who the candidate is
 
 OUTPUT (raw JSON only, no markdown):
 {
@@ -159,7 +161,7 @@ function buildUserMessageForResume(doc: StrictDocumentInput, contextText: string
       ? `JOB DESCRIPTION:\n"""\n${contextText.slice(0, 4000)}\n"""\n\nCHECKLIST (the recruiter requires every item):\n${checklist.map((r, i) => `${i + 1}. ${r.text}`).join("\n")}\n\n`
       : 'No job requirements provided — evaluate on general resume quality and return an empty "requirements" list.\n\n';
 
-  return `${jdSection}RESUME (filename: "${doc.filename}"):\n"""\n${doc.normalizedText.slice(0, 12000)}\n"""\n\nScore this resume per the rubric. Return only valid JSON.`;
+  return `${jdSection}RESUME:\n"""\n${hidePersonalDetails(doc.normalizedText, doc.filename).slice(0, 12000)}\n"""\n\nScore this resume per the rubric. Return only valid JSON.`;
 }
 
 const checklistSchema = z.object({
